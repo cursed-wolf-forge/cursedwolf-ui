@@ -26,22 +26,28 @@ HTML and CSS are the shared base, not React.
 |---|---|---|
 | 1. Tokens and palettes | CSS custom properties | Everything |
 | 2. Primitives | CSS classes on native elements | Everything |
-| 3. Behaviours | Custom elements, only where the browser has no native answer | Everything |
+| 3. Behaviours | JavaScript, only where the browser has no native answer | Everything |
 | 4. Wrappers | Thin typed React and Dioxus components over layers 1 to 3 | React and Dioxus apps |
 
-A React core would make plain pages carry React and would not nest inside Dioxus. React 19 supports
-custom elements, including their events. Dioxus documents rendering them but
-[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so that is the
-first thing to prove.
+A React core would make plain pages carry React and would not nest inside Dioxus.
 
-### Custom element rules
+Each behaviour is a function that attaches to existing markup and returns a way to detach it. A custom
+element is a thin shell around that function for plain pages. React 19 can use the element directly. Dioxus
+documents rendering custom elements but
+[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so its wrapper
+may call the function through its JavaScript bridge instead. The proof decides which.
+
+Dioxus support covers the web only. Using the crate needs no Node.
+
+### Behaviour rules
 
 - **Light DOM only.** Content stays in the page, so palettes, forms, labels and server rendering work
   normally.
-- **The app owns its data and its DOM.** An element never adds, removes or reorders children that a
-  framework rendered. It reports what the person asked for in an event, and the app re-renders. Anything
-  else breaks React and Dioxus.
-- **Plain pages get a helper** that applies the event to the DOM, since they have no renderer.
+- **The app owns its data and its elements.** A behaviour never adds, removes or reorders children that
+  the app rendered. It reports what the person asked for, and the app re-renders or does nothing.
+- **One writer per attribute.** Each component's notes list which attributes the app sets and which the
+  behaviour sets, such as `aria-expanded` and `tabindex`. Never both, or a re-render undoes one of them.
+- **Attach once, detach fully.** Mounting twice or removing the element leaves no extra listeners.
 - **Useful before the script loads.** Content is readable and native controls work.
 
 ## Tokens and palettes
@@ -50,63 +56,89 @@ A component uses only role tokens, never a raw colour.
 
 | Group | Roles |
 |---|---|
-| Surfaces | `background`, `surface`, `raised`, `border`, `control-border` |
-| Text | `text`, `muted` |
-| Accent | `accent`, `on-accent`, `accent-text` |
-| Status, each with a fill and its text | `danger`, `warning`, `success`, `info`, `neutral` |
+| Surfaces | `background`, `surface`, `surface-muted`, `raised` |
+| Lines | `border` for decoration, `control-border` for the edge that identifies a control |
+| Text | `text`, `muted`, `placeholder` |
+| Accent | `accent`, `accent-hover`, `on-accent`, `accent-text` |
+| Destructive action | `danger`, `danger-hover`, `on-danger` |
+| Status: `success`, `warning`, `error`, `info`, `neutral` | A tinted background and its text, plus a strong colour for icons |
 | Interaction | `focus`, `hover`, `pressed`, `selected`, `backdrop` |
+| Depth | `shadow-raised`, `shadow-floating` |
 
-- A palette is one CSS file that sets the colour roles for light and dark. Interaction roles are derived
-  from it by default.
+- A palette is one CSS file that sets the base colours for light and dark. Hover, borders and similar are
+  derived from them, and a palette may override any derived role.
 - `data-palette` on any element applies a palette to that part of the page. `data-theme` forces light or
-  dark; without it the system setting applies.
+  dark; without it the system setting applies. The two combine at any depth.
 - Palettes change colour only. Spacing, type, radius and motion are shared tokens.
-- A check fails a palette that misses a role or a contrast rule from [rules.md](rules.md).
-- Start with one neutral palette based on the wiki and hub, plus Meal Roulette's seven: Sunny kitchen,
-  Warm, Fresh herb, Paprika, Paper and ink, Oven glow and Dusk rose.
+- Each app sets the saved palette and theme before first paint. The package provides the snippet.
+- App-specific colours stay in the app: rating scales, search highlights, the wiki's "Important" alert.
+
+**Starting palettes.** One neutral, from the colours the wiki and hub already share, plus Meal Roulette's
+seven: Sunny kitchen, Warm, Fresh herb, Paprika, Paper and ink, Oven glow and Dusk rose. Meal Roulette's
+saved palette names keep working.
+
+**The seven need fixing first.** Calculated from the current styles, none meets
+[rule 5.4](rules.md#54-readable-in-every-palette):
+
+| Pair | Now | Needs |
+|---|---|---|
+| Field border on its field, all seven, light and dark | 1.6 to 2.1:1 | 3:1 |
+| Placeholder on its field, all seven, light | 3.7 to 4.0:1 | 4.5:1 |
+| Sunny kitchen's light accent on a card | 2.1:1 | 3:1 where it marks a control |
+
+The first two come from shared formulas, so two changes fix all seven. Fields will look more outlined.
 
 ## Components
 
-"M" means Meal Roulette has one and "W" means the wiki has one.
+What each app has today. **Shared** is a reusable component, **local** is a pattern inside one feature.
 
-### Primitives: CSS on native elements
+### First release
 
-| Component | Exists in | Base |
-|---|---|---|
-| Button, icon button | M W | `button`, `a` |
-| Field: label, hint, error | M W | `label` and a control |
-| Text input, textarea, search | M W | `input`, `textarea` |
-| Checkbox, switch | M W | `input type=checkbox` |
-| Select | M | `select` |
-| Segmented control | M W | Radio group |
-| Badge, chip | M | `span`, `button` |
-| Alert (notice) | M W | `div` |
-| Card, list row | M | `div`, `li` |
-| Collapsible | M | `details` |
-| Spinner, skeleton | M W | `span` |
-| Empty state | M W | `div` |
-| Headings and text, stack, separator | M | Native elements |
-| Table | M | `table` |
+| Component | Meal Roulette | Wiki | Built on |
+|---|---|---|---|
+| Button, icon button, link button | Shared | Shared | `button`, `a` |
+| Field, text input, textarea, search | Shared | Shared | Native controls |
+| Checkbox | Shared | Shared | Native checkbox |
+| Select | Shared, custom and searchable | Local, native | `select` |
+| Segmented control | Local | Shared | Pressed buttons |
+| Alert | Shared | Shared | `div` |
+| Card, list row | Shared | None | `div`, `li`; the hub needs both |
+| Collapsible | Shared | Local | `details` |
+| Spinner, skeleton | Shared | Spinner local, skeleton shared | `span` |
+| Empty state | Local | Shared | `div` |
+| Visually hidden text | Shared style | Shared | `span` |
+| Dialog, confirm dialog | Shared | Dialog shared | Native `dialog` |
+| Menu | Shared, moves by Tab | Shared, moves by arrow keys | Native popover, arrow keys |
+| Toast with an action | Shared, no action | Shared, with action | One live region |
+| Reorderable list | Local, by buttons | Local, as a tree | See below |
 
-### Components: need behaviour
+Toast only shows the Undo button. Reversing the change, and history, belong to the app.
 
-| Component | Exists in | Notes |
-|---|---|---|
-| Dialog, confirm dialog | M W | Native `dialog`. Both apps have their own focus handling today |
-| Menu | M W | Native popover, plus arrow keys |
-| Toast with Undo | M W | One live region. The wiki's has an action; rule 2.1 depends on it |
-| Number stepper | M | Native number input with two buttons |
-| Combobox | M | Search, pick or create. The hardest one for accessibility |
-| Tabs | M | Arrow keys |
-| Reorderable list | Partly M W | Drag, keyboard, and "Move up" / "Move down" by tap |
+### Reorderable list
 
-### Later, when an app needs them
+A flat list only. Its first real user is Meal Roulette's shopping categories, which already have ids and a
+saved order.
 
-Nested reordering (the wiki's page tree), drag between groups (Meal Roulette's week), sidebar shell,
-command palette, data table with filters, date picker, inline edit, rating.
+- Moves by drag, by keyboard, and by "Move up" and "Move down".
+- Reports `cw-reorder` with `itemId` and `beforeId` (`null` for the end). Ids, not positions, so a list that
+  changed in the meantime is not misordered.
+- Keeps no order of its own. If the app rejects a move, nothing moves and the app says why.
+- Holds focus on the moved item, announces its new place, and shows when a move is being saved.
+- The plain-page example updates an array and renders from it.
 
-A component joins when two apps need it, or one needs it and a second is planned. Until then it stays in
-its app.
+The wiki's page tree, moving dinners between days and moving editor blocks are different operations and
+stay in their apps.
+
+### Later, with a named user
+
+| Component | Waiting for |
+|---|---|
+| Combobox | Meal Roulette's recipe form, then the wiki's page picker |
+| Badge, chip, switch, number stepper, tabs, table | Meal Roulette's overhaul. Its design decides which it still needs |
+| Toolbar, page tree, command palette, date picker, inline edit, rating, sidebar shell | A second app |
+
+A component joins when two apps need it, or one needs it and a second is planned. The Meal Roulette
+overhaul counts as a named user for the second row, so those are built just before it.
 
 ## Conventions
 
@@ -117,8 +149,10 @@ its app.
 - **App overrides:** package styles sit in a CSS cascade layer, so an app's own CSS wins without
   `!important`.
 - **No runtime dependencies** in layers 1 to 3.
-- **Done means:** an example page showing every state in plain HTML, short do and don't notes, a keyboard
-  test, an automated accessibility check, and light, dark and 320 px checks.
+- **Done means:** an example page showing every state in plain HTML, short do and don't notes, and every
+  automatic check in the rules that applies to it.
+- **Migration notes** say when a component behaves differently from the one it replaces, such as Meal
+  Roulette's menu gaining arrow keys.
 
 ## Repository and delivery
 
@@ -130,13 +164,19 @@ dioxus/            Rust crate of Dioxus wrappers
 docs/              rules, patterns, this plan
 ```
 
-One repository and one version for all of it. A release contains:
+One repository and one version for all of it. Each GitHub release holds:
 
-- `cw.css`, `cw.js` and a file per palette, for plain pages and Dioxus. Apps keep a copy of a fixed
-  version, so none depends on an outside server at runtime.
-- An npm package for React apps. Until the organisation name is settled, React apps install from a tagged
-  GitHub release, because an npm organisation cannot be renamed.
-- The Dioxus crate, by Git tag.
+- **A packed npm file** (`npm pack`) with compiled JavaScript, types and CSS. React apps install it by its
+  release address, pinned in their lockfile. This needs no npm organisation.
+- **`cw.css`, `cw.js` and the palettes** for plain pages, which keep their own copy.
+- **The Dioxus crate** at the same tag, with the matching CSS and JavaScript inside it, so they cannot
+  drift apart.
+
+The repository has to be public before the first app adopts it. While it is private, the apps' Docker
+builds would each need a GitHub token to download a release.
+
+Moving to npm later changes only the address, except that an npm organisation cannot be renamed, so its
+name is settled first.
 
 Versions follow semver. Below 1.0, a minor version may break things and says so in the changelog.
 
@@ -144,18 +184,32 @@ The example pages are both the documentation and the test pages.
 
 ## Order of work
 
-1. **Prove the approach.** Tokens, two palettes, the button and the reorderable list, running in a plain
-   page, a React app and a Dioxus app. Done when a reorder by drag, tap and keyboard updates each app's own
-   data, survives a re-render, and hydrates in Dioxus without errors. If Dioxus cannot do this cleanly,
-   change the approach before building more.
-2. **Primitives**, all palettes, the palette check and the example pages.
-3. **Dialog, menu, toast**, the three both apps already duplicate.
-4. **Stepper, tabs, combobox.**
-5. **Adopt.** The hub first because it is smallest, then the wiki one component at a time.
-6. **Meal Roulette's UX overhaul**, built on the finished library.
+1. **Prove the approach.** Tokens, the neutral and Sunny kitchen palettes, the contrast check, the button
+   and the reorderable list, installed from a packed release into a plain page, a React app and a
+   server-rendered Dioxus page.
+2. **Build the rest of the first release**, with all eight palettes and the example pages.
+3. **Adopt gently.** The hub takes tokens, cards and links. The wiki takes one form and one dialog. Fix
+   what that turns up.
+4. **Release.** Then the wiki moves over a component at a time.
+5. **Build what the Meal Roulette design needs** from the "later" list.
+6. **Meal Roulette's UX overhaul.**
+
+### What the proof must show
+
+The Dioxus list arrives already filled in the server's HTML, since a list added later would skip the risky
+part. Then, in React and Dioxus:
+
+- Each drag, tap or key move reaches the app exactly once, and the app's own data changes.
+- It works whether the script loads before or after the app takes over the page, and a press made too early
+  is either handled or visibly not ready.
+- It survives a re-render, outside changes to the data, a rejected move, two lists on one page, and being
+  removed and added again.
+- Focus stays on the moved item, and Dioxus reports no hydration errors.
+
+If the custom element fails any of these, use the attach function directly. If that fails too, stop and
+rethink before building more.
 
 ## Open questions
 
-1. Organisation and npm name.
-2. Which app proves the plain-page case besides the hub?
-3. Which palette is the shared default?
+1. Organisation and npm name, needed before publishing to npm.
+2. Which of our other plain pages could be the second plain-page user, besides the hub?
