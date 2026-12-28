@@ -171,6 +171,7 @@ function Settings() {
   const [cooked, setCooked] = useState(false);
   const [search, setSearch] = useState('');
   const [notes, setNotes] = useState('');
+  const [serves, setServes] = useState('');
   return (
     <>
       <SearchField label="Search recipes" value={search} onChange={setSearch} />
@@ -178,8 +179,9 @@ function Settings() {
       <SegmentedControl label="View" choices={VIEWS} value={view} onChange={setView} />
       <Checkbox label="Show cooked" checked={cooked} onChange={setCooked} />
       <TextArea label="Notes" value={notes} onChange={setNotes} />
+      <TextField label="Serves" inputMode="numeric" data-cw-digits="" value={serves} onChange={setServes} />
       <p>
-        Settings <output id="settings">{[sort, view, String(cooked), search, notes].join('|')}</output>
+        Settings <output id="settings">{[sort, view, String(cooked), search, notes, serves].join('|')}</output>
       </p>
     </>
   );

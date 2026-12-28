@@ -74,6 +74,7 @@
       byId('cooked').checked,
       byId('search').value,
       byId('notes').value,
+      byId('serves').value,
     ].join('|');
   };
   byId('view').addEventListener('click', ({ target }) => {
@@ -81,6 +82,6 @@
     for (const button of byId('view').children) button.setAttribute('aria-pressed', button === target);
     showSettings();
   });
-  for (const id of ['sort', 'cooked', 'search', 'notes']) byId(id).addEventListener('input', showSettings);
+  for (const id of ['sort', 'cooked', 'search', 'notes', 'serves']) byId(id).addEventListener('input', showSettings);
   showSettings();
 }

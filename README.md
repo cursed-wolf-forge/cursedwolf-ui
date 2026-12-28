@@ -162,6 +162,8 @@ dialog outside any `<p>`: the HTML parser moves it out of one, which breaks serv
 
 ### Good to know
 
+- For whole numbers, put `inputmode="numeric"` and `data-cw-digits` on the field. Nothing but digits can be
+  typed, and pasting keeps only the digits.
 - A toast behind an open dialog cannot be pressed or read out. Inside a dialog, show an `Alert`.
 - The package's styles are in the `cw` cascade layer, so any style an app writes outside a layer wins. That
   includes resets such as `button { color: inherit }`: put those in a layer that comes before `cw`.

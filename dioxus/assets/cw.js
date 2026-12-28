@@ -398,6 +398,32 @@ var CursedWolf = (() => {
     return target instanceof Element ? target : null;
   }
 
+  // src/components/field/accept-digits-only.ts
+  function acceptDigitsOnly() {
+    document.addEventListener(
+      "beforeinput",
+      (event) => {
+        if (toDigitsField(event.target) === null || event.inputType !== "insertText") return;
+        if (event.data !== null && /\D/.test(event.data)) event.preventDefault();
+      },
+      { capture: true }
+    );
+    document.addEventListener(
+      "input",
+      (event) => {
+        const field = toDigitsField(event.target);
+        if (field !== null && /\D/.test(field.value)) writeValue(field, field.value.replace(/\D/g, ""));
+      },
+      { capture: true }
+    );
+  }
+  function toDigitsField(target) {
+    return target instanceof HTMLInputElement && target.dataset.cwDigits !== void 0 ? target : null;
+  }
+  function writeValue(field, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, value);
+  }
+
   // src/define-element.ts
   function defineElement(name, attach) {
     if (customElements.get(name) !== void 0) return;
@@ -564,6 +590,7 @@ var CursedWolf = (() => {
   // src/index.ts
   if (typeof document !== "undefined") {
     ignoreBusyPresses();
+    acceptDigitsOnly();
     defineElement("cw-dialog", attachDialog);
     defineElement("cw-menu", attachMenu);
     defineElement("cw-sortable", attachSortable);

@@ -149,7 +149,7 @@ test('deleting can be undone from the toast, more than once', async ({ page }) =
 
 test('every form control tells the app', async ({ page }) => {
   const settings = page.locator('#settings');
-  await expect(settings).toHaveText('name|list|false||');
+  await expect(settings).toHaveText('name|list|false|||');
   await page.getByLabel('Sort by').selectOption('newest');
   await page.getByRole('button', { name: 'Grid' }).click();
   await expect(page.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
@@ -157,7 +157,25 @@ test('every form control tells the app', async ({ page }) => {
   await page.getByLabel('Show cooked').check();
   await page.getByLabel('Search recipes').fill('pie');
   await page.getByLabel('Notes').fill('Less salt');
-  await expect(settings).toHaveText('newest|grid|true|pie|Less salt');
+  await expect(settings).toHaveText('newest|grid|true|pie|Less salt|');
+});
+
+test('a digits field cannot hold anything else', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const serves = page.getByLabel('Serves');
+  const settings = page.locator('#settings');
+  await serves.click();
+  await page.keyboard.type('fo1u-r.2e');
+  await expect(serves).toHaveValue('12');
+  await expect(settings).toHaveText('name|list|false|||12');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('x');
+  await expect(serves).toHaveValue('12');
+  await page.evaluate(() => navigator.clipboard.writeText('6 people'));
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+v');
+  await expect(serves).toHaveValue('6');
+  await expect(settings).toHaveText('name|list|false|||6');
 });
 
 test('renaming stays within its effort budget', async ({ page }) => {

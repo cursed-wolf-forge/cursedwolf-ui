@@ -169,6 +169,7 @@ fn Settings() -> Element {
     let mut cooked = use_signal(|| false);
     let mut search = use_signal(String::new);
     let mut notes = use_signal(String::new);
+    let mut serves = use_signal(String::new);
     rsx! {
         SearchField { label: "Search recipes", value: search(), oninput: move |value| search.set(value) }
         Select {
@@ -185,9 +186,16 @@ fn Settings() -> Element {
         }
         Checkbox { label: "Show cooked", checked: cooked(), onchange: move |on| cooked.set(on) }
         TextArea { label: "Notes", value: notes(), oninput: move |value| notes.set(value) }
+        TextField {
+            label: "Serves",
+            inputmode: "numeric",
+            "data-cw-digits": "",
+            value: serves(),
+            oninput: move |value| serves.set(value),
+        }
         p {
             "Settings "
-            output { id: "settings", "{sort}|{view}|{cooked}|{search}|{notes}" }
+            output { id: "settings", "{sort}|{view}|{cooked}|{search}|{notes}|{serves}" }
         }
     }
 }
