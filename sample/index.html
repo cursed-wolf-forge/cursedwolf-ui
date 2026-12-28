@@ -180,6 +180,51 @@
 }
 
 @layer cw.components {
+  .cw-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cw-space-1);
+    padding: 1px var(--cw-space-2);
+    border-radius: 6px;
+    background: var(--cw-surface-muted);
+    color: var(--cw-text);
+    font: 500 12px/18px var(--cw-font);
+    white-space: nowrap;
+  }
+
+  .cw-badge .cw-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .cw-badge[data-tone='info'] {
+    background: var(--cw-info-tint);
+    color: var(--cw-info-text);
+  }
+
+  .cw-badge[data-tone='success'] {
+    background: var(--cw-success-tint);
+    color: var(--cw-success-text);
+  }
+
+  .cw-badge[data-tone='warning'] {
+    background: var(--cw-warning-tint);
+    color: var(--cw-warning-text);
+  }
+
+  .cw-badge[data-tone='error'] {
+    background: var(--cw-error-tint);
+    color: var(--cw-error-text);
+  }
+
+  @media (forced-colors: active) {
+    .cw-badge {
+      border: 1px solid;
+    }
+  }
+}
+
+@layer cw.components {
   .cw-button,
   .cw-icon-button {
     position: relative;
@@ -378,6 +423,65 @@
     border-radius: var(--cw-radius-large);
     outline: 2px solid var(--cw-focus);
     outline-offset: -3px;
+  }
+}
+
+@layer cw.components {
+  .cw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cw-space-2);
+  }
+
+  .cw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cw-space-1);
+    box-sizing: border-box;
+    min-width: var(--cw-target);
+    max-width: 100%;
+    min-height: var(--cw-target);
+    margin: 0;
+    padding: 2px var(--cw-space-3);
+    border: 1px solid var(--cw-border);
+    border-radius: 999px;
+    background: var(--cw-surface);
+    color: var(--cw-text);
+    font: 500 14px/20px var(--cw-font);
+    overflow-wrap: anywhere;
+  }
+
+  button.cw-chip {
+    border-color: var(--cw-control-border);
+    cursor: pointer;
+  }
+
+  button.cw-chip:hover {
+    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-surface);
+  }
+
+  button.cw-chip[aria-pressed='true'] {
+    border-color: var(--cw-accent-text);
+    background: var(--cw-selected);
+  }
+
+  button.cw-chip[aria-pressed='false'] .cw-icon {
+    display: none;
+  }
+
+  button.cw-chip:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+
+  .cw-chip:has(> .cw-icon-button) {
+    padding-block: 0;
+    padding-inline-end: 0;
+  }
+
+  .cw-chip > .cw-icon-button {
+    border-radius: 999px;
+    margin-block: -1px;
   }
 }
 
@@ -635,6 +739,53 @@
   }
 }
 
+/* Generated from icons.json by build-icons.mjs. */
+/* Icons from Lucide (https://lucide.dev), which asks for this notice in every copy.
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ */
 @layer cw.components {
   .cw-icon {
     display: inline-block;
@@ -645,50 +796,221 @@
     mask: var(--cw-icon) center / contain no-repeat;
   }
 
-  .cw-icon[data-icon='close'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 4 8 8M12 4l-8 8'/%3E%3C/svg%3E");
+  @media (forced-colors: active) {
+    .cw-icon {
+      forced-color-adjust: none;
+    }
+  }
+
+  .cw-icon[data-icon='archive'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='5' x='2' y='3' rx='1'/%3E%3Cpath d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8'/%3E%3Cpath d='M10 12h4'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='arrow-left'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7'/%3E%3Cpath d='M19 12H5'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='calendar'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3Cpath d='M8 13h.01'/%3E%3Cpath d='M12 13h.01'/%3E%3Cpath d='M16 13h.01'/%3E%3Cpath d='M8 17h.01'/%3E%3Cpath d='M12 17h.01'/%3E%3Cpath d='M16 17h.01'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='carrot'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3'/%3E%3Cpath d='M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7'/%3E%3Cpath d='m8 15-2.58-2.58'/%3E%3C/svg%3E");
   }
 
   .cw-icon[data-icon='check'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.3 3.3L13 4.8'/%3E%3C/svg%3E");
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='checklist'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 5h8'/%3E%3Cpath d='M13 12h8'/%3E%3Cpath d='M13 19h8'/%3E%3Cpath d='m3 17 2 2 4-4'/%3E%3Cpath d='m3 7 2 2 4-4'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='chef-hat'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11v5'/%3E%3Cpath d='M14 11v5'/%3E%3Cpath d='M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z'/%3E%3Cpath d='M6 16h12'/%3E%3C/svg%3E");
   }
 
   .cw-icon[data-icon='chevron'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='search'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3.5 3.5'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='clock'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='more'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' %3E%3Ccircle cx='3' cy='8' r='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='13' cy='8' r='1.4'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='close'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='grip'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' %3E%3Ccircle cx='5.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='5.5' cy='8' r='1.3'/%3E%3Ccircle cx='10.5' cy='8' r='1.3'/%3E%3Ccircle cx='5.5' cy='12.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='12.5' r='1.3'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='copy'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='info'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='M8 7.4v3.8M8 4.9v0'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='dice'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='12' height='12' x='2' y='10' rx='2' ry='2'/%3E%3Cpath d='m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6'/%3E%3Cpath d='M6 18h.01'/%3E%3Cpath d='M10 14h.01'/%3E%3Cpath d='M15 6h.01'/%3E%3Cpath d='M18 9h.01'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='success'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='m5.2 8.3 2 2 3.7-4.1'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='download'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
   }
 
-  .cw-icon[data-icon='warning'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2 14.4 13.4H1.6zM8 6.4v3M8 11.5v0'/%3E%3C/svg%3E");
+  .cw-icon[data-icon='edit'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E");
   }
 
   .cw-icon[data-icon='error'] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4'/%3E%3C/svg%3E");
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
   }
 
-  @media (forced-colors: active) {
-    .cw-icon {
-      background: currentcolor;
-      forced-color-adjust: none;
+  .cw-icon[data-icon='external'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='eye'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='file'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='filter'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='folder'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='globe'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='grip'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3Ccircle cx='9' cy='5' r='1'/%3E%3Ccircle cx='9' cy='19' r='1'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3Ccircle cx='15' cy='5' r='1'/%3E%3Ccircle cx='15' cy='19' r='1'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='heart'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='history'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l4 2'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='home'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'/%3E%3Cpath d='M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='info'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='keyboard'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8h.01'/%3E%3Cpath d='M12 12h.01'/%3E%3Cpath d='M14 8h.01'/%3E%3Cpath d='M16 12h.01'/%3E%3Cpath d='M18 8h.01'/%3E%3Cpath d='M6 8h.01'/%3E%3Cpath d='M7 16h10'/%3E%3Cpath d='M8 12h.01'/%3E%3Crect width='20' height='16' x='2' y='4' rx='2'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='lightbulb'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='link'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13'/%3E%3Cpath d='m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11'/%3E%3Cpath d='m9 15 6-6'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='list'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h.01'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M3 19h.01'/%3E%3Cpath d='M8 5h13'/%3E%3Cpath d='M8 12h13'/%3E%3Cpath d='M8 19h13'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='menu'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16'/%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='M4 19h16'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='minus'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='moon'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='more'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='pin'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v5'/%3E%3Cpath d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='plus'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='refresh'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/%3E%3Cpath d='M8 16H3v5'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='search'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='settings'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='shopping-cart'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18'/%3E%3Cpath d='M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25'/%3E%3Ccircle cx='18' cy='20' r='2'/%3E%3Ccircle cx='8' cy='20' r='2'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='star'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='success'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='sun'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='swap'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4a1 1 0 0 1 1-1'/%3E%3Cpath d='M15 10a1 1 0 0 1-1-1'/%3E%3Cpath d='M21 4a1 1 0 0 0-1-1'/%3E%3Cpath d='M21 9a1 1 0 0 1-1 1'/%3E%3Cpath d='m3 7 3 3 3-3'/%3E%3Cpath d='M6 10V5a2 2 0 0 1 2-2h2'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='tag'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z'/%3E%3Ccircle cx='7.5' cy='7.5' r='.5' fill='currentColor'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='trash'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='undo'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='users'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Cpath d='M16 3.128a4 4 0 0 1 0 7.744'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='warning'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+  }
+}
+
+@layer cw.components {
+  /* Waits a moment, so quick loads do not flash a spinner. */
+  .cw-loading {
+    display: grid;
+    place-items: center;
+    padding: var(--cw-space-6) var(--cw-space-4);
+    animation: cw-appear 160ms ease-out 300ms backwards;
+  }
+
+  @keyframes cw-appear {
+    from {
+      opacity: 0;
     }
   }
 }
@@ -760,6 +1082,48 @@
     height: 1px;
     margin: var(--cw-space-1) 0;
     background: var(--cw-border);
+  }
+}
+
+@layer cw.components {
+  cw-picker {
+    position: relative;
+    display: block;
+  }
+
+  cw-picker .cw-input {
+    padding-inline-end: 36px;
+  }
+
+  cw-picker > .cw-icon {
+    position: absolute;
+    top: calc(50% - 8px);
+    right: var(--cw-space-3);
+    color: var(--cw-muted);
+    pointer-events: none;
+  }
+
+  .cw-picker-list .cw-menu-item[data-active] {
+    background: var(--cw-hover);
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -2px;
+  }
+
+  .cw-picker-list .cw-menu-item[aria-selected='true'] {
+    font-weight: 600;
+  }
+
+  .cw-picker-list small {
+    margin-inline-start: auto;
+    color: var(--cw-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .cw-picker-list [data-cw-status]:not(:empty) {
+    padding: var(--cw-space-2) var(--cw-space-3);
+    color: var(--cw-muted);
+    font: 400 14px/20px var(--cw-font);
   }
 }
 
@@ -978,6 +1342,141 @@
       background: var(--cw-accent-text);
       animation: none;
     }
+  }
+}
+
+@layer cw.components {
+  cw-stepper {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius);
+    background: var(--cw-surface);
+  }
+
+  cw-stepper .cw-input {
+    width: 4.5ch;
+    min-height: calc(var(--cw-control) - 2px);
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  cw-stepper:has([aria-invalid='true']) {
+    border-color: var(--cw-danger);
+  }
+}
+
+@layer cw.components {
+  .cw-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cw-space-3);
+    min-height: var(--cw-target);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    cursor: pointer;
+  }
+
+  .cw-switch input {
+    flex: none;
+    box-sizing: border-box;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--cw-control-border);
+    border-radius: 999px;
+    background: var(--cw-surface);
+    appearance: none;
+    cursor: pointer;
+    transition: background var(--cw-fast);
+  }
+
+  .cw-switch input::before {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cw-control-border);
+    content: '';
+    transition: translate var(--cw-fast);
+  }
+
+  .cw-switch input:checked {
+    border-color: var(--cw-accent-text);
+    background: var(--cw-accent-text);
+  }
+
+  .cw-switch input:checked::before {
+    background: var(--cw-surface);
+    translate: 16px;
+  }
+
+  .cw-switch input:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+
+  .cw-switch:has(input:disabled) {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-switch input,
+    .cw-switch input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cw-switch input::before {
+      background: ButtonText;
+    }
+
+    .cw-switch input:checked::before {
+      background: Highlight;
+    }
+  }
+}
+
+@layer cw.components {
+  .cw-tick-row {
+    cursor: pointer;
+  }
+
+  .cw-tick-row:hover {
+    background: var(--cw-hover);
+  }
+
+  .cw-tick-row input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--cw-accent-text);
+  }
+
+  .cw-tick-row:has(input:checked) .cw-row-text {
+    color: var(--cw-muted);
+    text-decoration: line-through;
+  }
+
+  .cw-tick-row:has(input:focus-visible) {
+    border-radius: var(--cw-radius-large);
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -3px;
+  }
+
+  .cw-tick-row input:focus-visible {
+    outline: none;
   }
 }
 
@@ -1408,6 +1907,8 @@
       .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
       .side { display: grid; align-content: start; gap: 12px; }
       .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0; padding: 0; font-size: 14px; list-style: none; }
+      .icons li { display: flex; align-items: center; gap: 8px; min-height: 32px; }
       .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
       .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
       .swatches { display: flex; gap: 4px; }
@@ -1507,6 +2008,88 @@
         </div>
       </section>
 
+      <section aria-labelledby="choosing">
+        <h2 id="choosing">Searchable picker, stepper and switch</h2>
+        <p class="note">Type "on" and press Enter for Onion. "creme" finds Crème fraîche. Type something new to add it. The number can be typed, stepped with the buttons, or changed with the Up and Down keys.</p>
+        <div class="try">
+          <div class="side">
+            <div class="cw-field">
+              <label for="grocery">Ingredient</label>
+              <cw-picker id="grocery-picker" data-optional="true">
+                <input type="text" role="combobox" class="cw-input" id="grocery" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="grocery-list" value="" placeholder="Search or add" />
+                <span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>
+                <div popover="manual" class="cw-menu cw-picker-list">
+                  <div role="listbox" id="grocery-list" aria-label="Ingredient">
+                    <div role="option" class="cw-menu-item" id="grocery-onion" data-value="onion" data-label="Onion" aria-selected="false">Onion</div>
+                    <div role="option" class="cw-menu-item" id="grocery-spring-onion" data-value="spring-onion" data-label="Spring onion" aria-selected="false">Spring onion<small>bunch</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-garlic" data-value="garlic" data-label="Garlic" aria-selected="false">Garlic<small>bulb</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-carrot" data-value="carrot" data-label="Carrot" aria-selected="false">Carrot</div>
+                    <div role="option" class="cw-menu-item" id="grocery-potato" data-value="potato" data-label="Potato" aria-selected="false">Potato<small>kg</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-basil" data-value="basil" data-label="Basil" aria-selected="false">Basil<small>bunch</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-milk" data-value="milk" data-label="Milk" aria-selected="false">Milk<small>litre</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-butter" data-value="butter" data-label="Butter" aria-selected="false">Butter<small>block</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-creme-fraiche" data-value="creme-fraiche" data-label="Crème fraîche" aria-selected="false">Crème fraîche<small>tub</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-cheddar" data-value="cheddar" data-label="Cheddar" aria-selected="false">Cheddar<small>block</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-eggs" data-value="eggs" data-label="Eggs" aria-selected="false">Eggs<small>dozen</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-rice" data-value="rice" data-label="Rice" aria-selected="false">Rice<small>kg</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-pasta" data-value="pasta" data-label="Pasta" aria-selected="false">Pasta<small>packet</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-chickpeas" data-value="chickpeas" data-label="Chickpeas" aria-selected="false">Chickpeas<small>tin</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-tomatoes" data-value="tomatoes" data-label="Tinned tomatoes" aria-selected="false">Tinned tomatoes<small>tin</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-tortillas" data-value="tortillas" data-label="Tortillas" aria-selected="false">Tortillas<small>packet</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-create" aria-selected="false" data-cw-create><span class="cw-icon" data-icon="plus" aria-hidden="true"></span><span>Add <span data-cw-query></span></span></div>
+                  </div>
+                  <div role="status" data-cw-status></div>
+                </div>
+              </cw-picker>
+            </div>
+            <div class="cw-field">
+              <label for="servings">Servings</label>
+              <cw-stepper data-min="1" data-max="12">
+                <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="down" aria-label="Servings: one less"><span class="cw-icon" data-icon="minus" aria-hidden="true"></span></button>
+                <input type="text" inputmode="numeric" autocomplete="off" class="cw-input" id="servings" data-cw-digits value="4" />
+                <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="up" aria-label="Servings: one more"><span class="cw-icon" data-icon="plus" aria-hidden="true"></span></button>
+              </cw-stepper>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cw-card">
+              <label class="cw-switch">Remind me to defrost<input type="checkbox" role="switch" checked /></label>
+              <label class="cw-switch">Skip weekends<input type="checkbox" role="switch" /></label>
+            </div>
+            <div class="cw-chips" id="chips">
+              <button type="button" class="cw-chip" aria-pressed="true"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Quick</button>
+              <button type="button" class="cw-chip" aria-pressed="false"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Freezes well</button>
+              <span class="cw-chip">Vegetarian<button type="button" class="cw-icon-button" aria-label="Remove Vegetarian"><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="shopping-list">
+        <h2 id="shopping-list">Tick-off list, load state and badges</h2>
+        <div class="try">
+          <div class="side">
+            <p class="note">Press anywhere on a row.</p>
+            <ul class="cw-list">
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" checked /><span class="cw-row-text">Milk<small>2 litres</small></span></label></li>
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" /><span class="cw-row-text">Onions<small>4</small></span></label></li>
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" /><span class="cw-row-text">Tortillas<small>1 packet</small></span></label></li>
+            </ul>
+          </div>
+          <div class="side">
+            <p class="note">The first try fails on purpose.</p>
+            <div class="cw-card" id="offers"></div>
+            <div class="row">
+              <span class="cw-badge">Draft</span><span class="cw-badge" data-tone="info">Planned</span><span class="cw-badge" data-tone="success"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Cooked</span><span class="cw-badge" data-tone="warning">Use soon</span><span class="cw-badge" data-tone="error">Out of date</span>
+            </div>
+          </div>
+        </div>
+        <template id="offers-empty"><div class="cw-empty"><p class="cw-empty-title">No recipes found yet</p><button type="button" class="cw-button">Find recipes</button></div></template>
+        <template id="offers-loading"><div class="cw-loading"><span class="cw-spinner" role="status">Finding recipes</span></div></template>
+        <template id="offers-failed"><div class="cw-alert" data-tone="error" role="alert"><span class="cw-icon" data-icon="error" aria-hidden="true"></span><div class="cw-alert-text">Could not load recipes. Check your connection.</div><button type="button" class="cw-button">Try again</button></div></template>
+        <template id="offers-ready"><p>Chickpea curry, fish tacos and pasta bake.</p></template>
+      </section>
+
       <section aria-labelledby="overlays">
         <h2 id="overlays">Menu, dialog and toast</h2>
         <p class="note">Everything here works by keyboard, and focus goes back to where it was. Type in the rename dialog, then press outside it: your typing is kept.</p>
@@ -1565,6 +2148,11 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="icons">
+        <h2 id="icons">Icons</h2>
+        <ul class="icons" id="icon-list"></ul>
       </section>
 
       <section aria-labelledby="palettes">
@@ -1715,9 +2303,25 @@ var CursedWolf = (() => {
     };
   }
 
-  // src/components/menu/attach-menu.ts
+  // src/place-popover.ts
   var GAP = 4;
   var MARGIN = 8;
+  function placePopover(popover, anchor) {
+    const box = anchor.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const bottom = Math.min(window.innerHeight, window.visualViewport?.height ?? Infinity);
+    const above = box.top - GAP - MARGIN;
+    const below = bottom - box.bottom - GAP - MARGIN;
+    const opensUp = below < Math.min(popover.scrollHeight, 320) && above > below;
+    const alignsRight = box.left + box.width / 2 > width / 2;
+    popover.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
+    popover.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
+    popover.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
+    popover.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
+    popover.style.maxHeight = `${Math.min(360, opensUp ? above : below)}px`;
+  }
+
+  // src/components/menu/attach-menu.ts
   function attachMenu(root) {
     const listeners = new AbortController();
     const { signal } = listeners;
@@ -1728,14 +2332,14 @@ var CursedWolf = (() => {
     const placeIfOpen = () => {
       const menu = getMenu();
       const button = getButton();
-      if (menu !== null && button !== null && isOpen(menu)) place(menu, button);
+      if (menu !== null && button !== null && isOpen(menu)) placePopover(menu, button);
     };
     root.addEventListener(
       "beforetoggle",
       (event) => {
         const menu = getMenu();
         const button = getButton();
-        if (event.newState === "open" && menu !== null && button !== null) place(menu, button);
+        if (event.newState === "open" && menu !== null && button !== null) placePopover(menu, button);
       },
       { signal, capture: true }
     );
@@ -1786,18 +2390,186 @@ var CursedWolf = (() => {
     );
     return () => listeners.abort();
   }
-  function place(menu, button) {
-    const box = button.getBoundingClientRect();
-    const width = document.documentElement.clientWidth;
-    const above = box.top - GAP - MARGIN;
-    const below = window.innerHeight - box.bottom - GAP - MARGIN;
-    const opensUp = below < Math.min(menu.scrollHeight, 320) && above > below;
-    const alignsRight = box.left + box.width / 2 > width / 2;
-    menu.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
-    menu.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
-    menu.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
-    menu.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
-    menu.style.maxHeight = `${opensUp ? above : below}px`;
+
+  // src/components/picker/attach-picker.ts
+  function attachPicker(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let isOpen = false;
+    let query = "";
+    const getField = () => root.querySelector("input");
+    const getPopover = () => root.querySelector("[popover]");
+    const getOptions = () => [...root.querySelectorAll('[role="option"][data-value]')];
+    const getCreate = () => root.querySelector("[data-cw-create]");
+    const getChoices = () => [...root.querySelectorAll('[role="option"]')].filter((option) => !option.hidden);
+    const getActive = () => root.querySelector("[data-active]");
+    const getSelectedLabel = () => toLabel(getOptions().find((option) => option.ariaSelected === "true"));
+    const activate = (option) => {
+      for (const each of root.querySelectorAll("[data-active]")) delete each.dataset.active;
+      if (option === void 0) {
+        getField().removeAttribute("aria-activedescendant");
+        return;
+      }
+      option.dataset.active = "";
+      getField().setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    };
+    const filter = () => {
+      const words = simplify(query).split(/\s+/);
+      const options = getOptions();
+      for (const option of options) {
+        const text = simplify(option.textContent);
+        setHidden(option, !words.every((word) => text.includes(word)));
+      }
+      const create = getCreate();
+      if (create !== null) {
+        const isKnown = options.some((option) => simplify(toLabel(option)) === simplify(query));
+        setHidden(create, query === "" || isKnown);
+        setText(create.querySelector("[data-cw-query]"), query);
+      }
+      setText(root.querySelector("[data-cw-status]"), getChoices().length === 0 ? "No matches" : "");
+    };
+    const activateBest = () => {
+      const choices = getChoices();
+      const best = query === "" ? choices.find((option) => option.ariaSelected === "true") : choices.find((option) => simplify(toLabel(option)).startsWith(simplify(query))) ?? choices[0];
+      activate(best);
+    };
+    const place = () => {
+      const popover = getPopover();
+      popover.style.minWidth = `${getField().offsetWidth}px`;
+      placePopover(popover, getField());
+    };
+    const open = () => {
+      if (isOpen || getField().disabled) return;
+      isOpen = true;
+      query = "";
+      filter();
+      getPopover().showPopover();
+      place();
+      getField().setAttribute("aria-expanded", "true");
+      activateBest();
+    };
+    const close = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      getPopover().hidePopover();
+      getField().setAttribute("aria-expanded", "false");
+      activate(void 0);
+      getField().value = getSelectedLabel();
+    };
+    const report = (name, detail) => root.dispatchEvent(new CustomEvent(name, { detail }));
+    const choose = (option) => {
+      const name = query;
+      close();
+      if (option.dataset.value === void 0) report("cw-create", { name });
+      else if (option.ariaSelected !== "true") report("cw-pick", { value: option.dataset.value });
+    };
+    const leave = () => {
+      if (!isOpen) return;
+      const text = getField().value.trim();
+      const typed = getOptions().find((option) => query !== "" && simplify(toLabel(option)) === simplify(query));
+      const isCleared = text === "" && root.dataset.optional === "true" && getSelectedLabel() !== "";
+      if (typed !== void 0) choose(typed);
+      else {
+        close();
+        if (isCleared) report("cw-pick", { value: null });
+      }
+    };
+    root.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const option = event.target.closest('[role="option"]');
+        if (option !== null) choose(option);
+        else if (event.target === getField() && !isOpen) {
+          open();
+          getField().select();
+        }
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest("[popover]") !== null) event.preventDefault();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "mousedown",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest("[popover]") !== null) event.preventDefault();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "input",
+      (event) => {
+        event.stopPropagation();
+        open();
+        query = getField().value.trim();
+        filter();
+        place();
+        activateBest();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.isComposing) return;
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (step !== void 0) {
+          event.preventDefault();
+          if (!isOpen) {
+            open();
+            return;
+          }
+          const choices = getChoices();
+          const current = choices.findIndex((option) => option.dataset.active !== void 0);
+          const next = current === -1 && step === -1 ? -1 : current + step;
+          activate(choices[(next + choices.length) % choices.length]);
+        } else if (isOpen && event.key === "Enter") {
+          event.preventDefault();
+          const active = getActive();
+          if (active === null) leave();
+          else choose(active);
+        } else if (isOpen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+      },
+      { signal }
+    );
+    root.addEventListener("focusout", leave, { signal });
+    const placeIfOpen = () => {
+      if (isOpen) place();
+    };
+    window.addEventListener("resize", placeIfOpen, { signal });
+    window.visualViewport?.addEventListener("resize", placeIfOpen, { signal });
+    window.addEventListener("scroll", placeIfOpen, { signal, capture: true, passive: true });
+    const observer = new MutationObserver(() => {
+      if (isOpen) filter();
+      else getField().value = getSelectedLabel();
+    });
+    observer.observe(root, { childList: true, subtree: true, attributeFilter: ["aria-selected"] });
+    return () => {
+      listeners.abort();
+      observer.disconnect();
+    };
+  }
+  function toLabel(option) {
+    return option?.dataset.label ?? "";
+  }
+  function simplify(text) {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  }
+  function setText(element, text) {
+    if (element !== null && element.textContent !== text) element.textContent = text;
+  }
+  function setHidden(element, hidden) {
+    if (element.hidden !== hidden) element.hidden = hidden;
   }
 
   // src/components/sortable/attach-sortable.ts
@@ -2000,6 +2772,11 @@ var CursedWolf = (() => {
     return target instanceof Element ? target : null;
   }
 
+  // src/components/field/write-value.ts
+  function writeValue(field, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, value);
+  }
+
   // src/components/field/accept-digits-only.ts
   function acceptDigitsOnly() {
     document.addEventListener(
@@ -2022,8 +2799,50 @@ var CursedWolf = (() => {
   function toDigitsField(target) {
     return target instanceof HTMLInputElement && target.dataset.cwDigits !== void 0 ? target : null;
   }
-  function writeValue(field, value) {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, value);
+
+  // src/components/stepper/attach-stepper.ts
+  function attachStepper(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const getField = () => root.querySelector("input");
+    const change = (field, wanted) => {
+      const least = Number(root.dataset.min ?? 0);
+      const most = Number(root.dataset.max ?? 999);
+      const next = String(Math.min(most, Math.max(least, wanted)));
+      if (next === field.value) return;
+      writeValue(field, next);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    root.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target instanceof Element ? event.target.closest("[data-cw-step]") : null;
+        const field = getField();
+        if (button === null || field === null || field.disabled) return;
+        change(field, Number(field.value) + (button.getAttribute("data-cw-step") === "up" ? 1 : -1));
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+        const field = getField();
+        if (step === void 0 || field === null || event.target !== field) return;
+        event.preventDefault();
+        change(field, Number(field.value) + step);
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "blur",
+      (event) => {
+        const field = getField();
+        if (field !== null && event.target === field) change(field, Number(field.value));
+      },
+      { signal, capture: true }
+    );
+    return () => listeners.abort();
   }
 
   // src/define-element.ts
@@ -2195,6 +3014,8 @@ var CursedWolf = (() => {
     acceptDigitsOnly();
     defineElement("cw-dialog", attachDialog);
     defineElement("cw-menu", attachMenu);
+    defineElement("cw-picker", attachPicker);
+    defineElement("cw-stepper", attachStepper);
     defineElement("cw-sortable", attachSortable);
   }
   return __toCommonJS(index_exports);
@@ -2321,6 +3142,45 @@ var CursedWolf = (() => {
       });
       render();
       list.dataset.ready = 'true';
+
+      const icons = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .flatMap((rule) => [...(rule.cssRules ?? [])])
+        .map((rule) => rule.selectorText?.match(/^\.cw-icon\[data-icon="(.+)"\]$/)?.[1])
+        .filter((name) => name !== undefined);
+      for (const name of icons) {
+        const item = document.createElement('li');
+        item.innerHTML = `<span class="cw-icon" data-icon="${name}" aria-hidden="true"></span>${name}`;
+        byId('icon-list').append(item);
+      }
+
+      const select = (picker, value) => {
+        for (const option of picker.querySelectorAll('[data-value]'))
+          option.setAttribute('aria-selected', option.dataset.value === value);
+      };
+      byId('grocery-picker').addEventListener('cw-pick', ({ currentTarget, detail }) => select(currentTarget, detail.value));
+      byId('grocery-picker').addEventListener('cw-create', ({ currentTarget, detail }) => {
+        const option = byId('grocery-onion').cloneNode();
+        option.id = `grocery-new-${currentTarget.querySelectorAll('[data-value]').length}`;
+        option.dataset.value = option.id;
+        option.dataset.label = detail.name;
+        option.textContent = detail.name;
+        byId('grocery-create').before(option);
+        select(currentTarget, option.id);
+      });
+      byId('chips').addEventListener('click', ({ target }) => {
+        const button = target.closest('button');
+        if (button?.matches('.cw-chip')) button.setAttribute('aria-pressed', button.ariaPressed !== 'true');
+        else button?.closest('.cw-chip').remove();
+      });
+      const showOffers = (state, next) => {
+        byId('offers').replaceChildren(byId(`offers-${state}`).content.cloneNode(true));
+        byId('offers').querySelector('button')?.addEventListener('click', () => {
+          showOffers('loading');
+          setTimeout(() => showOffers(next, 'ready'), 1200);
+        });
+      };
+      showOffers('empty', 'failed');
 
       for (const [palette, name] of PALETTES)
         for (const theme of ['light', 'dark']) {

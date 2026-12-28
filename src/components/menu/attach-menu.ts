@@ -1,5 +1,4 @@
-const GAP = 4;
-const MARGIN = 8;
+import { placePopover } from '../../place-popover.ts';
 
 /**
  * Adds placement, arrow keys and closing on choice to a native popover. `root` holds a button with
@@ -16,7 +15,7 @@ export function attachMenu(root: HTMLElement): () => void {
   const placeIfOpen = () => {
     const menu = getMenu();
     const button = getButton();
-    if (menu !== null && button !== null && isOpen(menu)) place(menu, button);
+    if (menu !== null && button !== null && isOpen(menu)) placePopover(menu, button);
   };
 
   // Popover events do not bubble, so these listen on the way down.
@@ -25,7 +24,7 @@ export function attachMenu(root: HTMLElement): () => void {
     (event) => {
       const menu = getMenu();
       const button = getButton();
-      if (event.newState === 'open' && menu !== null && button !== null) place(menu, button);
+      if (event.newState === 'open' && menu !== null && button !== null) placePopover(menu, button);
     },
     { signal, capture: true },
   );
@@ -79,18 +78,4 @@ export function attachMenu(root: HTMLElement): () => void {
   );
 
   return () => listeners.abort();
-}
-
-function place(menu: HTMLElement, button: HTMLElement): void {
-  const box = button.getBoundingClientRect();
-  const width = document.documentElement.clientWidth;
-  const above = box.top - GAP - MARGIN;
-  const below = window.innerHeight - box.bottom - GAP - MARGIN;
-  const opensUp = below < Math.min(menu.scrollHeight, 320) && above > below;
-  const alignsRight = box.left + box.width / 2 > width / 2;
-  menu.style.top = opensUp ? 'auto' : `${box.bottom + GAP}px`;
-  menu.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : 'auto';
-  menu.style.left = alignsRight ? 'auto' : `${Math.max(MARGIN, box.left)}px`;
-  menu.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : 'auto';
-  menu.style.maxHeight = `${opensUp ? above : below}px`;
 }

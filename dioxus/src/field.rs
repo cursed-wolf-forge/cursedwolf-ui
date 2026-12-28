@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 
 /// Shows `error`, which says how to fix the value, in place of `hint`.
 #[component]
-fn Field(
+pub(crate) fn Field(
     id: String,
     label: String,
     hint: Option<String>,
@@ -22,7 +22,7 @@ fn Field(
     }
 }
 
-fn note_id(id: &str, hint: &Option<String>, error: &Option<String>) -> Option<String> {
+pub(crate) fn note_id(id: &str, hint: &Option<String>, error: &Option<String>) -> Option<String> {
     (hint.is_some() || error.is_some()).then(|| format!("{id}-note"))
 }
 

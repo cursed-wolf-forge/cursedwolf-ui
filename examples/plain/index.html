@@ -20,6 +20,7 @@
     <script src="../../dist/cw.js" defer></script>
     <script src="page.js" defer></script>
     <script src="recipe.js" defer></script>
+    <script src="shopping.js" defer></script>
   </head>
   <body>
     <main>
@@ -82,6 +83,76 @@
         </div>
         <p>Settings <output id="settings"></output></p>
       </section>
+
+      <section>
+        <h2>Shopping</h2>
+        <div class="cw-field">
+          <label for="food">Food</label>
+          <cw-picker id="food-picker">
+            <input type="text" role="combobox" class="cw-input" id="food" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="food-list" value="Milk" />
+            <span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>
+            <div popover="manual" class="cw-menu cw-picker-list">
+              <div role="listbox" id="food-list" aria-label="Food">
+                <div role="option" class="cw-menu-item" id="food-spring-onion" data-value="spring-onion" data-label="Spring onion" aria-selected="false">Spring onion<small>bunch</small></div>
+                <div role="option" class="cw-menu-item" id="food-onion" data-value="onion" data-label="Onion" aria-selected="false">Onion</div>
+                <div role="option" class="cw-menu-item" id="food-milk" data-value="milk" data-label="Milk" aria-selected="true">Milk<small>litre</small></div>
+                <div role="option" class="cw-menu-item" id="food-creme" data-value="creme" data-label="Crème fraîche" aria-selected="false">Crème fraîche<small>tub</small></div>
+                <div role="option" class="cw-menu-item" id="food-create" aria-selected="false" data-cw-create><span class="cw-icon" data-icon="plus" aria-hidden="true"></span><span>Add <span data-cw-query></span></span></div>
+              </div>
+              <div role="status" data-cw-status></div>
+            </div>
+          </cw-picker>
+        </div>
+        <div class="cw-field">
+          <label for="servings">Servings</label>
+          <cw-stepper data-min="1" data-max="12">
+            <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="down" aria-label="Servings: one less"><span class="cw-icon" data-icon="minus" aria-hidden="true"></span></button>
+            <input type="text" inputmode="numeric" autocomplete="off" class="cw-input" id="servings" data-cw-digits value="4" />
+            <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="up" aria-label="Servings: one more"><span class="cw-icon" data-icon="plus" aria-hidden="true"></span></button>
+          </cw-stepper>
+        </div>
+        <label class="cw-switch">Remind me<input type="checkbox" role="switch" id="notify" /></label>
+        <div class="cw-chips">
+          <button type="button" class="cw-chip" aria-pressed="false" id="quick"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Quick</button>
+          <span class="cw-chip" id="tag">Vegetarian<button type="button" class="cw-icon-button" aria-label="Remove Vegetarian"><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button></span>
+          <span class="cw-badge" data-tone="success">New</span>
+        </div>
+        <ul class="cw-list">
+          <li><label class="cw-row cw-tick-row"><input type="checkbox" id="bought" /><span class="cw-row-text">Bread<small>2 loaves</small></span></label></li>
+        </ul>
+        <p>Shopping <output id="shopping"></output></p>
+        <button type="button" class="cw-button" id="open-shop">Choose shop</button>
+        <div id="offers"></div>
+        <template id="offers-empty"><div class="cw-empty"><p class="cw-empty-title">No offers yet</p><button type="button" class="cw-button">Find offers</button></div></template>
+        <template id="offers-loading"><div class="cw-loading"><span class="cw-spinner" role="status">Loading offers</span></div></template>
+        <template id="offers-failed"><div class="cw-alert" data-tone="error" role="alert"><span class="cw-icon" data-icon="error" aria-hidden="true"></span><div class="cw-alert-text">Could not load offers.</div><button type="button" class="cw-button">Try again</button></div></template>
+        <template id="offers-ready"><p>Half price basil</p></template>
+      </section>
+
+      <dialog class="cw-dialog" id="shop-dialog" aria-labelledby="shop-title">
+        <form class="cw-dialog-frame">
+          <header class="cw-dialog-header">
+            <h2 id="shop-title">Shop</h2>
+            <button type="button" class="cw-icon-button" aria-label="Close" data-cw-close><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button>
+          </header>
+          <div class="cw-dialog-body">
+            <div class="cw-field">
+              <label for="shop">Shop</label>
+              <cw-picker id="shop-picker" data-optional="true">
+                <input type="text" role="combobox" class="cw-input" id="shop" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="shop-list" value="" />
+                <span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>
+                <div popover="manual" class="cw-menu cw-picker-list">
+                  <div role="listbox" id="shop-list" aria-label="Shop">
+                    <div role="option" class="cw-menu-item" id="shop-market" data-value="market" data-label="Market" aria-selected="false">Market</div>
+                    <div role="option" class="cw-menu-item" id="shop-bakery" data-value="bakery" data-label="Bakery" aria-selected="false">Bakery</div>
+                  </div>
+                  <div role="status" data-cw-status></div>
+                </div>
+              </cw-picker>
+            </div>
+          </div>
+        </form>
+      </dialog>
 
       <dialog class="cw-dialog" id="rename" aria-labelledby="rename-title">
         <form class="cw-dialog-frame">

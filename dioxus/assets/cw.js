@@ -113,9 +113,25 @@ var CursedWolf = (() => {
     };
   }
 
-  // src/components/menu/attach-menu.ts
+  // src/place-popover.ts
   var GAP = 4;
   var MARGIN = 8;
+  function placePopover(popover, anchor) {
+    const box = anchor.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const bottom = Math.min(window.innerHeight, window.visualViewport?.height ?? Infinity);
+    const above = box.top - GAP - MARGIN;
+    const below = bottom - box.bottom - GAP - MARGIN;
+    const opensUp = below < Math.min(popover.scrollHeight, 320) && above > below;
+    const alignsRight = box.left + box.width / 2 > width / 2;
+    popover.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
+    popover.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
+    popover.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
+    popover.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
+    popover.style.maxHeight = `${Math.min(360, opensUp ? above : below)}px`;
+  }
+
+  // src/components/menu/attach-menu.ts
   function attachMenu(root) {
     const listeners = new AbortController();
     const { signal } = listeners;
@@ -126,14 +142,14 @@ var CursedWolf = (() => {
     const placeIfOpen = () => {
       const menu = getMenu();
       const button = getButton();
-      if (menu !== null && button !== null && isOpen(menu)) place(menu, button);
+      if (menu !== null && button !== null && isOpen(menu)) placePopover(menu, button);
     };
     root.addEventListener(
       "beforetoggle",
       (event) => {
         const menu = getMenu();
         const button = getButton();
-        if (event.newState === "open" && menu !== null && button !== null) place(menu, button);
+        if (event.newState === "open" && menu !== null && button !== null) placePopover(menu, button);
       },
       { signal, capture: true }
     );
@@ -184,18 +200,186 @@ var CursedWolf = (() => {
     );
     return () => listeners.abort();
   }
-  function place(menu, button) {
-    const box = button.getBoundingClientRect();
-    const width = document.documentElement.clientWidth;
-    const above = box.top - GAP - MARGIN;
-    const below = window.innerHeight - box.bottom - GAP - MARGIN;
-    const opensUp = below < Math.min(menu.scrollHeight, 320) && above > below;
-    const alignsRight = box.left + box.width / 2 > width / 2;
-    menu.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
-    menu.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
-    menu.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
-    menu.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
-    menu.style.maxHeight = `${opensUp ? above : below}px`;
+
+  // src/components/picker/attach-picker.ts
+  function attachPicker(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let isOpen = false;
+    let query = "";
+    const getField = () => root.querySelector("input");
+    const getPopover = () => root.querySelector("[popover]");
+    const getOptions = () => [...root.querySelectorAll('[role="option"][data-value]')];
+    const getCreate = () => root.querySelector("[data-cw-create]");
+    const getChoices = () => [...root.querySelectorAll('[role="option"]')].filter((option) => !option.hidden);
+    const getActive = () => root.querySelector("[data-active]");
+    const getSelectedLabel = () => toLabel(getOptions().find((option) => option.ariaSelected === "true"));
+    const activate = (option) => {
+      for (const each of root.querySelectorAll("[data-active]")) delete each.dataset.active;
+      if (option === void 0) {
+        getField().removeAttribute("aria-activedescendant");
+        return;
+      }
+      option.dataset.active = "";
+      getField().setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    };
+    const filter = () => {
+      const words = simplify(query).split(/\s+/);
+      const options = getOptions();
+      for (const option of options) {
+        const text = simplify(option.textContent);
+        setHidden(option, !words.every((word) => text.includes(word)));
+      }
+      const create = getCreate();
+      if (create !== null) {
+        const isKnown = options.some((option) => simplify(toLabel(option)) === simplify(query));
+        setHidden(create, query === "" || isKnown);
+        setText(create.querySelector("[data-cw-query]"), query);
+      }
+      setText(root.querySelector("[data-cw-status]"), getChoices().length === 0 ? "No matches" : "");
+    };
+    const activateBest = () => {
+      const choices = getChoices();
+      const best = query === "" ? choices.find((option) => option.ariaSelected === "true") : choices.find((option) => simplify(toLabel(option)).startsWith(simplify(query))) ?? choices[0];
+      activate(best);
+    };
+    const place = () => {
+      const popover = getPopover();
+      popover.style.minWidth = `${getField().offsetWidth}px`;
+      placePopover(popover, getField());
+    };
+    const open = () => {
+      if (isOpen || getField().disabled) return;
+      isOpen = true;
+      query = "";
+      filter();
+      getPopover().showPopover();
+      place();
+      getField().setAttribute("aria-expanded", "true");
+      activateBest();
+    };
+    const close = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      getPopover().hidePopover();
+      getField().setAttribute("aria-expanded", "false");
+      activate(void 0);
+      getField().value = getSelectedLabel();
+    };
+    const report = (name, detail) => root.dispatchEvent(new CustomEvent(name, { detail }));
+    const choose = (option) => {
+      const name = query;
+      close();
+      if (option.dataset.value === void 0) report("cw-create", { name });
+      else if (option.ariaSelected !== "true") report("cw-pick", { value: option.dataset.value });
+    };
+    const leave = () => {
+      if (!isOpen) return;
+      const text = getField().value.trim();
+      const typed = getOptions().find((option) => query !== "" && simplify(toLabel(option)) === simplify(query));
+      const isCleared = text === "" && root.dataset.optional === "true" && getSelectedLabel() !== "";
+      if (typed !== void 0) choose(typed);
+      else {
+        close();
+        if (isCleared) report("cw-pick", { value: null });
+      }
+    };
+    root.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const option = event.target.closest('[role="option"]');
+        if (option !== null) choose(option);
+        else if (event.target === getField() && !isOpen) {
+          open();
+          getField().select();
+        }
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest("[popover]") !== null) event.preventDefault();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "mousedown",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest("[popover]") !== null) event.preventDefault();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "input",
+      (event) => {
+        event.stopPropagation();
+        open();
+        query = getField().value.trim();
+        filter();
+        place();
+        activateBest();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.isComposing) return;
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (step !== void 0) {
+          event.preventDefault();
+          if (!isOpen) {
+            open();
+            return;
+          }
+          const choices = getChoices();
+          const current = choices.findIndex((option) => option.dataset.active !== void 0);
+          const next = current === -1 && step === -1 ? -1 : current + step;
+          activate(choices[(next + choices.length) % choices.length]);
+        } else if (isOpen && event.key === "Enter") {
+          event.preventDefault();
+          const active = getActive();
+          if (active === null) leave();
+          else choose(active);
+        } else if (isOpen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+      },
+      { signal }
+    );
+    root.addEventListener("focusout", leave, { signal });
+    const placeIfOpen = () => {
+      if (isOpen) place();
+    };
+    window.addEventListener("resize", placeIfOpen, { signal });
+    window.visualViewport?.addEventListener("resize", placeIfOpen, { signal });
+    window.addEventListener("scroll", placeIfOpen, { signal, capture: true, passive: true });
+    const observer = new MutationObserver(() => {
+      if (isOpen) filter();
+      else getField().value = getSelectedLabel();
+    });
+    observer.observe(root, { childList: true, subtree: true, attributeFilter: ["aria-selected"] });
+    return () => {
+      listeners.abort();
+      observer.disconnect();
+    };
+  }
+  function toLabel(option) {
+    return option?.dataset.label ?? "";
+  }
+  function simplify(text) {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  }
+  function setText(element, text) {
+    if (element !== null && element.textContent !== text) element.textContent = text;
+  }
+  function setHidden(element, hidden) {
+    if (element.hidden !== hidden) element.hidden = hidden;
   }
 
   // src/components/sortable/attach-sortable.ts
@@ -398,6 +582,11 @@ var CursedWolf = (() => {
     return target instanceof Element ? target : null;
   }
 
+  // src/components/field/write-value.ts
+  function writeValue(field, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, value);
+  }
+
   // src/components/field/accept-digits-only.ts
   function acceptDigitsOnly() {
     document.addEventListener(
@@ -420,8 +609,50 @@ var CursedWolf = (() => {
   function toDigitsField(target) {
     return target instanceof HTMLInputElement && target.dataset.cwDigits !== void 0 ? target : null;
   }
-  function writeValue(field, value) {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, value);
+
+  // src/components/stepper/attach-stepper.ts
+  function attachStepper(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const getField = () => root.querySelector("input");
+    const change = (field, wanted) => {
+      const least = Number(root.dataset.min ?? 0);
+      const most = Number(root.dataset.max ?? 999);
+      const next = String(Math.min(most, Math.max(least, wanted)));
+      if (next === field.value) return;
+      writeValue(field, next);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    root.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target instanceof Element ? event.target.closest("[data-cw-step]") : null;
+        const field = getField();
+        if (button === null || field === null || field.disabled) return;
+        change(field, Number(field.value) + (button.getAttribute("data-cw-step") === "up" ? 1 : -1));
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+        const field = getField();
+        if (step === void 0 || field === null || event.target !== field) return;
+        event.preventDefault();
+        change(field, Number(field.value) + step);
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "blur",
+      (event) => {
+        const field = getField();
+        if (field !== null && event.target === field) change(field, Number(field.value));
+      },
+      { signal, capture: true }
+    );
+    return () => listeners.abort();
   }
 
   // src/define-element.ts
@@ -593,6 +824,8 @@ var CursedWolf = (() => {
     acceptDigitsOnly();
     defineElement("cw-dialog", attachDialog);
     defineElement("cw-menu", attachMenu);
+    defineElement("cw-picker", attachPicker);
+    defineElement("cw-stepper", attachStepper);
     defineElement("cw-sortable", attachSortable);
   }
   return __toCommonJS(index_exports);

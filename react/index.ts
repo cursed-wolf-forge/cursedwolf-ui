@@ -1,9 +1,15 @@
 export { applyReorder, type Reorder, type SortableItem, showToast, type Toast } from 'cursedwolf-ui';
 export { Button, IconButton } from './button.tsx';
+export { Chip, ToggleChip } from './chip.tsx';
 export { ConfirmDialog, Dialog } from './dialog.tsx';
 export type * from './elements.ts';
 export { Alert, EmptyState, Spinner } from './feedback.tsx';
 export { Checkbox, type Choice, SearchField, SegmentedControl, Select, TextArea, TextField } from './field.tsx';
-export { Icon, type IconName } from './icon.tsx';
+export { Icon } from './icon.tsx';
+export type { IconName } from './icon-name.ts';
+export { LoadState } from './load-state.tsx';
 export { Menu, MenuItem, MenuSeparator } from './menu.tsx';
+export { NumberStepper } from './number-stepper.tsx';
+export { Picker, type PickerOption } from './picker.tsx';
 export { SortableList } from './sortable-list.tsx';
+export { Switch, TickRow } from './toggles.tsx';

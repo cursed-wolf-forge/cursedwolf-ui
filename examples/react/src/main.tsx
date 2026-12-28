@@ -4,6 +4,7 @@ import { applyReorder, Button, type Reorder, SortableList } from 'cursedwolf-ui/
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Recipe } from './recipe.tsx';
+import { Shopping } from './shopping.tsx';
 
 const toItem = (label: string) => ({ id: label.toLowerCase(), label });
 
@@ -61,6 +62,7 @@ function App() {
         Saves <output id="saves">{saves}</output>
       </p>
       <Recipe />
+      <Shopping />
     </main>
   );
 }

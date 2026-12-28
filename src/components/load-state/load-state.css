@@ -1,0 +1,15 @@
+@layer cw.components {
+  /* Waits a moment, so quick loads do not flash a spinner. */
+  .cw-loading {
+    display: grid;
+    place-items: center;
+    padding: var(--cw-space-6) var(--cw-space-4);
+    animation: cw-appear 160ms ease-out 300ms backwards;
+  }
+
+  @keyframes cw-appear {
+    from {
+      opacity: 0;
+    }
+  }
+}

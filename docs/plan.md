@@ -1,6 +1,6 @@
 # Package plan
 
-Status: steps 1 and 2 are built and tested. No app uses the package yet.
+Status: steps 1 and 2 and the second set of components are built and tested. No app uses the package yet.
 
 ## Goal
 
@@ -129,42 +129,45 @@ saved order.
 The wiki's page tree, moving dinners between days and moving editor blocks are different operations and
 stay in their apps.
 
-### Suggested additions
+### Second set (done)
 
-Found by counting what the apps already use. Not agreed yet.
+Picked by counting what the apps already use.
 
 | Primitive | Why |
 |---|---|
 | Badge | 11 Meal Roulette files use one |
-| More icons | 26 Meal Roulette files, and the wiki uses Lucide. Pick one set for all apps |
+| Shared icons | 26 Meal Roulette files. Lucide for all apps, as the wiki uses it already |
 | Switch | Meal Roulette's rules and cadence. For settings that apply at once |
 | Chip | Tags and rules in Meal Roulette |
-| Number stepper | Servings and amounts, with no keyboard needed |
-| Key hint | The wiki's shortcuts |
-| Text styles | Headings, body and links, so text matches between apps |
 
 | Component | Why |
 |---|---|
 | Searchable picker | 9 Meal Roulette files, and the wiki's page picker. The largest saving in typing |
+| Number stepper | Servings and amounts, with no keyboard needed. Whole numbers only |
+| Tick-off row | One action to tick off, and one to take it back. For the shopping list |
 | Load state | Loading, failed with a retry, empty or the content. Most screens repeat this |
+
+Differences from the pickers it would replace: Meal Roulette's marks a food as "New" and has a "Manage list"
+row, and this has neither.
+
+### Suggested next
+
+Not agreed yet.
+
+| Addition | Why |
+|---|---|
 | App shell | Top bar, sidebar and phone navigation. Every app draws its own |
 | Palette and theme picker | Meal Roulette has both and the wiki has a theme. Would include remembering the choice |
 | Save status | "Saving", "Saved", "Not saved, try again", for screens with no Save button |
 | Inline edit | Press text to change it in place, with no dialog |
-| Swipe or tick row | One action to tick off, with Undo. For the shopping list |
+| Decimal amounts | Recipe amounts such as 1.5. Number fields take whole numbers only |
 | Tabs | Two Meal Roulette screens |
+| Text styles | Headings, body and links, so text matches between apps |
+| Key hint | The wiki's shortcuts |
 | Update banner | "A new version is ready", for the installed apps |
 
-### Later, with a named user
-
-| Component | Waiting for |
-|---|---|
-| Combobox | Meal Roulette's recipe form, then the wiki's page picker |
-| Badge, chip, switch, number stepper, tabs, table | Meal Roulette's overhaul. Its design decides which it still needs |
-| Toolbar, page tree, command palette, date picker, inline edit, rating, sidebar shell | A second app |
-
-A component joins when two apps need it, or one needs it and a second is planned. The Meal Roulette
-overhaul counts as a named user for the second row, so those are built just before it.
+A table, toolbar, page tree, command palette, date picker and rating wait until a second app needs one. A
+component joins when two apps need it, or one needs it and a second is planned.
 
 ## Conventions
 
@@ -220,7 +223,7 @@ The example pages are both the documentation and the test pages.
 3. **Adopt gently.** The hub takes tokens, cards and links. The wiki takes one form and one dialog. Fix
    what that turns up.
 4. **Release.** Then the wiki moves over a component at a time.
-5. **Build what the Meal Roulette design needs** from the "later" list.
+5. **Build what the Meal Roulette design still needs** from the suggestions.
 6. **Meal Roulette's UX overhaul.**
 
 ### What the proof must show

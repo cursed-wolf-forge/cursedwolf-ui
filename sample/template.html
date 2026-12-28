@@ -33,6 +33,8 @@
       .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
       .side { display: grid; align-content: start; gap: 12px; }
       .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0; padding: 0; font-size: 14px; list-style: none; }
+      .icons li { display: flex; align-items: center; gap: 8px; min-height: 32px; }
       .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
       .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
       .swatches { display: flex; gap: 4px; }
@@ -132,6 +134,88 @@
         </div>
       </section>
 
+      <section aria-labelledby="choosing">
+        <h2 id="choosing">Searchable picker, stepper and switch</h2>
+        <p class="note">Type "on" and press Enter for Onion. "creme" finds Crème fraîche. Type something new to add it. The number can be typed, stepped with the buttons, or changed with the Up and Down keys.</p>
+        <div class="try">
+          <div class="side">
+            <div class="cw-field">
+              <label for="grocery">Ingredient</label>
+              <cw-picker id="grocery-picker" data-optional="true">
+                <input type="text" role="combobox" class="cw-input" id="grocery" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="grocery-list" value="" placeholder="Search or add" />
+                <span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>
+                <div popover="manual" class="cw-menu cw-picker-list">
+                  <div role="listbox" id="grocery-list" aria-label="Ingredient">
+                    <div role="option" class="cw-menu-item" id="grocery-onion" data-value="onion" data-label="Onion" aria-selected="false">Onion</div>
+                    <div role="option" class="cw-menu-item" id="grocery-spring-onion" data-value="spring-onion" data-label="Spring onion" aria-selected="false">Spring onion<small>bunch</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-garlic" data-value="garlic" data-label="Garlic" aria-selected="false">Garlic<small>bulb</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-carrot" data-value="carrot" data-label="Carrot" aria-selected="false">Carrot</div>
+                    <div role="option" class="cw-menu-item" id="grocery-potato" data-value="potato" data-label="Potato" aria-selected="false">Potato<small>kg</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-basil" data-value="basil" data-label="Basil" aria-selected="false">Basil<small>bunch</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-milk" data-value="milk" data-label="Milk" aria-selected="false">Milk<small>litre</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-butter" data-value="butter" data-label="Butter" aria-selected="false">Butter<small>block</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-creme-fraiche" data-value="creme-fraiche" data-label="Crème fraîche" aria-selected="false">Crème fraîche<small>tub</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-cheddar" data-value="cheddar" data-label="Cheddar" aria-selected="false">Cheddar<small>block</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-eggs" data-value="eggs" data-label="Eggs" aria-selected="false">Eggs<small>dozen</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-rice" data-value="rice" data-label="Rice" aria-selected="false">Rice<small>kg</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-pasta" data-value="pasta" data-label="Pasta" aria-selected="false">Pasta<small>packet</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-chickpeas" data-value="chickpeas" data-label="Chickpeas" aria-selected="false">Chickpeas<small>tin</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-tomatoes" data-value="tomatoes" data-label="Tinned tomatoes" aria-selected="false">Tinned tomatoes<small>tin</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-tortillas" data-value="tortillas" data-label="Tortillas" aria-selected="false">Tortillas<small>packet</small></div>
+                    <div role="option" class="cw-menu-item" id="grocery-create" aria-selected="false" data-cw-create><span class="cw-icon" data-icon="plus" aria-hidden="true"></span><span>Add <span data-cw-query></span></span></div>
+                  </div>
+                  <div role="status" data-cw-status></div>
+                </div>
+              </cw-picker>
+            </div>
+            <div class="cw-field">
+              <label for="servings">Servings</label>
+              <cw-stepper data-min="1" data-max="12">
+                <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="down" aria-label="Servings: one less"><span class="cw-icon" data-icon="minus" aria-hidden="true"></span></button>
+                <input type="text" inputmode="numeric" autocomplete="off" class="cw-input" id="servings" data-cw-digits value="4" />
+                <button type="button" class="cw-icon-button" tabindex="-1" data-cw-step="up" aria-label="Servings: one more"><span class="cw-icon" data-icon="plus" aria-hidden="true"></span></button>
+              </cw-stepper>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cw-card">
+              <label class="cw-switch">Remind me to defrost<input type="checkbox" role="switch" checked /></label>
+              <label class="cw-switch">Skip weekends<input type="checkbox" role="switch" /></label>
+            </div>
+            <div class="cw-chips" id="chips">
+              <button type="button" class="cw-chip" aria-pressed="true"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Quick</button>
+              <button type="button" class="cw-chip" aria-pressed="false"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Freezes well</button>
+              <span class="cw-chip">Vegetarian<button type="button" class="cw-icon-button" aria-label="Remove Vegetarian"><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="shopping-list">
+        <h2 id="shopping-list">Tick-off list, load state and badges</h2>
+        <div class="try">
+          <div class="side">
+            <p class="note">Press anywhere on a row.</p>
+            <ul class="cw-list">
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" checked /><span class="cw-row-text">Milk<small>2 litres</small></span></label></li>
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" /><span class="cw-row-text">Onions<small>4</small></span></label></li>
+              <li><label class="cw-row cw-tick-row"><input type="checkbox" /><span class="cw-row-text">Tortillas<small>1 packet</small></span></label></li>
+            </ul>
+          </div>
+          <div class="side">
+            <p class="note">The first try fails on purpose.</p>
+            <div class="cw-card" id="offers"></div>
+            <div class="row">
+              <span class="cw-badge">Draft</span><span class="cw-badge" data-tone="info">Planned</span><span class="cw-badge" data-tone="success"><span class="cw-icon" data-icon="check" aria-hidden="true"></span>Cooked</span><span class="cw-badge" data-tone="warning">Use soon</span><span class="cw-badge" data-tone="error">Out of date</span>
+            </div>
+          </div>
+        </div>
+        <template id="offers-empty"><div class="cw-empty"><p class="cw-empty-title">No recipes found yet</p><button type="button" class="cw-button">Find recipes</button></div></template>
+        <template id="offers-loading"><div class="cw-loading"><span class="cw-spinner" role="status">Finding recipes</span></div></template>
+        <template id="offers-failed"><div class="cw-alert" data-tone="error" role="alert"><span class="cw-icon" data-icon="error" aria-hidden="true"></span><div class="cw-alert-text">Could not load recipes. Check your connection.</div><button type="button" class="cw-button">Try again</button></div></template>
+        <template id="offers-ready"><p>Chickpea curry, fish tacos and pasta bake.</p></template>
+      </section>
+
       <section aria-labelledby="overlays">
         <h2 id="overlays">Menu, dialog and toast</h2>
         <p class="note">Everything here works by keyboard, and focus goes back to where it was. Type in the rename dialog, then press outside it: your typing is kept.</p>
@@ -190,6 +274,11 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="icons">
+        <h2 id="icons">Icons</h2>
+        <ul class="icons" id="icon-list"></ul>
       </section>
 
       <section aria-labelledby="palettes">
@@ -347,6 +436,45 @@
       });
       render();
       list.dataset.ready = 'true';
+
+      const icons = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .flatMap((rule) => [...(rule.cssRules ?? [])])
+        .map((rule) => rule.selectorText?.match(/^\.cw-icon\[data-icon="(.+)"\]$/)?.[1])
+        .filter((name) => name !== undefined);
+      for (const name of icons) {
+        const item = document.createElement('li');
+        item.innerHTML = `<span class="cw-icon" data-icon="${name}" aria-hidden="true"></span>${name}`;
+        byId('icon-list').append(item);
+      }
+
+      const select = (picker, value) => {
+        for (const option of picker.querySelectorAll('[data-value]'))
+          option.setAttribute('aria-selected', option.dataset.value === value);
+      };
+      byId('grocery-picker').addEventListener('cw-pick', ({ currentTarget, detail }) => select(currentTarget, detail.value));
+      byId('grocery-picker').addEventListener('cw-create', ({ currentTarget, detail }) => {
+        const option = byId('grocery-onion').cloneNode();
+        option.id = `grocery-new-${currentTarget.querySelectorAll('[data-value]').length}`;
+        option.dataset.value = option.id;
+        option.dataset.label = detail.name;
+        option.textContent = detail.name;
+        byId('grocery-create').before(option);
+        select(currentTarget, option.id);
+      });
+      byId('chips').addEventListener('click', ({ target }) => {
+        const button = target.closest('button');
+        if (button?.matches('.cw-chip')) button.setAttribute('aria-pressed', button.ariaPressed !== 'true');
+        else button?.closest('.cw-chip').remove();
+      });
+      const showOffers = (state, next) => {
+        byId('offers').replaceChildren(byId(`offers-${state}`).content.cloneNode(true));
+        byId('offers').querySelector('button')?.addEventListener('click', () => {
+          showOffers('loading');
+          setTimeout(() => showOffers(next, 'ready'), 1200);
+        });
+      };
+      showOffers('empty', 'failed');
 
       for (const [palette, name] of PALETTES)
         for (const theme of ['light', 'dark']) {

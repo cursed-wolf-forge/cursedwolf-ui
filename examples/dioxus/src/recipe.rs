@@ -11,7 +11,7 @@ enum Open {
     Delete,
 }
 
-async fn wait() {
+pub async fn wait() {
     let _ = document::eval("await new Promise((done) => setTimeout(done, 600));").await;
 }
 

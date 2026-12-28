@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
+import './build-icons.mjs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/palettes', { recursive: true });

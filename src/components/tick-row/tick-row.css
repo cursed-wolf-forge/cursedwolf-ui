@@ -1,0 +1,32 @@
+@layer cw.components {
+  .cw-tick-row {
+    cursor: pointer;
+  }
+
+  .cw-tick-row:hover {
+    background: var(--cw-hover);
+  }
+
+  .cw-tick-row input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--cw-accent-text);
+  }
+
+  .cw-tick-row:has(input:checked) .cw-row-text {
+    color: var(--cw-muted);
+    text-decoration: line-through;
+  }
+
+  .cw-tick-row:has(input:focus-visible) {
+    border-radius: var(--cw-radius-large);
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -3px;
+  }
+
+  .cw-tick-row input:focus-visible {
+    outline: none;
+  }
+}

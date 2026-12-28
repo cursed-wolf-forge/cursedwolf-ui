@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { Icon } from './icon.tsx';
 
-type FieldProps = {
+export type FieldProps = {
   label: string;
   hint?: string;
   /** What to do to fix the value. Replaces the hint. */
@@ -15,7 +15,7 @@ type ControlProps = {
   'aria-describedby': string | undefined;
 };
 
-function Field({
+export function Field({
   label,
   hint,
   error = null,
