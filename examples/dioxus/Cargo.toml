@@ -1,0 +1,16 @@
+[package]
+name = "cursedwolf-ui-dioxus-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cursedwolf-ui = { path = "../../dioxus" }
+dioxus = { version = "0.7", features = ["fullstack"] }
+
+[features]
+default = ["web"]
+web = ["dioxus/web"]
+server = ["dioxus/server"]
+
+[workspace]

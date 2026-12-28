@@ -1,0 +1,18 @@
+@layer reset, cw;
+
+/* A reset outside a layer would beat the package's own styles. */
+@layer reset {
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+body {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--cw-background);
+  color: var(--cw-text);
+  font: 15px/24px var(--cw-font);
+}

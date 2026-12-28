@@ -1,6 +1,6 @@
 # Package plan
 
-Status: draft. Nothing here is built yet.
+Status: step 1, the proof, is built and passed. The rest is not built yet.
 
 ## Goal
 
@@ -32,10 +32,10 @@ HTML and CSS are the shared base, not React.
 A React core would make plain pages carry React and would not nest inside Dioxus.
 
 Each behaviour is a function that attaches to existing markup and returns a way to detach it. A custom
-element is a thin shell around that function for plain pages. React 19 can use the element directly. Dioxus
-documents rendering custom elements but
+element is a thin shell around that function, and all three kinds of app use the element. Dioxus documents
+rendering custom elements but
 [not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so its wrapper
-may call the function through its JavaScript bridge instead. The proof decides which.
+listens through its JavaScript bridge.
 
 Dioxus support covers the web only. Using the crate needs no Node.
 
@@ -49,6 +49,10 @@ Dioxus support covers the web only. Using the crate needs no Node.
   behaviour sets, such as `aria-expanded` and `tabindex`. Never both, or a re-render undoes one of them.
 - **Attach once, detach fully.** Mounting twice or removing the element leaves no extra listeners.
 - **Useful before the script loads.** Content is readable and native controls work.
+- **Say when it is ready.** The app sets `data-ready="true"` once it is listening. Until then the controls
+  look unavailable and do nothing, so an early press is never silently lost.
+- **Attribute values are words.** React writes `true` on a custom element as an empty attribute, so wrappers
+  send `"true"` and `"false"`.
 
 ## Tokens and palettes
 
@@ -123,6 +127,7 @@ saved order.
 - Reports `cw-reorder` with `itemId` and `beforeId` (`null` for the end). Ids, not positions, so a list that
   changed in the meantime is not misordered.
 - Keeps no order of its own. If the app rejects a move, nothing moves and the app says why.
+- One Tab stop per item. The arrow buttons are for tapping, and the handle shows which keys work.
 - Holds focus on the moved item, announces its new place, and shows when a move is being saved.
 - The plain-page example updates an array and renders from it.
 
@@ -157,10 +162,13 @@ overhaul counts as a named user for the second row, so those are built just befo
 ## Repository and delivery
 
 ```
-src/tokens/        shared tokens and palettes
-src/components/    one folder per component: CSS, element, example, tests
+src/palettes/      one CSS file per palette, beside the shared src/tokens.css
+src/components/    one folder per component: CSS and behaviour
 react/             React wrappers
 dioxus/            Rust crate of Dioxus wrappers
+sample/            the page for trying everything
+examples/          a plain page, a React app and a Dioxus app, used by the tests
+tests/             browser tests, run against every example
 docs/              rules, patterns, this plan
 ```
 
@@ -184,7 +192,7 @@ The example pages are both the documentation and the test pages.
 
 ## Order of work
 
-1. **Prove the approach.** Tokens, the neutral and Sunny kitchen palettes, the contrast check, the button
+1. **Prove the approach (done).** Tokens, the neutral and Sunny kitchen palettes, the contrast check, the button
    and the reorderable list, installed from a packed release into a plain page, a React app and a
    server-rendered Dioxus page.
 2. **Build the rest of the first release**, with all eight palettes and the example pages.
@@ -204,10 +212,11 @@ part. Then, in React and Dioxus:
   is either handled or visibly not ready.
 - It survives a re-render, outside changes to the data, a rejected move, two lists on one page, and being
   removed and added again.
-- Focus stays on the moved item, and Dioxus reports no hydration errors.
+- Focus stays on the moved item, and the list the server sends matches the one Dioxus builds in the browser.
+  Dioxus stays silent when the two differ, so the test compares them.
 
-If the custom element fails any of these, use the attach function directly. If that fails too, stop and
-rethink before building more.
+All of it passes with the custom element, in Microsoft Edge on Windows. Safari, Firefox and a real phone have
+not been tried.
 
 ## Open questions
 

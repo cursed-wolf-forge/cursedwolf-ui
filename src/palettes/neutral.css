@@ -1,0 +1,28 @@
+@layer cw.palettes {
+  :root,
+  [data-palette='neutral'] {
+    --cw-light-background: #ffffff;
+    --cw-light-surface: #f6f8fa;
+    --cw-light-border: #dfe3e8;
+    --cw-light-text: #1f2328;
+    --cw-light-muted: #59636e;
+    --cw-light-accent: #0b62d6;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #0b62d6;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #c62828;
+    --cw-light-on-danger: #ffffff;
+
+    --cw-dark-background: #0f1419;
+    --cw-dark-surface: #161c23;
+    --cw-dark-border: #29323c;
+    --cw-dark-text: #e6edf3;
+    --cw-dark-muted: #9aa7b4;
+    --cw-dark-accent: #6cb0ff;
+    --cw-dark-on-accent: #0f1419;
+    --cw-dark-accent-text: #6cb0ff;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ff8a80;
+    --cw-dark-on-danger: #0f1419;
+  }
+}

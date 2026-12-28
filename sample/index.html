@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cursed Wolf UI sample</title>
+    <style>
+@layer cw.tokens, cw.palettes, cw.components;
+
+@layer cw.tokens {
+  :root {
+    color-scheme: light dark;
+    --cw-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    --cw-space-1: 4px;
+    --cw-space-2: 8px;
+    --cw-space-3: 12px;
+    --cw-space-4: 16px;
+    --cw-radius: 8px;
+    --cw-control: 36px;
+    --cw-target: 32px;
+    --cw-fast: 120ms ease-out;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --cw-control: 44px;
+      --cw-target: 44px;
+    }
+  }
+
+  /* Repeated on every palette and theme root, so a nested one works out its own colours. */
+  :root,
+  [data-palette],
+  [data-theme] {
+    --cw-background: light-dark(var(--cw-light-background), var(--cw-dark-background));
+    --cw-surface: light-dark(var(--cw-light-surface), var(--cw-dark-surface));
+    --cw-raised: light-dark(
+      var(--cw-light-surface),
+      color-mix(in srgb, var(--cw-dark-surface) 92%, var(--cw-dark-text))
+    );
+    --cw-border: light-dark(var(--cw-light-border), var(--cw-dark-border));
+    --cw-control-border: color-mix(in srgb, var(--cw-text) 54%, var(--cw-surface));
+    --cw-text: light-dark(var(--cw-light-text), var(--cw-dark-text));
+    --cw-muted: light-dark(var(--cw-light-muted), var(--cw-dark-muted));
+    --cw-accent: light-dark(var(--cw-light-accent), var(--cw-dark-accent));
+    /* Hover mixes away from the label colour, so the label only gets easier to read. */
+    --cw-accent-away: light-dark(var(--cw-light-accent-away, black), var(--cw-dark-accent-away, white));
+    --cw-accent-hover: color-mix(in srgb, var(--cw-accent) 88%, var(--cw-accent-away));
+    --cw-on-accent: light-dark(var(--cw-light-on-accent), var(--cw-dark-on-accent));
+    --cw-accent-text: light-dark(var(--cw-light-accent-text), var(--cw-dark-accent-text));
+    --cw-danger: light-dark(var(--cw-light-danger), var(--cw-dark-danger));
+    --cw-danger-hover: color-mix(in srgb, var(--cw-danger) 88%, light-dark(black, white));
+    --cw-on-danger: light-dark(var(--cw-light-on-danger), var(--cw-dark-on-danger));
+    --cw-hover: color-mix(in srgb, var(--cw-text) 7%, transparent);
+    --cw-pressed: color-mix(in srgb, var(--cw-text) 12%, transparent);
+    --cw-focus: var(--cw-accent-text);
+    --cw-shadow-floating: 0 2px 4px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 22%);
+  }
+}
+
+@layer cw.palettes {
+  :root,
+  [data-palette='neutral'] {
+    --cw-light-background: #ffffff;
+    --cw-light-surface: #f6f8fa;
+    --cw-light-border: #dfe3e8;
+    --cw-light-text: #1f2328;
+    --cw-light-muted: #59636e;
+    --cw-light-accent: #0b62d6;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #0b62d6;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #c62828;
+    --cw-light-on-danger: #ffffff;
+
+    --cw-dark-background: #0f1419;
+    --cw-dark-surface: #161c23;
+    --cw-dark-border: #29323c;
+    --cw-dark-text: #e6edf3;
+    --cw-dark-muted: #9aa7b4;
+    --cw-dark-accent: #6cb0ff;
+    --cw-dark-on-accent: #0f1419;
+    --cw-dark-accent-text: #6cb0ff;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ff8a80;
+    --cw-dark-on-danger: #0f1419;
+  }
+}
+
+@layer cw.components {
+  .cw-button,
+  .cw-icon-button {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: var(--cw-radius);
+    background: transparent;
+    color: var(--cw-text);
+    font: 500 14px/20px var(--cw-font);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--cw-fast);
+  }
+
+  .cw-button {
+    gap: var(--cw-space-2);
+    min-height: var(--cw-control);
+    padding: var(--cw-space-1) var(--cw-space-4);
+    border-color: var(--cw-control-border);
+    background: var(--cw-surface);
+  }
+
+  .cw-button:hover {
+    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-surface);
+  }
+
+  .cw-button:active {
+    background: linear-gradient(var(--cw-pressed), var(--cw-pressed)), var(--cw-surface);
+  }
+
+  .cw-button[data-variant='primary'] {
+    border-color: transparent;
+    background: var(--cw-accent);
+    color: var(--cw-on-accent);
+  }
+
+  .cw-button[data-variant='primary']:is(:hover, :active) {
+    background: var(--cw-accent-hover);
+  }
+
+  .cw-button[data-variant='danger'] {
+    border-color: transparent;
+    background: var(--cw-danger);
+    color: var(--cw-on-danger);
+  }
+
+  .cw-button[data-variant='danger']:is(:hover, :active) {
+    background: var(--cw-danger-hover);
+  }
+
+  .cw-button[data-variant='quiet'],
+  .cw-icon-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--cw-muted);
+  }
+
+  .cw-button[data-variant='quiet']:hover,
+  .cw-icon-button:hover {
+    background: var(--cw-hover);
+    color: var(--cw-text);
+  }
+
+  .cw-button[data-variant='quiet']:active,
+  .cw-icon-button:active {
+    background: var(--cw-pressed);
+  }
+
+  .cw-icon-button {
+    width: var(--cw-target);
+    height: var(--cw-target);
+    padding: 0;
+  }
+
+  .cw-button:focus-visible,
+  .cw-icon-button:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+
+  .cw-button:disabled,
+  .cw-icon-button:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .cw-icon-button[aria-disabled='true'] {
+    background: transparent;
+  }
+
+  .cw-button[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  .cw-button[aria-busy='true']::after {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: cw-spin 700ms linear infinite;
+  }
+
+  @keyframes cw-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-button,
+    .cw-icon-button {
+      transition: none;
+    }
+
+    .cw-button[aria-busy='true']::after {
+      animation-duration: 3s;
+    }
+  }
+}
+
+@layer cw.components {
+  cw-sortable {
+    position: relative;
+    display: block;
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-sortable-list {
+    display: grid;
+    gap: var(--cw-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cw-sortable-item {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-1);
+    box-sizing: border-box;
+    padding: var(--cw-space-1);
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius);
+    background: var(--cw-surface);
+  }
+
+  .cw-sortable-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cw-sortable-handle {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* Tab skips the arrow buttons, to keep one stop per item, so show the keys that work instead. */
+  .cw-sortable-handle:focus-visible::after {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 6px);
+    left: 0;
+    padding: 2px var(--cw-space-2);
+    border-radius: 6px;
+    background: var(--cw-text);
+    color: var(--cw-background);
+    font: 500 13px/20px var(--cw-font);
+    white-space: nowrap;
+    content: '\2191\00a0\2193\00a0to move';
+    pointer-events: none;
+  }
+
+  .cw-sortable-handle::before,
+  [data-cw-move]::before {
+    width: 16px;
+    height: 16px;
+    background: currentcolor;
+    content: '';
+    mask: var(--cw-icon) center / contain no-repeat;
+  }
+
+  .cw-sortable-handle {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg%3E%3Ccircle cx='5.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='5.5' cy='8' r='1.3'/%3E%3Ccircle cx='10.5' cy='8' r='1.3'/%3E%3Ccircle cx='5.5' cy='12.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='12.5' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-cw-move] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10 8 5.5l4.5 4.5'/%3E%3C/svg%3E");
+  }
+
+  [data-cw-move='down']::before {
+    rotate: 180deg;
+  }
+
+  cw-sortable[data-dragging] {
+    user-select: none;
+  }
+
+  cw-sortable[data-dragging] .cw-sortable-item {
+    transition: transform 140ms ease-out;
+  }
+
+  cw-sortable[data-dragging] .cw-sortable-item[data-dragging] {
+    z-index: 1;
+    border-color: var(--cw-accent-text);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    transition: none;
+  }
+
+  cw-sortable[data-dragging] .cw-sortable-handle {
+    cursor: grabbing;
+  }
+
+  cw-sortable:not([data-ready='true']) .cw-icon-button {
+    opacity: 0.45;
+    cursor: progress;
+  }
+
+  cw-sortable[data-busy='true'] {
+    cursor: progress;
+  }
+
+  cw-sortable[data-busy='true'] .cw-sortable-list {
+    opacity: 0.7;
+  }
+
+  cw-sortable[data-busy='true']::after {
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, var(--cw-accent-text), transparent) 0 0 / 40% 100% no-repeat;
+    content: '';
+    animation: cw-slide 1s linear infinite;
+  }
+
+  .cw-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes cw-slide {
+    from {
+      background-position: -70% 0;
+    }
+    to {
+      background-position: 170% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    cw-sortable[data-dragging] .cw-sortable-item {
+      transition: none;
+    }
+
+    cw-sortable[data-busy='true']::after {
+      background: var(--cw-accent-text);
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cw-sortable-handle::before,
+    [data-cw-move]::before {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+  }
+}
+@layer cw.palettes {
+  [data-palette='sunny'] {
+    --cw-light-background: #fcf4e4;
+    --cw-light-surface: #fffaf0;
+    --cw-light-border: #ecdcbb;
+    --cw-light-text: #2a1c10;
+    --cw-light-muted: #6b5a45;
+    --cw-light-accent: #e5a119;
+    --cw-light-on-accent: #1f1408;
+    --cw-light-accent-text: #7e5814;
+    --cw-light-accent-away: white;
+    --cw-light-danger: #b5322a;
+    --cw-light-on-danger: #fffaf0;
+
+    --cw-dark-background: #140c0c;
+    --cw-dark-surface: #1f1615;
+    --cw-dark-border: #3e2f25;
+    --cw-dark-text: #f7ead4;
+    --cw-dark-muted: #bfa98c;
+    --cw-dark-accent: #f0b43a;
+    --cw-dark-on-accent: #1f1408;
+    --cw-dark-accent-text: #f0b43a;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ef6f5f;
+    --cw-dark-on-danger: #140c0c;
+  }
+}
+
+    </style>
+    <style>
+      body {
+        margin: 0;
+        background: var(--cw-background);
+        color: var(--cw-text);
+        font: 400 15px/24px var(--cw-font);
+      }
+      main {
+        display: grid;
+        gap: 40px;
+        box-sizing: border-box;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1, h2, h3, p { margin: 0; }
+      h1 { font-size: 28px; line-height: 36px; text-wrap: balance; }
+      h2 { font-size: 19px; line-height: 28px; }
+      h3 { font-size: 14px; line-height: 20px; }
+      .note { max-width: 64ch; color: var(--cw-muted); }
+      section { display: grid; gap: 12px; min-width: 0; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .settings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+      .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+      .side { display: grid; align-content: start; gap: 12px; }
+      .check { display: flex; align-items: center; gap: 8px; min-height: var(--cw-target); }
+      .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cw-accent-text); }
+      .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+      .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
+      .swatches { display: flex; gap: 4px; }
+      .swatches span { flex: 1; height: 28px; border: 1px solid var(--cw-border); border-radius: 6px; }
+      .palette p { color: var(--cw-muted); font-size: 14px; line-height: 20px; }
+      [aria-pressed='true'] { border-color: var(--cw-accent-text); background: color-mix(in srgb, var(--cw-accent) 22%, var(--cw-surface)); }
+      .palette strong { color: var(--cw-accent-text); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="side">
+        <h1>Cursed Wolf UI</h1>
+        <p class="note">Two palettes, a button and a reorderable list. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
+        <div class="settings">
+          <div class="row" role="group" aria-label="Palette" id="palette">
+            <button type="button" class="cw-button" data-value="neutral">Neutral</button>
+            <button type="button" class="cw-button" data-value="sunny">Sunny kitchen</button>
+          </div>
+          <div class="row" role="group" aria-label="Theme" id="theme">
+            <button type="button" class="cw-button" data-value="">System</button>
+            <button type="button" class="cw-button" data-value="light">Light</button>
+            <button type="button" class="cw-button" data-value="dark">Dark</button>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="buttons">
+        <h2 id="buttons">Button</h2>
+        <div class="row">
+          <button type="button" class="cw-button" data-variant="primary">Keep week</button>
+          <button type="button" class="cw-button">Swap dinner</button>
+          <button type="button" class="cw-button" data-variant="quiet">Not now</button>
+          <button type="button" class="cw-button" data-variant="danger">Delete recipe</button>
+        </div>
+        <div class="row">
+          <button type="button" class="cw-button" data-variant="primary" disabled>Unavailable</button>
+          <button type="button" class="cw-button" aria-busy="true">Saving</button>
+          <a class="cw-button" href="#buttons">A link</a>
+          <button type="button" class="cw-button" id="save">Save (takes 2 seconds)</button>
+          <span class="note" id="saves" role="status">Saved 0 times</span>
+        </div>
+        <p class="note">Press Save twice quickly. A busy button ignores the second press, so it only saves once.</p>
+      </section>
+
+      <section aria-labelledby="sortable">
+        <h2 id="sortable">Reorderable list</h2>
+        <p class="note">Drag the dots, press the arrows, or focus the dots and use the Up, Down, Home and End keys. Escape cancels a drag.</p>
+        <div class="try">
+          <cw-sortable id="categories"></cw-sortable>
+          <div class="side">
+            <h3>Try to break it</h3>
+            <div>
+              <label class="check"><input type="checkbox" id="reject" /> Refuse every move</label>
+              <label class="check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
+            </div>
+            <div class="row">
+              <button type="button" class="cw-button" id="add">Add an item</button>
+              <button type="button" class="cw-button" data-variant="quiet" id="reset">Start again</button>
+            </div>
+            <h3 id="told">What the app was told</h3>
+            <p class="log" id="log" aria-labelledby="told">Nothing yet. Move something.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="palettes">
+        <h2 id="palettes">Palettes side by side</h2>
+        <p class="note">Each card sets its own palette and theme, and everything inside follows.</p>
+        <div class="palettes" id="cards"></div>
+      </section>
+    </main>
+    <script>
+"use strict";
+var CursedWolf = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/index.ts
+  var index_exports = {};
+  __export(index_exports, {
+    applyReorder: () => applyReorder,
+    attachSortable: () => attachSortable,
+    renderSortable: () => renderSortable
+  });
+
+  // src/components/button/ignore-busy-presses.ts
+  function ignoreBusyPresses() {
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest('.cw-button[aria-busy="true"]') === null) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true }
+    );
+  }
+
+  // src/components/sortable/attach-sortable.ts
+  var DRAG_THRESHOLD = 4;
+  var DROP_WAIT = 200;
+  var SCROLL_EDGE = 48;
+  var attached = /* @__PURE__ */ new WeakMap();
+  function attachSortable(root) {
+    const existing = attached.get(root);
+    if (existing !== void 0) return existing;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let drag = null;
+    let requested = null;
+    const listItems = () => [...root.querySelectorAll("[data-item-id]")];
+    const acceptsInput = () => root.dataset.ready === "true" && root.dataset.busy !== "true";
+    const request = (item, to, control) => {
+      const items = listItems();
+      const others = items.filter((each) => each !== item);
+      if (to < 0 || to > others.length || to === items.indexOf(item)) return;
+      const before = others[to];
+      const move = { itemId: toId(item), beforeId: before === void 0 ? null : toId(before) };
+      requested = { ...move, control };
+      root.dispatchEvent(new CustomEvent("cw-reorder", { bubbles: true, detail: move }));
+    };
+    const endDrag = () => {
+      if (drag === null) return;
+      clearTimeout(drag.timer);
+      for (const item of drag.items) item.style.removeProperty("transform");
+      delete drag.item.dataset.dragging;
+      delete root.dataset.dragging;
+      drag = null;
+    };
+    const scrollAtEdge = (current) => {
+      if (drag !== current || current.timer !== void 0) return;
+      const { top, bottom } = root.getBoundingClientRect();
+      const lowest = window.innerHeight - SCROLL_EDGE;
+      let past = 0;
+      if (current.y < SCROLL_EDGE && top < SCROLL_EDGE) past = current.y - SCROLL_EDGE;
+      else if (current.y > lowest && bottom > lowest) past = current.y - lowest;
+      if (past !== 0) {
+        window.scrollBy({ top: past / 4, behavior: "instant" });
+        placeItems(current);
+      }
+      requestAnimationFrame(() => scrollAtEdge(current));
+    };
+    const settle = () => {
+      if (requested === null) return;
+      const items = listItems();
+      const at = items.findIndex((item2) => toId(item2) === requested?.itemId);
+      const item = items[at];
+      const next = items[at + 1];
+      if (item === void 0 || (next === void 0 ? null : toId(next)) !== requested.beforeId) return;
+      const status = root.querySelector("[data-cw-status]");
+      if (status !== null)
+        status.textContent = `${item.dataset.itemLabel ?? "Item"} moved to ${at + 1} of ${items.length}`;
+      if (document.activeElement === null || document.activeElement === document.body)
+        toControl(item, requested.control)?.focus();
+      requested = null;
+    };
+    const observer = new MutationObserver((records) => {
+      const changed = records.some(
+        (record) => [...record.addedNodes, ...record.removedNodes].some(
+          (node) => node instanceof HTMLElement && node.dataset.itemId !== void 0
+        )
+      );
+      if (!changed) return;
+      endDrag();
+      settle();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    root.addEventListener(
+      "click",
+      (event) => {
+        const button = toElement(event.target)?.closest("[data-cw-move]");
+        const item = button?.closest("[data-item-id]");
+        if (button == null || item == null || !acceptsInput()) return;
+        const up = button.dataset.cwMove === "up";
+        request(item, listItems().indexOf(item) + (up ? -1 : 1), up ? "up" : "down");
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const item = toHandle(event.target)?.closest("[data-item-id]");
+        if (item == null || event.altKey || event.ctrlKey || event.metaKey) return;
+        const items = listItems();
+        const from = items.indexOf(item);
+        const to = { ArrowUp: from - 1, ArrowDown: from + 1, Home: 0, End: items.length - 1 }[event.key];
+        if (to === void 0) return;
+        event.preventDefault();
+        if (acceptsInput() && drag === null) request(item, to, "handle");
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "pointerdown",
+      (event) => {
+        const handle = toHandle(event.target);
+        const item = handle?.closest("[data-item-id]");
+        if (handle == null || item == null || event.button !== 0 || !acceptsInput()) return;
+        if (drag !== null && drag.timer === void 0) return;
+        endDrag();
+        const items = listItems();
+        const from = items.indexOf(item);
+        const boxes = items.map(toBox);
+        const startY = event.clientY + window.scrollY;
+        drag = { pointerId: event.pointerId, item, items, boxes, from, to: from, startY, y: event.clientY, active: false };
+        handle.setPointerCapture(event.pointerId);
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "pointermove",
+      (event) => {
+        if (drag === null || drag.timer !== void 0 || event.pointerId !== drag.pointerId) return;
+        drag.y = event.clientY;
+        if (!drag.active) {
+          if (Math.abs(drag.y + window.scrollY - drag.startY) < DRAG_THRESHOLD) return;
+          drag.active = true;
+          root.dataset.dragging = "true";
+          drag.item.dataset.dragging = "true";
+          scrollAtEdge(drag);
+        }
+        placeItems(drag);
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "pointerup",
+      (event) => {
+        if (drag === null || drag.timer !== void 0 || event.pointerId !== drag.pointerId) return;
+        const { item, active, from, to } = drag;
+        if (!active || from === to) {
+          endDrag();
+          return;
+        }
+        drag.timer = setTimeout(endDrag, DROP_WAIT);
+        request(item, to, "handle");
+      },
+      { signal }
+    );
+    root.addEventListener("pointercancel", endDrag, { signal });
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || drag === null || !drag.active) return;
+        event.preventDefault();
+        event.stopPropagation();
+        endDrag();
+      },
+      { signal, capture: true }
+    );
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!root.contains(event.target)) requested = null;
+      },
+      { signal, capture: true }
+    );
+    const detach = () => {
+      listeners.abort();
+      observer.disconnect();
+      endDrag();
+      attached.delete(root);
+    };
+    attached.set(root, detach);
+    return detach;
+  }
+  function placeItems(drag) {
+    const moved = drag.y + window.scrollY - drag.startY;
+    const { boxes, from, items } = drag;
+    const held = boxes[from];
+    const first = boxes[0];
+    const last = boxes[boxes.length - 1];
+    const offset = Math.max(first.top - held.top, Math.min(last.bottom - held.bottom, moved));
+    const isBefore = (box, index) => index < from ? held.top + offset >= box.middle : held.bottom + offset > box.middle;
+    drag.to = boxes.filter((box, index) => index !== from && isBefore(box, index)).length;
+    const second = boxes[1];
+    const gap = second === void 0 ? 0 : second.top - first.bottom;
+    const room = held.bottom - held.top + gap;
+    for (const [index, item] of items.entries()) {
+      let shift = 0;
+      if (index === from) shift = offset;
+      else if (index > from && index <= drag.to) shift = -room;
+      else if (index < from && index >= drag.to) shift = room;
+      item.style.transform = `translateY(${shift}px)`;
+    }
+  }
+  function toBox(item) {
+    const box = item.getBoundingClientRect();
+    const top = box.top + window.scrollY;
+    return { top, bottom: top + box.height, middle: top + box.height / 2 };
+  }
+  function toId(item) {
+    return item.dataset.itemId ?? "";
+  }
+  function toControl(item, control) {
+    return item.querySelector(control === "handle" ? "[data-cw-handle]" : `[data-cw-move="${control}"]`);
+  }
+  function toHandle(target) {
+    return toElement(target)?.closest("[data-cw-handle]") ?? null;
+  }
+  function toElement(target) {
+    return target instanceof Element ? target : null;
+  }
+
+  // src/components/sortable/define-sortable.ts
+  function defineSortable() {
+    if (customElements.get("cw-sortable") !== void 0) return;
+    customElements.define(
+      "cw-sortable",
+      class extends HTMLElement {
+        #detach = null;
+        connectedCallback() {
+          this.#detach = attachSortable(this);
+        }
+        disconnectedCallback() {
+          this.#detach?.();
+          this.#detach = null;
+        }
+      }
+    );
+  }
+
+  // src/components/sortable/reorder.ts
+  function applyReorder(items, { itemId, beforeId }) {
+    const item = items.find((each) => each.id === itemId);
+    const others = items.filter((each) => each.id !== itemId);
+    const at = beforeId === null ? others.length : others.findIndex((each) => each.id === beforeId);
+    if (item === void 0 || at === -1) return [...items];
+    return others.toSpliced(at, 0, item);
+  }
+
+  // src/components/sortable/render-sortable.ts
+  function renderSortable(root, { label, items }) {
+    const list = root.querySelector("ul") ?? addList(root);
+    list.setAttribute("aria-label", label);
+    const rows = new Map([...list.querySelectorAll("li")].map((row) => [row.dataset.itemId, row]));
+    for (const [index, item] of items.entries()) {
+      const row = rows.get(item.id) ?? toRow(item);
+      updateRow(row, item, { first: index === 0, last: index === items.length - 1 });
+      if (list.children[index] !== row) list.insertBefore(row, list.children[index] ?? null);
+    }
+    while (list.children.length > items.length) list.lastElementChild?.remove();
+  }
+  function addList(root) {
+    const list = document.createElement("ul");
+    list.className = "cw-sortable-list";
+    const status = document.createElement("div");
+    status.className = "cw-visually-hidden";
+    status.role = "status";
+    status.dataset.cwStatus = "";
+    root.replaceChildren(list, status);
+    return list;
+  }
+  function toRow(item) {
+    const row = document.createElement("li");
+    row.className = "cw-sortable-item";
+    row.dataset.itemId = item.id;
+    row.innerHTML = `
+    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle></button>
+    <span class="cw-sortable-label"></span>
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up"></button>
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down"></button>`;
+    return row;
+  }
+  function updateRow(row, { label }, { first, last }) {
+    row.dataset.itemLabel = label;
+    const [handle, up, down] = row.querySelectorAll("button");
+    row.querySelector(".cw-sortable-label").textContent = label;
+    handle?.setAttribute("aria-label", `Reorder ${label}`);
+    handle?.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown Home End");
+    up?.setAttribute("aria-label", `Move ${label} up`);
+    up?.setAttribute("aria-disabled", String(first));
+    down?.setAttribute("aria-label", `Move ${label} down`);
+    down?.setAttribute("aria-disabled", String(last));
+  }
+
+  // src/index.ts
+  if (typeof document !== "undefined") {
+    ignoreBusyPresses();
+    defineSortable();
+  }
+  return __toCommonJS(index_exports);
+})();
+
+    </script>
+    <script>
+      const { applyReorder, renderSortable } = CursedWolf;
+      const byId = (id) => document.getElementById(id);
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+      function setUpChoice(group, attribute, initial) {
+        const choose = (value) => {
+          if (value === '') document.documentElement.removeAttribute(attribute);
+          else document.documentElement.setAttribute(attribute, value);
+          for (const button of group.children)
+            button.setAttribute('aria-pressed', button.dataset.value === value);
+        };
+        group.addEventListener('click', (event) => {
+          const button = event.target.closest('button');
+          if (button) choose(button.dataset.value);
+        });
+        choose(initial);
+      }
+      setUpChoice(byId('palette'), 'data-palette', 'neutral');
+      setUpChoice(byId('theme'), 'data-theme', document.documentElement.dataset.theme ?? '');
+
+      let saves = 0;
+      byId('save').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.setAttribute('aria-busy', 'true');
+        await wait(2000);
+        saves += 1;
+        byId('saves').textContent = `Saved ${saves} ${saves === 1 ? 'time' : 'times'}`;
+        button.removeAttribute('aria-busy');
+      });
+
+      const start = [
+        { id: 'veg', label: 'Fruit and vegetables' },
+        { id: 'dairy', label: 'Dairy' },
+        { id: 'bakery', label: 'Bakery' },
+        { id: 'frozen', label: 'Frozen' },
+        { id: 'cupboard', label: 'Cupboard' },
+      ];
+      const list = byId('categories');
+      let items = start;
+      let added = 0;
+      const render = () => renderSortable(list, { label: 'Shopping categories', items });
+
+      list.addEventListener('cw-reorder', async ({ detail }) => {
+        byId('log').textContent = `cw-reorder ${JSON.stringify(detail)}`;
+        if (byId('reject').checked) {
+          byId('log').textContent += '\nRefused, so nothing moved.';
+          return;
+        }
+        items = applyReorder(items, detail);
+        render();
+        if (!byId('slow').checked) return;
+        list.dataset.busy = 'true';
+        await wait(1000);
+        list.dataset.busy = 'false';
+      });
+      byId('add').addEventListener('click', () => {
+        added += 1;
+        items = [...items, { id: `new-${added}`, label: `New item ${added}` }];
+        render();
+      });
+      byId('reset').addEventListener('click', () => {
+        items = start;
+        render();
+        byId('log').textContent = 'Nothing yet. Move something.';
+      });
+      render();
+      list.dataset.ready = 'true';
+
+      for (const [palette, name] of [['neutral', 'Neutral'], ['sunny', 'Sunny kitchen']])
+        for (const theme of ['light', 'dark']) {
+          const card = document.createElement('article');
+          card.className = 'palette';
+          card.dataset.palette = palette;
+          card.dataset.theme = theme;
+          card.innerHTML = `
+            <h3>${name}, ${theme}</h3>
+            <div class="swatches" aria-hidden="true">${['background', 'surface', 'raised', 'accent', 'danger', 'muted', 'text']
+              .map((role) => `<span style="background: var(--cw-${role})"></span>`)
+              .join('')}</div>
+            <p>Quiet text, and <strong>accent text</strong>.</p>
+            <div class="row">
+              <button type="button" class="cw-button" data-variant="primary">Primary</button>
+              <button type="button" class="cw-button">Outline</button>
+              <button type="button" class="cw-button" data-variant="danger">Delete</button>
+            </div>`;
+          byId('cards').append(card);
+        }
+    </script>
+  </body>
+</html>

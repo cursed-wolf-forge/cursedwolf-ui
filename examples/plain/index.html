@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-palette="sunny">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plain page</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../dist/cw.css" />
+    <link rel="stylesheet" href="../../dist/palettes/sunny.css" />
+    <style>
+      body {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 16px;
+        background: var(--cw-background);
+        color: var(--cw-text);
+        font: 15px/24px var(--cw-font);
+      }
+    </style>
+    <script src="../../dist/cw.js" defer></script>
+    <script src="page.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Plain page</h1>
+      <div id="lists"></div>
+      <p>
+        <button type="button" class="cw-button" id="add">Add first</button>
+        <button type="button" class="cw-button" id="toggle">Hide or show lists</button>
+        <button type="button" class="cw-button" data-variant="primary" id="save">Save</button>
+      </p>
+      <label><input type="checkbox" id="reject" /> Refuse moves</label>
+      <p>Order <output id="order"></output></p>
+      <p>Moves <output id="moves">0</output></p>
+      <p>Saves <output id="saves">0</output></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+[application]
+name = "cursedwolf-ui-dioxus-example"
+
+[web.app]
+title = "Dioxus app"

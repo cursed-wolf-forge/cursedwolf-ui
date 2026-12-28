@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cursed Wolf UI sample</title>
+    <style>
+/* cw.css */
+    </style>
+    <style>
+      body {
+        margin: 0;
+        background: var(--cw-background);
+        color: var(--cw-text);
+        font: 400 15px/24px var(--cw-font);
+      }
+      main {
+        display: grid;
+        gap: 40px;
+        box-sizing: border-box;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1, h2, h3, p { margin: 0; }
+      h1 { font-size: 28px; line-height: 36px; text-wrap: balance; }
+      h2 { font-size: 19px; line-height: 28px; }
+      h3 { font-size: 14px; line-height: 20px; }
+      .note { max-width: 64ch; color: var(--cw-muted); }
+      section { display: grid; gap: 12px; min-width: 0; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .settings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+      .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+      .side { display: grid; align-content: start; gap: 12px; }
+      .check { display: flex; align-items: center; gap: 8px; min-height: var(--cw-target); }
+      .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cw-accent-text); }
+      .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+      .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
+      .swatches { display: flex; gap: 4px; }
+      .swatches span { flex: 1; height: 28px; border: 1px solid var(--cw-border); border-radius: 6px; }
+      .palette p { color: var(--cw-muted); font-size: 14px; line-height: 20px; }
+      [aria-pressed='true'] { border-color: var(--cw-accent-text); background: color-mix(in srgb, var(--cw-accent) 22%, var(--cw-surface)); }
+      .palette strong { color: var(--cw-accent-text); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="side">
+        <h1>Cursed Wolf UI</h1>
+        <p class="note">Two palettes, a button and a reorderable list. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
+        <div class="settings">
+          <div class="row" role="group" aria-label="Palette" id="palette">
+            <button type="button" class="cw-button" data-value="neutral">Neutral</button>
+            <button type="button" class="cw-button" data-value="sunny">Sunny kitchen</button>
+          </div>
+          <div class="row" role="group" aria-label="Theme" id="theme">
+            <button type="button" class="cw-button" data-value="">System</button>
+            <button type="button" class="cw-button" data-value="light">Light</button>
+            <button type="button" class="cw-button" data-value="dark">Dark</button>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="buttons">
+        <h2 id="buttons">Button</h2>
+        <div class="row">
+          <button type="button" class="cw-button" data-variant="primary">Keep week</button>
+          <button type="button" class="cw-button">Swap dinner</button>
+          <button type="button" class="cw-button" data-variant="quiet">Not now</button>
+          <button type="button" class="cw-button" data-variant="danger">Delete recipe</button>
+        </div>
+        <div class="row">
+          <button type="button" class="cw-button" data-variant="primary" disabled>Unavailable</button>
+          <button type="button" class="cw-button" aria-busy="true">Saving</button>
+          <a class="cw-button" href="#buttons">A link</a>
+          <button type="button" class="cw-button" id="save">Save (takes 2 seconds)</button>
+          <span class="note" id="saves" role="status">Saved 0 times</span>
+        </div>
+        <p class="note">Press Save twice quickly. A busy button ignores the second press, so it only saves once.</p>
+      </section>
+
+      <section aria-labelledby="sortable">
+        <h2 id="sortable">Reorderable list</h2>
+        <p class="note">Drag the dots, press the arrows, or focus the dots and use the Up, Down, Home and End keys. Escape cancels a drag.</p>
+        <div class="try">
+          <cw-sortable id="categories"></cw-sortable>
+          <div class="side">
+            <h3>Try to break it</h3>
+            <div>
+              <label class="check"><input type="checkbox" id="reject" /> Refuse every move</label>
+              <label class="check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
+            </div>
+            <div class="row">
+              <button type="button" class="cw-button" id="add">Add an item</button>
+              <button type="button" class="cw-button" data-variant="quiet" id="reset">Start again</button>
+            </div>
+            <h3 id="told">What the app was told</h3>
+            <p class="log" id="log" aria-labelledby="told">Nothing yet. Move something.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="palettes">
+        <h2 id="palettes">Palettes side by side</h2>
+        <p class="note">Each card sets its own palette and theme, and everything inside follows.</p>
+        <div class="palettes" id="cards"></div>
+      </section>
+    </main>
+    <script>
+/* cw.js */
+    </script>
+    <script>
+      const { applyReorder, renderSortable } = CursedWolf;
+      const byId = (id) => document.getElementById(id);
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+      function setUpChoice(group, attribute, initial) {
+        const choose = (value) => {
+          if (value === '') document.documentElement.removeAttribute(attribute);
+          else document.documentElement.setAttribute(attribute, value);
+          for (const button of group.children)
+            button.setAttribute('aria-pressed', button.dataset.value === value);
+        };
+        group.addEventListener('click', (event) => {
+          const button = event.target.closest('button');
+          if (button) choose(button.dataset.value);
+        });
+        choose(initial);
+      }
+      setUpChoice(byId('palette'), 'data-palette', 'neutral');
+      setUpChoice(byId('theme'), 'data-theme', document.documentElement.dataset.theme ?? '');
+
+      let saves = 0;
+      byId('save').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.setAttribute('aria-busy', 'true');
+        await wait(2000);
+        saves += 1;
+        byId('saves').textContent = `Saved ${saves} ${saves === 1 ? 'time' : 'times'}`;
+        button.removeAttribute('aria-busy');
+      });
+
+      const start = [
+        { id: 'veg', label: 'Fruit and vegetables' },
+        { id: 'dairy', label: 'Dairy' },
+        { id: 'bakery', label: 'Bakery' },
+        { id: 'frozen', label: 'Frozen' },
+        { id: 'cupboard', label: 'Cupboard' },
+      ];
+      const list = byId('categories');
+      let items = start;
+      let added = 0;
+      const render = () => renderSortable(list, { label: 'Shopping categories', items });
+
+      list.addEventListener('cw-reorder', async ({ detail }) => {
+        byId('log').textContent = `cw-reorder ${JSON.stringify(detail)}`;
+        if (byId('reject').checked) {
+          byId('log').textContent += '\nRefused, so nothing moved.';
+          return;
+        }
+        items = applyReorder(items, detail);
+        render();
+        if (!byId('slow').checked) return;
+        list.dataset.busy = 'true';
+        await wait(1000);
+        list.dataset.busy = 'false';
+      });
+      byId('add').addEventListener('click', () => {
+        added += 1;
+        items = [...items, { id: `new-${added}`, label: `New item ${added}` }];
+        render();
+      });
+      byId('reset').addEventListener('click', () => {
+        items = start;
+        render();
+        byId('log').textContent = 'Nothing yet. Move something.';
+      });
+      render();
+      list.dataset.ready = 'true';
+
+      for (const [palette, name] of [['neutral', 'Neutral'], ['sunny', 'Sunny kitchen']])
+        for (const theme of ['light', 'dark']) {
+          const card = document.createElement('article');
+          card.className = 'palette';
+          card.dataset.palette = palette;
+          card.dataset.theme = theme;
+          card.innerHTML = `
+            <h3>${name}, ${theme}</h3>
+            <div class="swatches" aria-hidden="true">${['background', 'surface', 'raised', 'accent', 'danger', 'muted', 'text']
+              .map((role) => `<span style="background: var(--cw-${role})"></span>`)
+              .join('')}</div>
+            <p>Quiet text, and <strong>accent text</strong>.</p>
+            <div class="row">
+              <button type="button" class="cw-button" data-variant="primary">Primary</button>
+              <button type="button" class="cw-button">Outline</button>
+              <button type="button" class="cw-button" data-variant="danger">Delete</button>
+            </div>`;
+          byId('cards').append(card);
+        }
+    </script>
+  </body>
+</html>
