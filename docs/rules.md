@@ -19,21 +19,32 @@ Before building a screen, name its common tasks and write each one down like thi
 | Task | Mark tonight's dinner cooked |
 | Starts from | Home, with a dinner scheduled today |
 | Done when | The dinner shows as cooked after a reload |
-| Budget | 1 action, 0 typed fields |
+| Touch budget | 1 action, 0 typed fields, 0 characters, 0 screens scrolled |
+| Keyboard budget | 1 action, 0 typed fields, 0 characters, 3 focus moves, 0 screens scrolled |
 
-An **action** is one deliberate gesture: a tap, click, drag or key command. Opening a picker and choosing
-from it are two actions. A **typed field** is counted separately, and the tap to reach it is not counted
-again. Count the normal touch route. The keyboard route must also work, but has no budget.
+What is counted, on each route separately:
 
-Scrolling and reading are free in the count, so look at them in review: a budget is never met by cramming
-choices together, swapping choices for typing, hiding what an action does, or removing a safeguard.
+| Measure | Counts |
+|---|---|
+| Actions | Each deliberate tap, click, drag or command key. Opening a picker and choosing from it are two |
+| Typed fields | Each field typed into. The tap to reach it is not an action as well |
+| Characters | Everything typed, including what is later deleted. Use the same realistic example each time |
+| Focus moves | Each press of Tab to reach a control. Keyboard route only |
+| Screens scrolled | Total distance scrolled, up and down, in screen heights. Measure touch at 375 by 667 px |
+| Corrections | Retries and steps back, from someone trying the screen ([rule 3.4](#34-a-first-time-user-finishes-without-help)). The target is 0 |
 
+When a screen is reworked, no number goes up without a written reason. Trading is allowed when the total
+effort is lower, such as one more tap in place of twenty characters. Swapping a tap for typing is not.
+
+A budget is never met by cramming choices together, hiding what an action does, or removing a safeguard.
 There is no universal limit such as "three clicks", which
 [has no evidence behind it](https://www.nngroup.com/articles/3-click-rule/). What matters is
-[total effort](https://www.nngroup.com/articles/interaction-cost-definition/). When a screen is reworked,
-its new budget is no higher than what the old one took.
+[total effort](https://www.nngroup.com/articles/interaction-cost-definition/).
 
-**Auto:** a browser test does each task from its starting point and fails if it goes over either number.
+**Auto:** a browser test does each task by touch and by keyboard, and fails if any number except
+corrections goes over. [`measureEffort`](../tests/effort.ts) counts them from the browser's own input events.
+
+**Review:** corrections, and any number that went up.
 
 ### 1.2 Justify every question
 
@@ -130,7 +141,7 @@ This replaces "intuitive". Someone who has not seen the screen completes its mai
 without help or going back. If they cannot, the screen failed, not the person.
 
 **Review:** the person who did not build it tries each new or reworked main task once, before being shown
-it. Note where they hesitated or went wrong. Only the first try counts.
+it. Count corrections and note where they hesitated. Only the first try counts.
 
 ## 4. Feedback
 
@@ -197,7 +208,7 @@ including hover, selected, focus and error.
 
 ## Review checklist
 
-1. What are the common tasks, and what is each one's budget?
+1. What are the common tasks, and what is each one's budget by touch and by keyboard? Did any number go up?
 2. What can be removed, defaulted or done automatically?
 3. What happens on a mistake, a failed save and an empty screen?
 4. Is the most likely action the clearest, and named for its result?
