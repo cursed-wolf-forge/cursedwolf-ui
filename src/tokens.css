@@ -1,6 +1,10 @@
 @layer cw.tokens, cw.palettes, cw.components;
 
 @layer cw.tokens {
+  [class^='cw-'][hidden] {
+    display: none !important;
+  }
+
   :root {
     color-scheme: light dark;
     --cw-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
@@ -8,8 +12,11 @@
     --cw-space-2: 8px;
     --cw-space-3: 12px;
     --cw-space-4: 16px;
+    --cw-space-6: 24px;
     --cw-radius: 8px;
+    --cw-radius-large: 12px;
     --cw-control: 36px;
+    --cw-field-text: 14px;
     --cw-target: 32px;
     --cw-fast: 120ms ease-out;
   }
@@ -25,6 +32,8 @@
   @media (pointer: coarse) {
     :root {
       --cw-control: 44px;
+      /* Below 16px, iOS zooms the page when a field is focused. */
+      --cw-field-text: 16px;
       --cw-target: 44px;
     }
   }
@@ -39,21 +48,33 @@
       var(--cw-light-surface),
       color-mix(in srgb, var(--cw-dark-surface) 92%, var(--cw-dark-text))
     );
+    --cw-surface-muted: color-mix(in srgb, var(--cw-background) 94%, var(--cw-text));
     --cw-border: light-dark(var(--cw-light-border), var(--cw-dark-border));
-    --cw-control-border: color-mix(in srgb, var(--cw-text) 54%, var(--cw-surface));
+    --cw-control-border: color-mix(in srgb, var(--cw-text) 62%, var(--cw-surface));
     --cw-text: light-dark(var(--cw-light-text), var(--cw-dark-text));
     --cw-muted: light-dark(var(--cw-light-muted), var(--cw-dark-muted));
     --cw-accent: light-dark(var(--cw-light-accent), var(--cw-dark-accent));
     /* Hover mixes away from the label colour, so the label only gets easier to read. */
-    --cw-accent-away: light-dark(var(--cw-light-accent-away, black), var(--cw-dark-accent-away, white));
+    --cw-accent-away: light-dark(var(--cw-light-accent-away), var(--cw-dark-accent-away));
     --cw-accent-hover: color-mix(in srgb, var(--cw-accent) 88%, var(--cw-accent-away));
     --cw-on-accent: light-dark(var(--cw-light-on-accent), var(--cw-dark-on-accent));
     --cw-accent-text: light-dark(var(--cw-light-accent-text), var(--cw-dark-accent-text));
     --cw-danger: light-dark(var(--cw-light-danger), var(--cw-dark-danger));
     --cw-danger-hover: color-mix(in srgb, var(--cw-danger) 88%, light-dark(black, white));
+    --cw-danger-text: color-mix(in srgb, var(--cw-danger) 78%, var(--cw-text));
     --cw-on-danger: light-dark(var(--cw-light-on-danger), var(--cw-dark-on-danger));
+    --cw-info-tint: color-mix(in srgb, var(--cw-accent-text) 10%, var(--cw-surface));
+    --cw-info-text: var(--cw-text);
+    --cw-success-tint: light-dark(var(--cw-light-success-tint), var(--cw-dark-success-tint));
+    --cw-success-text: light-dark(var(--cw-light-success-text), var(--cw-dark-success-text));
+    --cw-warning-tint: light-dark(var(--cw-light-warning-tint), var(--cw-dark-warning-tint));
+    --cw-warning-text: light-dark(var(--cw-light-warning-text), var(--cw-dark-warning-text));
+    --cw-error-tint: light-dark(var(--cw-light-error-tint), var(--cw-dark-error-tint));
+    --cw-error-text: light-dark(var(--cw-light-error-text), var(--cw-dark-error-text));
     --cw-hover: color-mix(in srgb, var(--cw-text) 7%, transparent);
     --cw-pressed: color-mix(in srgb, var(--cw-text) 12%, transparent);
+    --cw-selected: color-mix(in srgb, var(--cw-accent) 16%, var(--cw-surface));
+    --cw-backdrop: light-dark(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
     --cw-focus: var(--cw-accent-text);
     --cw-shadow-floating: 0 2px 4px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 22%);
   }

@@ -1,14 +1,7 @@
+use crate::element_event::use_element_event;
+use crate::{use_element_id, Icon, IconName};
 use dioxus::prelude::*;
 use serde::Deserialize;
-
-/// Tells Rust it is listening (`null`), then passes on every move.
-const LISTEN: &str = r#"
-const list = document.getElementById("__ID__");
-if (list) {
-  list.addEventListener("cw-reorder", (event) => dioxus.send(event.detail));
-  dioxus.send(null);
-}
-"#;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct SortableItem {
@@ -51,22 +44,8 @@ pub fn SortableList(
     #[props(default)] busy: bool,
     on_reorder: EventHandler<Reorder>,
 ) -> Element {
-    let id = use_hook(|| format!("cw-sortable-{}", dioxus::core::current_scope_id().0));
-    let mut ready = use_signal(|| false);
-
-    let list_id = id.clone();
-    use_effect(move || {
-        let mut messages = document::eval(&LISTEN.replace("__ID__", &list_id));
-        spawn(async move {
-            while let Ok(message) = messages.recv::<Option<Reorder>>().await {
-                match message {
-                    None => ready.set(true),
-                    Some(reorder) => on_reorder.call(reorder),
-                }
-            }
-        });
-    });
-
+    let id = use_element_id();
+    let ready = use_element_event(&id, "cw-reorder", on_reorder);
     let last = items.len().saturating_sub(1);
     rsx! {
         cw-sortable { "id": "{id}", "data-ready": "{ready}", "data-busy": "{busy}",
@@ -83,6 +62,7 @@ pub fn SortableList(
                             "data-cw-handle": "",
                             aria_label: "Reorder {item.label}",
                             "aria-keyshortcuts": "ArrowUp ArrowDown Home End",
+                            Icon { name: IconName::Grip }
                         }
                         span { class: "cw-sortable-label", "{item.label}" }
                         button {
@@ -92,6 +72,7 @@ pub fn SortableList(
                             "data-cw-move": "up",
                             aria_label: "Move {item.label} up",
                             aria_disabled: "{index == 0}",
+                            Icon { name: IconName::Chevron }
                         }
                         button {
                             r#type: "button",
@@ -100,6 +81,7 @@ pub fn SortableList(
                             "data-cw-move": "down",
                             aria_label: "Move {item.label} down",
                             aria_disabled: "{index == last}",
+                            Icon { name: IconName::Chevron }
                         }
                     }
                 }

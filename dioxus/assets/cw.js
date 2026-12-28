@@ -22,8 +22,9 @@ var CursedWolf = (() => {
   var index_exports = {};
   __export(index_exports, {
     applyReorder: () => applyReorder,
-    attachSortable: () => attachSortable,
-    renderSortable: () => renderSortable
+    openDialog: () => openDialog,
+    renderSortable: () => renderSortable,
+    showToast: () => showToast
   });
 
   // src/components/button/ignore-busy-presses.ts
@@ -40,14 +41,168 @@ var CursedWolf = (() => {
     );
   }
 
+  // src/components/dialog/open-dialog.ts
+  function openDialog(dialog) {
+    if (dialog.open) return;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let typed = false;
+    let pressedOutside = false;
+    const isBusy = () => dialog.getAttribute("aria-busy") === "true";
+    dialog.addEventListener("input", () => typed = true, { signal });
+    dialog.addEventListener("pointerdown", (event) => pressedOutside = event.target === dialog, { signal });
+    dialog.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element) || isBusy()) return;
+        const closer = event.target.closest("[data-cw-close]");
+        const isOutside = event.target === dialog && pressedOutside && !typed;
+        if (isOutside || closer !== null && closer.closest("dialog") === dialog) dialog.close();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && isBusy()) event.preventDefault();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "cancel",
+      (event) => {
+        if (event.target === dialog && isBusy()) event.preventDefault();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "close",
+      (event) => {
+        if (event.target === dialog) listeners.abort();
+      },
+      { signal }
+    );
+    dialog.showModal();
+    dialog.querySelector("[data-cw-autofocus]")?.focus();
+  }
+
+  // src/components/dialog/attach-dialog.ts
+  function attachDialog(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const opener = document.activeElement;
+    const open = () => {
+      const dialog = root.querySelector("dialog");
+      if (signal.aborted || dialog === null) return;
+      dialog.addEventListener(
+        "close",
+        (event) => {
+          if (event.target === dialog) root.dispatchEvent(new CustomEvent("cw-close"));
+        },
+        { signal }
+      );
+      openDialog(dialog);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", open, { signal });
+    else queueMicrotask(open);
+    return () => {
+      listeners.abort();
+      const active = document.activeElement;
+      const lostFocus = active === null || active === document.body || root.contains(active);
+      if (lostFocus && opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }
+
+  // src/components/menu/attach-menu.ts
+  var GAP = 4;
+  var MARGIN = 8;
+  function attachMenu(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const getButton = () => root.querySelector("[popovertarget]");
+    const getMenu = () => root.querySelector('[role="menu"]');
+    const getItems = () => [...root.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
+    const isOpen = (menu) => menu.matches(":popover-open");
+    const placeIfOpen = () => {
+      const menu = getMenu();
+      const button = getButton();
+      if (menu !== null && button !== null && isOpen(menu)) place(menu, button);
+    };
+    root.addEventListener(
+      "beforetoggle",
+      (event) => {
+        const menu = getMenu();
+        const button = getButton();
+        if (event.newState === "open" && menu !== null && button !== null) place(menu, button);
+      },
+      { signal, capture: true }
+    );
+    root.addEventListener(
+      "toggle",
+      (event) => {
+        if (event.newState !== "open") return;
+        placeIfOpen();
+        getItems()[0]?.focus();
+      },
+      { signal, capture: true }
+    );
+    window.addEventListener("resize", placeIfOpen, { signal });
+    window.addEventListener("scroll", placeIfOpen, { signal, capture: true, passive: true });
+    root.addEventListener(
+      "click",
+      (event) => {
+        const isItem = event.target instanceof Element && event.target.closest('[role^="menuitem"]') !== null;
+        if (isItem) getMenu()?.hidePopover();
+      },
+      { signal, capture: true }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const menu = getMenu();
+        if (menu === null) return;
+        if (!isOpen(menu)) {
+          if (event.key !== "ArrowDown" || event.target !== getButton()) return;
+          event.preventDefault();
+          menu.showPopover();
+          return;
+        }
+        if (event.key === "Tab") menu.hidePopover();
+        const items = getItems();
+        const current = items.findIndex((item) => item === document.activeElement);
+        const next = {
+          ArrowDown: (current + 1) % items.length,
+          ArrowUp: (Math.max(current, 0) - 1 + items.length) % items.length,
+          Home: 0,
+          End: items.length - 1
+        }[event.key];
+        if (next === void 0) return;
+        event.preventDefault();
+        items[next]?.focus();
+      },
+      { signal }
+    );
+    return () => listeners.abort();
+  }
+  function place(menu, button) {
+    const box = button.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const above = box.top - GAP - MARGIN;
+    const below = window.innerHeight - box.bottom - GAP - MARGIN;
+    const opensUp = below < Math.min(menu.scrollHeight, 320) && above > below;
+    const alignsRight = box.left + box.width / 2 > width / 2;
+    menu.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
+    menu.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
+    menu.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
+    menu.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
+    menu.style.maxHeight = `${opensUp ? above : below}px`;
+  }
+
   // src/components/sortable/attach-sortable.ts
   var DRAG_THRESHOLD = 4;
   var DROP_WAIT = 200;
   var SCROLL_EDGE = 48;
-  var attached = /* @__PURE__ */ new WeakMap();
   function attachSortable(root) {
-    const existing = attached.get(root);
-    if (existing !== void 0) return existing;
     const listeners = new AbortController();
     const { signal } = listeners;
     let drag = null;
@@ -199,14 +354,11 @@ var CursedWolf = (() => {
       },
       { signal, capture: true }
     );
-    const detach = () => {
+    return () => {
       listeners.abort();
       observer.disconnect();
       endDrag();
-      attached.delete(root);
     };
-    attached.set(root, detach);
-    return detach;
   }
   function placeItems(drag) {
     const moved = drag.y + window.scrollY - drag.startY;
@@ -246,15 +398,15 @@ var CursedWolf = (() => {
     return target instanceof Element ? target : null;
   }
 
-  // src/components/sortable/define-sortable.ts
-  function defineSortable() {
-    if (customElements.get("cw-sortable") !== void 0) return;
+  // src/define-element.ts
+  function defineElement(name, attach) {
+    if (customElements.get(name) !== void 0) return;
     customElements.define(
-      "cw-sortable",
+      name,
       class extends HTMLElement {
         #detach = null;
         connectedCallback() {
-          this.#detach = attachSortable(this);
+          this.#detach = attach(this);
         }
         disconnectedCallback() {
           this.#detach?.();
@@ -274,6 +426,8 @@ var CursedWolf = (() => {
   }
 
   // src/components/sortable/render-sortable.ts
+  var GRIP = '<span class="cw-icon" data-icon="grip" aria-hidden="true"></span>';
+  var CHEVRON = '<span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>';
   function renderSortable(root, { label, items }) {
     const list = root.querySelector("ul") ?? addList(root);
     list.setAttribute("aria-label", label);
@@ -300,10 +454,10 @@ var CursedWolf = (() => {
     row.className = "cw-sortable-item";
     row.dataset.itemId = item.id;
     row.innerHTML = `
-    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle></button>
+    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle>${GRIP}</button>
     <span class="cw-sortable-label"></span>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up"></button>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down"></button>`;
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up">${CHEVRON}</button>
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down">${CHEVRON}</button>`;
     return row;
   }
   function updateRow(row, { label }, { first, last }) {
@@ -318,10 +472,101 @@ var CursedWolf = (() => {
     down?.setAttribute("aria-disabled", String(last));
   }
 
+  // src/components/toast/show-toast.ts
+  var MOST_AT_ONCE = 3;
+  var SECONDS = 4;
+  var SECONDS_WITH_ACTION = 8;
+  var ANNOUNCE_DELAY = 50;
+  var closers = /* @__PURE__ */ new Map();
+  var region = null;
+  function showToast({ text, action, tone }) {
+    const parent = getRegion();
+    return new Promise((resolve) => {
+      const toast = document.createElement("div");
+      toast.className = "cw-toast";
+      if (tone !== void 0) {
+        toast.dataset.tone = tone;
+        toast.append(toIcon(tone));
+      }
+      if (tone === "error") toast.role = "alert";
+      const words = document.createElement("span");
+      words.className = "cw-toast-text";
+      words.textContent = text;
+      toast.append(words);
+      let timer;
+      let cameFrom = null;
+      const close = (pressed) => {
+        if (!closers.delete(toast)) return;
+        clearTimeout(timer);
+        const hadFocus = toast.contains(document.activeElement);
+        toast.remove();
+        if (hadFocus && cameFrom instanceof HTMLElement && cameFrom.isConnected) cameFrom.focus();
+        resolve(pressed);
+      };
+      const wait = () => {
+        clearTimeout(timer);
+        if (toast.matches(":hover, :focus-within")) return;
+        timer = setTimeout(() => close(false), (action === void 0 ? SECONDS : SECONDS_WITH_ACTION) * 1e3);
+      };
+      if (action !== void 0) {
+        const button = toButton("cw-button", () => close(true));
+        button.dataset.variant = "quiet";
+        button.textContent = action;
+        toast.append(button);
+      }
+      const dismiss = toButton("cw-icon-button", () => close(false));
+      dismiss.ariaLabel = "Dismiss";
+      dismiss.append(toIcon("close"));
+      toast.append(dismiss);
+      toast.addEventListener("pointerenter", () => clearTimeout(timer));
+      toast.addEventListener("pointerleave", wait);
+      toast.addEventListener("focusin", ({ relatedTarget }) => {
+        clearTimeout(timer);
+        if (!toast.contains(relatedTarget)) cameFrom = relatedTarget;
+      });
+      toast.addEventListener("focusout", () => setTimeout(wait));
+      setTimeout(() => {
+        closers.set(toast, () => close(false));
+        parent.append(toast);
+        wait();
+        while (closers.size > MOST_AT_ONCE) closers.values().next().value?.();
+      }, ANNOUNCE_DELAY);
+    });
+  }
+  function getRegion() {
+    if (region === null) {
+      region = document.createElement("div");
+      region.className = "cw-toasts";
+      region.role = "status";
+      region.popover = "manual";
+    }
+    if (!region.isConnected) {
+      document.body.append(region);
+      region.showPopover();
+    }
+    return region;
+  }
+  function toButton(className, onPress) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.addEventListener("click", onPress);
+    return button;
+  }
+  function toIcon(name) {
+    const icon = document.createElement("span");
+    icon.className = "cw-icon";
+    icon.dataset.icon = name;
+    icon.ariaHidden = "true";
+    return icon;
+  }
+
   // src/index.ts
   if (typeof document !== "undefined") {
     ignoreBusyPresses();
-    defineSortable();
+    defineElement("cw-dialog", attachDialog);
+    defineElement("cw-menu", attachMenu);
+    defineElement("cw-sortable", attachSortable);
   }
   return __toCommonJS(index_exports);
 })();

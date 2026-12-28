@@ -1,6 +1,6 @@
 # Package plan
 
-Status: step 1, the proof, is built and passed. The rest is not built yet.
+Status: steps 1 and 2 are built and tested. No app uses the package yet.
 
 ## Goal
 
@@ -47,7 +47,9 @@ Dioxus support covers the web only. Using the crate needs no Node.
   the app rendered. It reports what the person asked for, and the app re-renders or does nothing.
 - **One writer per attribute.** Each component's notes list which attributes the app sets and which the
   behaviour sets, such as `aria-expanded` and `tabindex`. Never both, or a re-render undoes one of them.
-- **Attach once, detach fully.** Mounting twice or removing the element leaves no extra listeners.
+- **Attach once, detach fully.** Removing the element leaves no listeners behind.
+- **Paragraph-safe markup.** An element that may sit in a line of text is built from spans and buttons. The HTML
+  parser moves a `div` out of a `p`, which breaks server-rendered pages and nothing else.
 - **Useful before the script loads.** Content is readable and native controls work.
 - **Say when it is ready.** The app sets `data-ready="true"` once it is listening. Until then the controls
   look unavailable and do nothing, so an early press is never silently lost.
@@ -62,15 +64,15 @@ A component uses only role tokens, never a raw colour.
 |---|---|
 | Surfaces | `background`, `surface`, `surface-muted`, `raised` |
 | Lines | `border` for decoration, `control-border` for the edge that identifies a control |
-| Text | `text`, `muted`, `placeholder` |
+| Text | `text`, and `muted`, which placeholders use too |
 | Accent | `accent`, `accent-hover`, `on-accent`, `accent-text` |
-| Destructive action | `danger`, `danger-hover`, `on-danger` |
-| Status: `success`, `warning`, `error`, `info`, `neutral` | A tinted background and its text, plus a strong colour for icons |
+| Destructive action | `danger`, `danger-hover`, `on-danger`, `danger-text` |
+| Status: `info`, `success`, `warning`, `error` | `-tint` for the background, `-text` for its text and icon |
 | Interaction | `focus`, `hover`, `pressed`, `selected`, `backdrop` |
-| Depth | `shadow-raised`, `shadow-floating` |
+| Depth | `shadow-floating` |
 
 - A palette is one CSS file that sets the base colours for light and dark. Hover, borders and similar are
-  derived from them, and a palette may override any derived role.
+  derived from them by shared formulas.
 - `data-palette` on any element applies a palette to that part of the page. `data-theme` forces light or
   dark; without it the system setting applies. The two combine at any depth.
 - Palettes change colour only. Spacing, type, radius and motion are shared tokens.
@@ -81,16 +83,9 @@ A component uses only role tokens, never a raw colour.
 seven: Sunny kitchen, Warm, Fresh herb, Paprika, Paper and ink, Oven glow and Dusk rose. Meal Roulette's
 saved palette names keep working.
 
-**The seven need fixing first.** Calculated from the current styles, none meets
-[rule 5.4](rules.md#54-readable-in-every-palette):
-
-| Pair | Now | Needs |
-|---|---|---|
-| Field border on its field, all seven, light and dark | 1.6 to 2.1:1 | 3:1 |
-| Placeholder on its field, all seven, light | 3.7 to 4.0:1 | 4.5:1 |
-| Sunny kitchen's light accent on a card | 2.1:1 | 3:1 where it marks a control |
-
-The first two come from shared formulas, so two changes fix all seven. Fields will look more outlined.
+**The seven failed [rule 5.4](rules.md#54-readable-in-every-palette) as they were.** Field borders had 1.6 to
+2.1:1 and light placeholders 3.7 to 4.0:1. Shared formulas now give stronger borders and use `muted` for
+placeholders. All eight pass in light and dark, measured in the browser.
 
 ## Components
 
@@ -133,6 +128,32 @@ saved order.
 
 The wiki's page tree, moving dinners between days and moving editor blocks are different operations and
 stay in their apps.
+
+### Suggested additions
+
+Found by counting what the apps already use. Not agreed yet.
+
+| Primitive | Why |
+|---|---|
+| Badge | 11 Meal Roulette files use one |
+| More icons | 26 Meal Roulette files, and the wiki uses Lucide. Pick one set for all apps |
+| Switch | Meal Roulette's rules and cadence. For settings that apply at once |
+| Chip | Tags and rules in Meal Roulette |
+| Number stepper | Servings and amounts, with no keyboard needed |
+| Key hint | The wiki's shortcuts |
+| Text styles | Headings, body and links, so text matches between apps |
+
+| Component | Why |
+|---|---|
+| Searchable picker | 9 Meal Roulette files, and the wiki's page picker. The largest saving in typing |
+| Load state | Loading, failed with a retry, empty or the content. Most screens repeat this |
+| App shell | Top bar, sidebar and phone navigation. Every app draws its own |
+| Palette and theme picker | Meal Roulette has both and the wiki has a theme. Would include remembering the choice |
+| Save status | "Saving", "Saved", "Not saved, try again", for screens with no Save button |
+| Inline edit | Press text to change it in place, with no dialog |
+| Swipe or tick row | One action to tick off, with Undo. For the shopping list |
+| Tabs | Two Meal Roulette screens |
+| Update banner | "A new version is ready", for the installed apps |
 
 ### Later, with a named user
 
@@ -195,7 +216,7 @@ The example pages are both the documentation and the test pages.
 1. **Prove the approach (done).** Tokens, the neutral and Sunny kitchen palettes, the contrast check, the button
    and the reorderable list, installed from a packed release into a plain page, a React app and a
    server-rendered Dioxus page.
-2. **Build the rest of the first release**, with all eight palettes and the example pages.
+2. **Build the rest of the first release (done)**, with all eight palettes and the example pages.
 3. **Adopt gently.** The hub takes tokens, cards and links. The wiki takes one form and one dialog. Fix
    what that turns up.
 4. **Release.** Then the wiki moves over a component at a time.

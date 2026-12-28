@@ -8,6 +8,10 @@
 @layer cw.tokens, cw.palettes, cw.components;
 
 @layer cw.tokens {
+  [class^='cw-'][hidden] {
+    display: none !important;
+  }
+
   :root {
     color-scheme: light dark;
     --cw-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
@@ -15,8 +19,11 @@
     --cw-space-2: 8px;
     --cw-space-3: 12px;
     --cw-space-4: 16px;
+    --cw-space-6: 24px;
     --cw-radius: 8px;
+    --cw-radius-large: 12px;
     --cw-control: 36px;
+    --cw-field-text: 14px;
     --cw-target: 32px;
     --cw-fast: 120ms ease-out;
   }
@@ -32,6 +39,8 @@
   @media (pointer: coarse) {
     :root {
       --cw-control: 44px;
+      /* Below 16px, iOS zooms the page when a field is focused. */
+      --cw-field-text: 16px;
       --cw-target: 44px;
     }
   }
@@ -46,28 +55,41 @@
       var(--cw-light-surface),
       color-mix(in srgb, var(--cw-dark-surface) 92%, var(--cw-dark-text))
     );
+    --cw-surface-muted: color-mix(in srgb, var(--cw-background) 94%, var(--cw-text));
     --cw-border: light-dark(var(--cw-light-border), var(--cw-dark-border));
-    --cw-control-border: color-mix(in srgb, var(--cw-text) 54%, var(--cw-surface));
+    --cw-control-border: color-mix(in srgb, var(--cw-text) 62%, var(--cw-surface));
     --cw-text: light-dark(var(--cw-light-text), var(--cw-dark-text));
     --cw-muted: light-dark(var(--cw-light-muted), var(--cw-dark-muted));
     --cw-accent: light-dark(var(--cw-light-accent), var(--cw-dark-accent));
     /* Hover mixes away from the label colour, so the label only gets easier to read. */
-    --cw-accent-away: light-dark(var(--cw-light-accent-away, black), var(--cw-dark-accent-away, white));
+    --cw-accent-away: light-dark(var(--cw-light-accent-away), var(--cw-dark-accent-away));
     --cw-accent-hover: color-mix(in srgb, var(--cw-accent) 88%, var(--cw-accent-away));
     --cw-on-accent: light-dark(var(--cw-light-on-accent), var(--cw-dark-on-accent));
     --cw-accent-text: light-dark(var(--cw-light-accent-text), var(--cw-dark-accent-text));
     --cw-danger: light-dark(var(--cw-light-danger), var(--cw-dark-danger));
     --cw-danger-hover: color-mix(in srgb, var(--cw-danger) 88%, light-dark(black, white));
+    --cw-danger-text: color-mix(in srgb, var(--cw-danger) 78%, var(--cw-text));
     --cw-on-danger: light-dark(var(--cw-light-on-danger), var(--cw-dark-on-danger));
+    --cw-info-tint: color-mix(in srgb, var(--cw-accent-text) 10%, var(--cw-surface));
+    --cw-info-text: var(--cw-text);
+    --cw-success-tint: light-dark(var(--cw-light-success-tint), var(--cw-dark-success-tint));
+    --cw-success-text: light-dark(var(--cw-light-success-text), var(--cw-dark-success-text));
+    --cw-warning-tint: light-dark(var(--cw-light-warning-tint), var(--cw-dark-warning-tint));
+    --cw-warning-text: light-dark(var(--cw-light-warning-text), var(--cw-dark-warning-text));
+    --cw-error-tint: light-dark(var(--cw-light-error-tint), var(--cw-dark-error-tint));
+    --cw-error-text: light-dark(var(--cw-light-error-text), var(--cw-dark-error-text));
     --cw-hover: color-mix(in srgb, var(--cw-text) 7%, transparent);
     --cw-pressed: color-mix(in srgb, var(--cw-text) 12%, transparent);
+    --cw-selected: color-mix(in srgb, var(--cw-accent) 16%, var(--cw-surface));
+    --cw-backdrop: light-dark(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
     --cw-focus: var(--cw-accent-text);
     --cw-shadow-floating: 0 2px 4px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 22%);
   }
 }
 
 @layer cw.palettes {
-  :root,
+  /* The default. :where keeps it weaker than any chosen palette, whichever loads first. */
+  :where(:root),
   [data-palette='neutral'] {
     --cw-light-background: #ffffff;
     --cw-light-surface: #f6f8fa;
@@ -80,6 +102,12 @@
     --cw-light-accent-away: black;
     --cw-light-danger: #c62828;
     --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #eef8f1;
+    --cw-light-success-text: #1a7f37;
+    --cw-light-warning-tint: #fdf6e7;
+    --cw-light-warning-text: #8a5a00;
+    --cw-light-error-tint: #fdf0ef;
+    --cw-light-error-text: #c62828;
 
     --cw-dark-background: #0f1419;
     --cw-dark-surface: #161c23;
@@ -92,6 +120,62 @@
     --cw-dark-accent-away: white;
     --cw-dark-danger: #ff8a80;
     --cw-dark-on-danger: #0f1419;
+    --cw-dark-success-tint: #14261b;
+    --cw-dark-success-text: #56d364;
+    --cw-dark-warning-tint: #272115;
+    --cw-dark-warning-text: #e3b341;
+    --cw-dark-error-tint: #2a1b1d;
+    --cw-dark-error-text: #ff8a80;
+  }
+}
+
+@layer cw.components {
+  .cw-alert {
+    --cw-tone-text: var(--cw-info-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--cw-space-2);
+    padding: var(--cw-space-3);
+    border-radius: var(--cw-radius);
+    background: var(--cw-info-tint);
+    color: var(--cw-tone-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-alert[data-tone='success'] {
+    --cw-tone-text: var(--cw-success-text);
+    background: var(--cw-success-tint);
+  }
+
+  .cw-alert[data-tone='warning'] {
+    --cw-tone-text: var(--cw-warning-text);
+    background: var(--cw-warning-tint);
+  }
+
+  .cw-alert[data-tone='error'] {
+    --cw-tone-text: var(--cw-error-text);
+    background: var(--cw-error-tint);
+  }
+
+  .cw-alert:has(> .cw-button) {
+    align-items: center;
+  }
+
+  .cw-alert > .cw-icon {
+    margin-top: 2px;
+  }
+
+  .cw-alert-text {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .cw-alert {
+      border: 1px solid;
+    }
   }
 }
 
@@ -224,6 +308,558 @@
 }
 
 @layer cw.components {
+  .cw-card {
+    display: block;
+    box-sizing: border-box;
+    padding: var(--cw-space-4);
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-surface);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    text-decoration: none;
+  }
+
+  .cw-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-surface);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    list-style: none;
+  }
+
+  .cw-list > li + li {
+    border-top: 1px solid var(--cw-border);
+  }
+
+  .cw-row {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-3);
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: var(--cw-space-2) var(--cw-space-4);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cw-row-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cw-row-text small {
+    display: block;
+    color: var(--cw-muted);
+    font-size: 13px;
+  }
+
+  a.cw-card:hover,
+  a.cw-row:hover {
+    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-surface);
+  }
+
+  a.cw-card:active,
+  a.cw-row:active {
+    background: linear-gradient(var(--cw-pressed), var(--cw-pressed)), var(--cw-surface);
+  }
+
+  a.cw-card:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+
+  a.cw-row:focus-visible {
+    border-radius: var(--cw-radius-large);
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -3px;
+  }
+}
+
+@layer cw.components {
+  .cw-collapsible {
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-collapsible > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    min-height: var(--cw-control);
+    border-radius: var(--cw-radius);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .cw-collapsible > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cw-collapsible > summary .cw-icon {
+    color: var(--cw-muted);
+    rotate: -90deg;
+    transition: rotate var(--cw-fast);
+  }
+
+  .cw-collapsible[open] > summary .cw-icon {
+    rotate: 0deg;
+  }
+
+  .cw-collapsible > summary:hover {
+    background: var(--cw-hover);
+  }
+
+  .cw-collapsible > summary:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-collapsible > summary .cw-icon {
+      transition: none;
+    }
+  }
+}
+
+@layer cw.components {
+  cw-dialog {
+    display: contents;
+  }
+
+  .cw-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-dialog::backdrop {
+    background: var(--cw-backdrop);
+  }
+
+  .cw-dialog[data-size='wide'] {
+    width: min(760px, calc(100vw - 32px));
+  }
+
+  .cw-dialog-frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: calc(100dvh - 34px);
+    margin: 0;
+  }
+
+  .cw-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cw-space-2);
+    padding: var(--cw-space-3) var(--cw-space-3) var(--cw-space-1) var(--cw-space-4);
+  }
+
+  .cw-dialog-header h2 {
+    min-width: 0;
+    margin: 0;
+    font: 600 18px/24px var(--cw-font);
+    overflow-wrap: anywhere;
+  }
+
+  .cw-dialog-body {
+    display: grid;
+    align-content: start;
+    gap: var(--cw-space-4);
+    padding: var(--cw-space-2) var(--cw-space-4) var(--cw-space-4);
+    overflow-y: auto;
+  }
+
+  .cw-dialog-body > p {
+    margin: 0;
+  }
+
+  .cw-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--cw-space-2);
+    padding: var(--cw-space-3) var(--cw-space-4);
+    border-top: 1px solid var(--cw-border);
+  }
+
+  :root:has(.cw-dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
+@layer cw.components {
+  .cw-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--cw-space-3);
+    padding: var(--cw-space-6) var(--cw-space-4);
+    color: var(--cw-muted);
+    font: 400 14px/20px var(--cw-font);
+    text-align: center;
+  }
+
+  .cw-empty p {
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  .cw-empty-title {
+    color: var(--cw-text);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+@layer cw.components {
+  .cw-field {
+    display: grid;
+    gap: var(--cw-space-1);
+    min-width: 0;
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-field > label {
+    justify-self: start;
+    font-weight: 500;
+  }
+
+  .cw-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--cw-control);
+    margin: 0;
+    padding: 7px var(--cw-space-3);
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius);
+    background-color: var(--cw-surface);
+    color: var(--cw-text);
+    font: 400 var(--cw-field-text)/20px var(--cw-font);
+  }
+
+  .cw-input::placeholder {
+    color: var(--cw-muted);
+    opacity: 1;
+  }
+
+  .cw-input:focus-visible,
+  .cw-check input:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 1px;
+  }
+
+  .cw-input[aria-invalid='true'] {
+    border-color: var(--cw-danger);
+  }
+
+  .cw-input:disabled,
+  .cw-check:has(input:disabled) {
+    opacity: 0.45;
+  }
+
+  textarea.cw-input {
+    min-height: 78px;
+    max-height: 60vh;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  select.cw-input {
+    padding-inline-end: var(--cw-space-1);
+  }
+
+  .cw-field-note {
+    margin: 0;
+    color: var(--cw-muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .cw-field-note[data-tone='error'] {
+    color: var(--cw-danger-text);
+  }
+
+  .cw-search {
+    position: relative;
+  }
+
+  .cw-search .cw-icon {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: var(--cw-space-3);
+    color: var(--cw-muted);
+    pointer-events: none;
+  }
+
+  .cw-search .cw-input {
+    padding-inline-start: 36px;
+  }
+
+  .cw-check {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    min-height: var(--cw-target);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    cursor: pointer;
+  }
+
+  .cw-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--cw-accent-text);
+  }
+}
+
+@layer cw.components {
+  .cw-icon {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentcolor;
+    mask: var(--cw-icon) center / contain no-repeat;
+  }
+
+  .cw-icon[data-icon='close'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 4 8 8M12 4l-8 8'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='check'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.3 3.3L13 4.8'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='chevron'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='search'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3.5 3.5'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='more'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' %3E%3Ccircle cx='3' cy='8' r='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='13' cy='8' r='1.4'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='grip'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' %3E%3Ccircle cx='5.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='5.5' cy='8' r='1.3'/%3E%3Ccircle cx='10.5' cy='8' r='1.3'/%3E%3Ccircle cx='5.5' cy='12.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='12.5' r='1.3'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='info'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='M8 7.4v3.8M8 4.9v0'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='success'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='m5.2 8.3 2 2 3.7-4.1'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='warning'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2 14.4 13.4H1.6zM8 6.4v3M8 11.5v0'/%3E%3C/svg%3E");
+  }
+
+  .cw-icon[data-icon='error'] {
+    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4'/%3E%3C/svg%3E");
+  }
+
+  @media (forced-colors: active) {
+    .cw-icon {
+      background: currentcolor;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@layer cw.components {
+  cw-menu {
+    display: inline-flex;
+  }
+
+  .cw-menu {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 180px;
+    max-width: min(320px, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--cw-space-1);
+    overflow-y: auto;
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+  }
+
+  .cw-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--cw-control);
+    margin: 0;
+    padding: var(--cw-space-1) var(--cw-space-3);
+    border: 0;
+    border-radius: var(--cw-radius);
+    background: transparent;
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .cw-menu-item:is(:hover, :focus-visible) {
+    background: var(--cw-hover);
+  }
+
+  .cw-menu-item:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -2px;
+  }
+
+  .cw-menu-item[data-variant='danger'] {
+    color: var(--cw-danger-text);
+  }
+
+  .cw-menu-item:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .cw-menu-item[aria-checked='false'] .cw-icon {
+    visibility: hidden;
+  }
+
+  .cw-menu [role='separator'] {
+    display: block;
+    height: 1px;
+    margin: var(--cw-space-1) 0;
+    background: var(--cw-border);
+  }
+}
+
+@layer cw.components {
+  .cw-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    color: var(--cw-muted);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-spinner::before {
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--cw-accent-text);
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: cw-spin 700ms linear infinite;
+  }
+
+  .cw-skeleton {
+    display: block;
+    height: 16px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--cw-text) 12%, transparent);
+    animation: cw-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes cw-pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-spinner::before {
+      animation-duration: 3s;
+    }
+
+    .cw-skeleton {
+      animation: none;
+    }
+  }
+}
+
+@layer cw.components {
+  .cw-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius);
+    background: var(--cw-surface);
+  }
+
+  .cw-segmented button {
+    min-width: var(--cw-target);
+    min-height: calc(var(--cw-control) - 6px);
+    margin: 0;
+    padding: 2px var(--cw-space-3);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cw-muted);
+    font: 500 14px/20px var(--cw-font);
+    cursor: pointer;
+  }
+
+  .cw-segmented button:hover {
+    background: var(--cw-hover);
+    color: var(--cw-text);
+  }
+
+  .cw-segmented button[aria-pressed='true'] {
+    border-color: var(--cw-accent-text);
+    background: var(--cw-selected);
+    color: var(--cw-text);
+  }
+
+  .cw-segmented button:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    .cw-segmented button {
+      min-height: 44px;
+    }
+  }
+}
+
+@layer cw.components {
   cw-sortable {
     position: relative;
     display: block;
@@ -277,24 +913,7 @@
     pointer-events: none;
   }
 
-  .cw-sortable-handle::before,
-  [data-cw-move]::before {
-    width: 16px;
-    height: 16px;
-    background: currentcolor;
-    content: '';
-    mask: var(--cw-icon) center / contain no-repeat;
-  }
-
-  .cw-sortable-handle {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg%3E%3Ccircle cx='5.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='3.5' r='1.3'/%3E%3Ccircle cx='5.5' cy='8' r='1.3'/%3E%3Ccircle cx='10.5' cy='8' r='1.3'/%3E%3Ccircle cx='5.5' cy='12.5' r='1.3'/%3E%3Ccircle cx='10.5' cy='12.5' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
-  }
-
-  [data-cw-move] {
-    --cw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10 8 5.5l4.5 4.5'/%3E%3C/svg%3E");
-  }
-
-  [data-cw-move='down']::before {
+  [data-cw-move='up'] .cw-icon {
     rotate: 180deg;
   }
 
@@ -341,16 +960,6 @@
     animation: cw-slide 1s linear infinite;
   }
 
-  .cw-visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @keyframes cw-slide {
     from {
       background-position: -70% 0;
@@ -370,15 +979,328 @@
       animation: none;
     }
   }
+}
 
-  @media (forced-colors: active) {
-    .cw-sortable-handle::before,
-    [data-cw-move]::before {
-      background: ButtonText;
-      forced-color-adjust: none;
+@layer cw.components {
+  .cw-toasts {
+    position: fixed;
+    inset: auto 0 max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 var(--cw-space-4);
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .cw-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    min-width: min(280px, 100%);
+    max-width: min(480px, 100%);
+    padding: var(--cw-space-1) var(--cw-space-1) var(--cw-space-1) var(--cw-space-3);
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    pointer-events: auto;
+  }
+
+  .cw-toast-text {
+    flex: 1;
+    min-width: 0;
+    padding: var(--cw-space-2) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cw-toast[data-tone='success'] > .cw-icon {
+    color: var(--cw-success-text);
+  }
+
+  .cw-toast[data-tone='error'] > .cw-icon {
+    color: var(--cw-danger-text);
+  }
+
+  .cw-toast .cw-button {
+    color: var(--cw-accent-text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cw-toast {
+      transition:
+        opacity 160ms ease-out,
+        translate 160ms ease-out;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 8px;
+      }
     }
   }
 }
+
+@layer cw.components {
+  .cw-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@layer cw.palettes {
+  [data-palette='dusk'] {
+    --cw-light-background: #faf4ed;
+    --cw-light-surface: #fffaf3;
+    --cw-light-border: #dfdad9;
+    --cw-light-text: #464261;
+    --cw-light-muted: #66627e;
+    --cw-light-accent: #286983;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #286983;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #a8506a;
+    --cw-light-on-danger: #fffaf3;
+    --cw-light-success-tint: #e2ece6;
+    --cw-light-success-text: #2f5d4a;
+    --cw-light-warning-tint: #f6e3c6;
+    --cw-light-warning-text: #7a5216;
+    --cw-light-error-tint: #f3dde0;
+    --cw-light-error-text: #8a3a50;
+
+    --cw-dark-background: #191724;
+    --cw-dark-surface: #1f1d2e;
+    --cw-dark-border: #403d52;
+    --cw-dark-text: #e0def4;
+    --cw-dark-muted: #9e9ab7;
+    --cw-dark-accent: #9ccfd8;
+    --cw-dark-on-accent: #191724;
+    --cw-dark-accent-text: #9ccfd8;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #eb6f92;
+    --cw-dark-on-danger: #191724;
+    --cw-dark-success-tint: #23302e;
+    --cw-dark-success-text: #b5e3c0;
+    --cw-dark-warning-tint: #3a3020;
+    --cw-dark-warning-text: #f6c177;
+    --cw-dark-error-tint: #3a2030;
+    --cw-dark-error-text: #f2a6bd;
+  }
+}
+
+@layer cw.palettes {
+  [data-palette='herb'] {
+    --cw-light-background: #f6f7f4;
+    --cw-light-surface: #ffffff;
+    --cw-light-border: #dde2d8;
+    --cw-light-text: #1f2a22;
+    --cw-light-muted: #59685d;
+    --cw-light-accent: #2f7a4f;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #2d6e48;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #c0392b;
+    --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #dcefe2;
+    --cw-light-success-text: #22573a;
+    --cw-light-warning-tint: #f6e8c6;
+    --cw-light-warning-text: #6e4a0e;
+    --cw-light-error-tint: #f8dcd8;
+    --cw-light-error-text: #862c22;
+
+    --cw-dark-background: #141a16;
+    --cw-dark-surface: #1c2420;
+    --cw-dark-border: #34413a;
+    --cw-dark-text: #e8efe9;
+    --cw-dark-muted: #a3b2a8;
+    --cw-dark-accent: #5cc48a;
+    --cw-dark-on-accent: #0c1f14;
+    --cw-dark-accent-text: #5cc48a;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ef7a6b;
+    --cw-dark-on-danger: #141a16;
+    --cw-dark-success-tint: #1f3528;
+    --cw-dark-success-text: #a8e6be;
+    --cw-dark-warning-tint: #3a2f12;
+    --cw-dark-warning-text: #f0cd7a;
+    --cw-dark-error-tint: #3d1f1b;
+    --cw-dark-error-text: #f5b2a8;
+  }
+}
+
+@layer cw.palettes {
+  /* The default. :where keeps it weaker than any chosen palette, whichever loads first. */
+  :where(:root),
+  [data-palette='neutral'] {
+    --cw-light-background: #ffffff;
+    --cw-light-surface: #f6f8fa;
+    --cw-light-border: #dfe3e8;
+    --cw-light-text: #1f2328;
+    --cw-light-muted: #59636e;
+    --cw-light-accent: #0b62d6;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #0b62d6;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #c62828;
+    --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #eef8f1;
+    --cw-light-success-text: #1a7f37;
+    --cw-light-warning-tint: #fdf6e7;
+    --cw-light-warning-text: #8a5a00;
+    --cw-light-error-tint: #fdf0ef;
+    --cw-light-error-text: #c62828;
+
+    --cw-dark-background: #0f1419;
+    --cw-dark-surface: #161c23;
+    --cw-dark-border: #29323c;
+    --cw-dark-text: #e6edf3;
+    --cw-dark-muted: #9aa7b4;
+    --cw-dark-accent: #6cb0ff;
+    --cw-dark-on-accent: #0f1419;
+    --cw-dark-accent-text: #6cb0ff;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ff8a80;
+    --cw-dark-on-danger: #0f1419;
+    --cw-dark-success-tint: #14261b;
+    --cw-dark-success-text: #56d364;
+    --cw-dark-warning-tint: #272115;
+    --cw-dark-warning-text: #e3b341;
+    --cw-dark-error-tint: #2a1b1d;
+    --cw-dark-error-text: #ff8a80;
+  }
+}
+
+@layer cw.palettes {
+  [data-palette='oven'] {
+    --cw-light-background: #fdf6ea;
+    --cw-light-surface: #fffbf4;
+    --cw-light-border: #ecd9b8;
+    --cw-light-text: #3e2716;
+    --cw-light-muted: #7a5a40;
+    --cw-light-accent: #a8501c;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #9d4c1b;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #a3302a;
+    --cw-light-on-danger: #fffbf4;
+    --cw-light-success-tint: #e3ebcf;
+    --cw-light-success-text: #3f5a22;
+    --cw-light-warning-tint: #fbe3b8;
+    --cw-light-warning-text: #7a4a12;
+    --cw-light-error-tint: #fbd9c9;
+    --cw-light-error-text: #80301a;
+
+    --cw-dark-background: #1e1610;
+    --cw-dark-surface: #2a1f17;
+    --cw-dark-border: #4a3726;
+    --cw-dark-text: #f6e6cf;
+    --cw-dark-muted: #c2a585;
+    --cw-dark-accent: #f0945a;
+    --cw-dark-on-accent: #2a1206;
+    --cw-dark-accent-text: #f0945a;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ef6f5f;
+    --cw-dark-on-danger: #1e1610;
+    --cw-dark-success-tint: #2e381c;
+    --cw-dark-success-text: #cde3a4;
+    --cw-dark-warning-tint: #40301a;
+    --cw-dark-warning-text: #ffcf85;
+    --cw-dark-error-tint: #42201a;
+    --cw-dark-error-text: #f8b09a;
+  }
+}
+
+@layer cw.palettes {
+  [data-palette='paper'] {
+    --cw-light-background: #fffcf0;
+    --cw-light-surface: #ffffff;
+    --cw-light-border: #e6e4d9;
+    --cw-light-text: #100f0f;
+    --cw-light-muted: #676662;
+    --cw-light-accent: #24837b;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #206c65;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #af3029;
+    --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #edeecf;
+    --cw-light-success-text: #536907;
+    --cw-light-warning-tint: #faeec6;
+    --cw-light-warning-text: #7a5c00;
+    --cw-light-error-tint: #ffe1d5;
+    --cw-light-error-text: #942822;
+
+    --cw-dark-background: #100f0f;
+    --cw-dark-surface: #1c1b1a;
+    --cw-dark-border: #343331;
+    --cw-dark-text: #cecdc3;
+    --cw-dark-muted: #999891;
+    --cw-dark-accent: #3aa99f;
+    --cw-dark-on-accent: #100f0f;
+    --cw-dark-accent-text: #3aa99f;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #e5675a;
+    --cw-dark-on-danger: #100f0f;
+    --cw-dark-success-tint: #252d09;
+    --cw-dark-success-text: #bec97e;
+    --cw-dark-warning-tint: #3a2d04;
+    --cw-dark-warning-text: #eccb60;
+    --cw-dark-error-tint: #3e1715;
+    --cw-dark-error-text: #f89a8a;
+  }
+}
+
+@layer cw.palettes {
+  [data-palette='paprika'] {
+    --cw-light-background: #fbf5ef;
+    --cw-light-surface: #fffcf8;
+    --cw-light-border: #e8d6c4;
+    --cw-light-text: #33241e;
+    --cw-light-muted: #705a4d;
+    --cw-light-accent: #b0502a;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #9d4928;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #a3242a;
+    --cw-light-on-danger: #fffcf8;
+    --cw-light-success-tint: #e1ebd3;
+    --cw-light-success-text: #3d5a22;
+    --cw-light-warning-tint: #f7e3c0;
+    --cw-light-warning-text: #7a4c14;
+    --cw-light-error-tint: #f6d3cf;
+    --cw-light-error-text: #7f2026;
+
+    --cw-dark-background: #1f1714;
+    --cw-dark-surface: #2a201c;
+    --cw-dark-border: #4b3a33;
+    --cw-dark-text: #f3e6dc;
+    --cw-dark-muted: #b8a193;
+    --cw-dark-accent: #e9875a;
+    --cw-dark-on-accent: #2a120a;
+    --cw-dark-accent-text: #ea8c60;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ef6f73;
+    --cw-dark-on-danger: #1f1714;
+    --cw-dark-success-tint: #2e3a1e;
+    --cw-dark-success-text: #c8e4a2;
+    --cw-dark-warning-tint: #3d2e14;
+    --cw-dark-warning-text: #f2c97c;
+    --cw-dark-error-tint: #401d1f;
+    --cw-dark-error-text: #f6b0b2;
+  }
+}
+
 @layer cw.palettes {
   [data-palette='sunny'] {
     --cw-light-background: #fcf4e4;
@@ -392,6 +1314,12 @@
     --cw-light-accent-away: white;
     --cw-light-danger: #b5322a;
     --cw-light-on-danger: #fffaf0;
+    --cw-light-success-tint: #e2ecd0;
+    --cw-light-success-text: #3d5a22;
+    --cw-light-warning-tint: #fbe6b5;
+    --cw-light-warning-text: #6f4a0a;
+    --cw-light-error-tint: #f7d6cc;
+    --cw-light-error-text: #7f2a1c;
 
     --cw-dark-background: #140c0c;
     --cw-dark-surface: #1f1615;
@@ -404,6 +1332,52 @@
     --cw-dark-accent-away: white;
     --cw-dark-danger: #ef6f5f;
     --cw-dark-on-danger: #140c0c;
+    --cw-dark-success-tint: #2b361a;
+    --cw-dark-success-text: #c9e39e;
+    --cw-dark-warning-tint: #3e2e0e;
+    --cw-dark-warning-text: #f6cf7a;
+    --cw-dark-error-tint: #3f1d18;
+    --cw-dark-error-text: #f6ad9e;
+  }
+}
+
+@layer cw.palettes {
+  [data-palette='warm'] {
+    --cw-light-background: #f8f4ee;
+    --cw-light-surface: #fffdfa;
+    --cw-light-border: #e2d8ca;
+    --cw-light-text: #2f2723;
+    --cw-light-muted: #6a5f57;
+    --cw-light-accent: #4f7330;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #4c6b2f;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #b23a2a;
+    --cw-light-on-danger: #fffdfa;
+    --cw-light-success-tint: #e0ead2;
+    --cw-light-success-text: #3a5220;
+    --cw-light-warning-tint: #f5e4c3;
+    --cw-light-warning-text: #74491a;
+    --cw-light-error-tint: #f4d8cf;
+    --cw-light-error-text: #7a2f1e;
+
+    --cw-dark-background: #1d1916;
+    --cw-dark-surface: #27221e;
+    --cw-dark-border: #463d36;
+    --cw-dark-text: #f1e9df;
+    --cw-dark-muted: #b4a698;
+    --cw-dark-accent: #94c25e;
+    --cw-dark-on-accent: #16210c;
+    --cw-dark-accent-text: #94c25e;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #e5705f;
+    --cw-dark-on-danger: #1d1916;
+    --cw-dark-success-tint: #2c3a1d;
+    --cw-dark-success-text: #c5e49d;
+    --cw-dark-warning-tint: #3b2e14;
+    --cw-dark-warning-text: #f1c878;
+    --cw-dark-error-tint: #3c211c;
+    --cw-dark-error-text: #f3aea2;
   }
 }
 
@@ -433,15 +1407,12 @@
       .settings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
       .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
       .side { display: grid; align-content: start; gap: 12px; }
-      .check { display: flex; align-items: center; gap: 8px; min-height: var(--cw-target); }
-      .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cw-accent-text); }
       .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
       .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
       .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
       .swatches { display: flex; gap: 4px; }
       .swatches span { flex: 1; height: 28px; border: 1px solid var(--cw-border); border-radius: 6px; }
       .palette p { color: var(--cw-muted); font-size: 14px; line-height: 20px; }
-      [aria-pressed='true'] { border-color: var(--cw-accent-text); background: color-mix(in srgb, var(--cw-accent) 22%, var(--cw-surface)); }
       .palette strong { color: var(--cw-accent-text); font-weight: 600; }
     </style>
   </head>
@@ -449,16 +1420,17 @@
     <main>
       <header class="side">
         <h1>Cursed Wolf UI</h1>
-        <p class="note">Two palettes, a button and a reorderable list. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
+        <p class="note">Every palette and component so far. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
         <div class="settings">
-          <div class="row" role="group" aria-label="Palette" id="palette">
-            <button type="button" class="cw-button" data-value="neutral">Neutral</button>
-            <button type="button" class="cw-button" data-value="sunny">Sunny kitchen</button>
+          <div class="cw-field">
+            <label for="palette">Palette</label>
+            <select class="cw-input" id="palette"></select>
           </div>
-          <div class="row" role="group" aria-label="Theme" id="theme">
-            <button type="button" class="cw-button" data-value="">System</button>
-            <button type="button" class="cw-button" data-value="light">Light</button>
-            <button type="button" class="cw-button" data-value="dark">Dark</button>
+          <div class="cw-field">
+            <span id="theme-label">Theme</span>
+            <div class="cw-segmented" role="group" aria-labelledby="theme-label" id="theme">
+              <button type="button" value="">System</button><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button>
+            </div>
           </div>
         </div>
       </header>
@@ -489,8 +1461,8 @@
           <div class="side">
             <h3>Try to break it</h3>
             <div>
-              <label class="check"><input type="checkbox" id="reject" /> Refuse every move</label>
-              <label class="check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
+              <label class="cw-check"><input type="checkbox" id="reject" /> Refuse every move</label>
+              <label class="cw-check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
             </div>
             <div class="row">
               <button type="button" class="cw-button" id="add">Add an item</button>
@@ -502,12 +1474,131 @@
         </div>
       </section>
 
+      <section aria-labelledby="fields">
+        <h2 id="fields">Form fields</h2>
+        <div class="try">
+          <div class="side">
+            <div class="cw-field">
+              <label for="recipe-name">Recipe name</label>
+              <input type="text" class="cw-input" id="recipe-name" placeholder="Pasta bake" aria-describedby="recipe-name-note" />
+              <p class="cw-field-note" id="recipe-name-note">Shown on the shopping list</p>
+            </div>
+            <div class="cw-field">
+              <label for="serves">Serves</label>
+              <input type="text" inputmode="numeric" class="cw-input" id="serves" value="four" aria-invalid="true" aria-describedby="serves-note" />
+              <p class="cw-field-note" data-tone="error" id="serves-note">Enter a number, such as 4</p>
+            </div>
+            <div class="cw-field">
+              <label for="sort">Sort by</label>
+              <select class="cw-input" id="sort"><option>Name</option><option>Newest</option><option>Quickest</option></select>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cw-search"><span class="cw-icon" data-icon="search" aria-hidden="true"></span><input type="search" class="cw-input" aria-label="Search recipes" placeholder="Search recipes" /></div>
+            <div class="cw-segmented" role="group" aria-label="View" id="view">
+              <button type="button" aria-pressed="true">Week</button><button type="button" aria-pressed="false">Month</button><button type="button" aria-pressed="false">List</button>
+            </div>
+            <label class="cw-check"><input type="checkbox" checked />Show cooked meals</label>
+            <div class="cw-field">
+              <label for="notes">Notes</label>
+              <textarea class="cw-input" id="notes" placeholder="Grows as you type"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="overlays">
+        <h2 id="overlays">Menu, dialog and toast</h2>
+        <p class="note">Everything here works by keyboard, and focus goes back to where it was. Type in the rename dialog, then press outside it: your typing is kept.</p>
+        <ul class="cw-list">
+          <li><div class="cw-row">
+            <span class="cw-row-text"><span id="dinner">Pasta bake</span><small>Tuesday, serves 4</small></span>
+            <cw-menu>
+              <button type="button" class="cw-icon-button" popovertarget="dinner-menu" aria-haspopup="menu" aria-label="Dinner actions"><span class="cw-icon" data-icon="more" aria-hidden="true"></span></button>
+              <span id="dinner-menu" popover role="menu" class="cw-menu" aria-label="Dinner actions">
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" id="open-rename">Rename</button>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" id="swap">Swap for another</button>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" disabled>Share</button>
+                <span role="separator"></span>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" data-variant="danger" id="open-delete">Delete</button>
+              </span>
+            </cw-menu>
+          </div></li>
+        </ul>
+        <div class="row">
+          <button type="button" class="cw-button" id="toast-plain">Show a message</button>
+          <button type="button" class="cw-button" id="toast-success">Show a success</button>
+          <button type="button" class="cw-button" id="toast-error">Show an error</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="alerts">
+        <h2 id="alerts">Alerts</h2>
+        <div class="side">
+          <div class="cw-alert" data-tone="info"><span class="cw-icon" data-icon="info" aria-hidden="true"></span><div class="cw-alert-text">Pick dinners for the week, and the shopping list fills itself in.</div></div>
+          <div class="cw-alert" data-tone="success"><span class="cw-icon" data-icon="success" aria-hidden="true"></span><div class="cw-alert-text">This week is planned.</div></div>
+          <div class="cw-alert" data-tone="warning"><span class="cw-icon" data-icon="warning" aria-hidden="true"></span><div class="cw-alert-text">Two dinners need basil, and only one bunch is on the list.</div></div>
+          <div class="cw-alert" data-tone="error"><span class="cw-icon" data-icon="error" aria-hidden="true"></span><div class="cw-alert-text">Not saved. Check your connection.</div><button type="button" class="cw-button">Try again</button></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="layout">
+        <h2 id="layout">Cards, lists and waiting</h2>
+        <div class="try">
+          <div class="side">
+            <a class="cw-card" href="#layout"><h3>Meal Roulette</h3>A card that is a link</a>
+            <div class="cw-card">
+              <details class="cw-collapsible"><summary><span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>Rarely used options</summary><p>Hidden until someone wants them.</p></details>
+            </div>
+            <ul class="cw-list">
+              <li><a class="cw-row" href="#layout"><span class="cw-row-text">Chickpea curry<small>30 minutes</small></span></a></li>
+              <li><a class="cw-row" href="#layout"><span class="cw-row-text">Fish tacos<small>25 minutes</small></span></a></li>
+            </ul>
+          </div>
+          <div class="side">
+            <div class="cw-card">
+              <div class="cw-empty"><p class="cw-empty-title">No dinners yet</p><p>Roll a week, then swap anything you don't fancy.</p><button type="button" class="cw-button">Roll a week</button></div>
+            </div>
+            <div class="cw-card side">
+              <span class="cw-spinner" role="status">Finding recipes</span>
+              <span class="cw-skeleton" style="width: 60%"></span><span class="cw-skeleton"></span><span class="cw-skeleton" style="width: 80%"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="palettes">
         <h2 id="palettes">Palettes side by side</h2>
         <p class="note">Each card sets its own palette and theme, and everything inside follows.</p>
         <div class="palettes" id="cards"></div>
       </section>
     </main>
+    <dialog class="cw-dialog" id="rename" aria-labelledby="rename-title">
+      <form class="cw-dialog-frame">
+        <header class="cw-dialog-header">
+          <h2 id="rename-title">Rename dinner</h2>
+          <button type="button" class="cw-icon-button" aria-label="Close" data-cw-close><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button>
+        </header>
+        <div class="cw-dialog-body">
+          <div class="cw-field">
+            <label for="new-name">Name</label>
+            <input type="text" class="cw-input" id="new-name" aria-describedby="new-name-note" data-cw-autofocus />
+            <p class="cw-field-note" id="new-name-note"></p>
+          </div>
+        </div>
+        <footer class="cw-dialog-footer"><button type="submit" class="cw-button" data-variant="primary">Rename</button></footer>
+      </form>
+    </dialog>
+    <dialog class="cw-dialog" id="delete" aria-labelledby="delete-title">
+      <form class="cw-dialog-frame">
+        <header class="cw-dialog-header">
+          <h2 id="delete-title">Delete Pasta bake?</h2>
+          <button type="button" class="cw-icon-button" aria-label="Close" data-cw-close><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button>
+        </header>
+        <div class="cw-dialog-body"><p>It comes off this week's plan and the shopping list.</p></div>
+        <footer class="cw-dialog-footer"><button type="button" class="cw-button" data-cw-close data-cw-autofocus>Keep recipe</button><button type="submit" class="cw-button" data-variant="danger">Delete recipe</button></footer>
+      </form>
+    </dialog>
     <script>
 "use strict";
 var CursedWolf = (() => {
@@ -533,8 +1624,9 @@ var CursedWolf = (() => {
   var index_exports = {};
   __export(index_exports, {
     applyReorder: () => applyReorder,
-    attachSortable: () => attachSortable,
-    renderSortable: () => renderSortable
+    openDialog: () => openDialog,
+    renderSortable: () => renderSortable,
+    showToast: () => showToast
   });
 
   // src/components/button/ignore-busy-presses.ts
@@ -551,14 +1643,168 @@ var CursedWolf = (() => {
     );
   }
 
+  // src/components/dialog/open-dialog.ts
+  function openDialog(dialog) {
+    if (dialog.open) return;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let typed = false;
+    let pressedOutside = false;
+    const isBusy = () => dialog.getAttribute("aria-busy") === "true";
+    dialog.addEventListener("input", () => typed = true, { signal });
+    dialog.addEventListener("pointerdown", (event) => pressedOutside = event.target === dialog, { signal });
+    dialog.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element) || isBusy()) return;
+        const closer = event.target.closest("[data-cw-close]");
+        const isOutside = event.target === dialog && pressedOutside && !typed;
+        if (isOutside || closer !== null && closer.closest("dialog") === dialog) dialog.close();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && isBusy()) event.preventDefault();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "cancel",
+      (event) => {
+        if (event.target === dialog && isBusy()) event.preventDefault();
+      },
+      { signal }
+    );
+    dialog.addEventListener(
+      "close",
+      (event) => {
+        if (event.target === dialog) listeners.abort();
+      },
+      { signal }
+    );
+    dialog.showModal();
+    dialog.querySelector("[data-cw-autofocus]")?.focus();
+  }
+
+  // src/components/dialog/attach-dialog.ts
+  function attachDialog(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const opener = document.activeElement;
+    const open = () => {
+      const dialog = root.querySelector("dialog");
+      if (signal.aborted || dialog === null) return;
+      dialog.addEventListener(
+        "close",
+        (event) => {
+          if (event.target === dialog) root.dispatchEvent(new CustomEvent("cw-close"));
+        },
+        { signal }
+      );
+      openDialog(dialog);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", open, { signal });
+    else queueMicrotask(open);
+    return () => {
+      listeners.abort();
+      const active = document.activeElement;
+      const lostFocus = active === null || active === document.body || root.contains(active);
+      if (lostFocus && opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }
+
+  // src/components/menu/attach-menu.ts
+  var GAP = 4;
+  var MARGIN = 8;
+  function attachMenu(root) {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const getButton = () => root.querySelector("[popovertarget]");
+    const getMenu = () => root.querySelector('[role="menu"]');
+    const getItems = () => [...root.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
+    const isOpen = (menu) => menu.matches(":popover-open");
+    const placeIfOpen = () => {
+      const menu = getMenu();
+      const button = getButton();
+      if (menu !== null && button !== null && isOpen(menu)) place(menu, button);
+    };
+    root.addEventListener(
+      "beforetoggle",
+      (event) => {
+        const menu = getMenu();
+        const button = getButton();
+        if (event.newState === "open" && menu !== null && button !== null) place(menu, button);
+      },
+      { signal, capture: true }
+    );
+    root.addEventListener(
+      "toggle",
+      (event) => {
+        if (event.newState !== "open") return;
+        placeIfOpen();
+        getItems()[0]?.focus();
+      },
+      { signal, capture: true }
+    );
+    window.addEventListener("resize", placeIfOpen, { signal });
+    window.addEventListener("scroll", placeIfOpen, { signal, capture: true, passive: true });
+    root.addEventListener(
+      "click",
+      (event) => {
+        const isItem = event.target instanceof Element && event.target.closest('[role^="menuitem"]') !== null;
+        if (isItem) getMenu()?.hidePopover();
+      },
+      { signal, capture: true }
+    );
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const menu = getMenu();
+        if (menu === null) return;
+        if (!isOpen(menu)) {
+          if (event.key !== "ArrowDown" || event.target !== getButton()) return;
+          event.preventDefault();
+          menu.showPopover();
+          return;
+        }
+        if (event.key === "Tab") menu.hidePopover();
+        const items = getItems();
+        const current = items.findIndex((item) => item === document.activeElement);
+        const next = {
+          ArrowDown: (current + 1) % items.length,
+          ArrowUp: (Math.max(current, 0) - 1 + items.length) % items.length,
+          Home: 0,
+          End: items.length - 1
+        }[event.key];
+        if (next === void 0) return;
+        event.preventDefault();
+        items[next]?.focus();
+      },
+      { signal }
+    );
+    return () => listeners.abort();
+  }
+  function place(menu, button) {
+    const box = button.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const above = box.top - GAP - MARGIN;
+    const below = window.innerHeight - box.bottom - GAP - MARGIN;
+    const opensUp = below < Math.min(menu.scrollHeight, 320) && above > below;
+    const alignsRight = box.left + box.width / 2 > width / 2;
+    menu.style.top = opensUp ? "auto" : `${box.bottom + GAP}px`;
+    menu.style.bottom = opensUp ? `${window.innerHeight - box.top + GAP}px` : "auto";
+    menu.style.left = alignsRight ? "auto" : `${Math.max(MARGIN, box.left)}px`;
+    menu.style.right = alignsRight ? `${Math.max(MARGIN, width - box.right)}px` : "auto";
+    menu.style.maxHeight = `${opensUp ? above : below}px`;
+  }
+
   // src/components/sortable/attach-sortable.ts
   var DRAG_THRESHOLD = 4;
   var DROP_WAIT = 200;
   var SCROLL_EDGE = 48;
-  var attached = /* @__PURE__ */ new WeakMap();
   function attachSortable(root) {
-    const existing = attached.get(root);
-    if (existing !== void 0) return existing;
     const listeners = new AbortController();
     const { signal } = listeners;
     let drag = null;
@@ -710,14 +1956,11 @@ var CursedWolf = (() => {
       },
       { signal, capture: true }
     );
-    const detach = () => {
+    return () => {
       listeners.abort();
       observer.disconnect();
       endDrag();
-      attached.delete(root);
     };
-    attached.set(root, detach);
-    return detach;
   }
   function placeItems(drag) {
     const moved = drag.y + window.scrollY - drag.startY;
@@ -757,15 +2000,15 @@ var CursedWolf = (() => {
     return target instanceof Element ? target : null;
   }
 
-  // src/components/sortable/define-sortable.ts
-  function defineSortable() {
-    if (customElements.get("cw-sortable") !== void 0) return;
+  // src/define-element.ts
+  function defineElement(name, attach) {
+    if (customElements.get(name) !== void 0) return;
     customElements.define(
-      "cw-sortable",
+      name,
       class extends HTMLElement {
         #detach = null;
         connectedCallback() {
-          this.#detach = attachSortable(this);
+          this.#detach = attach(this);
         }
         disconnectedCallback() {
           this.#detach?.();
@@ -785,6 +2028,8 @@ var CursedWolf = (() => {
   }
 
   // src/components/sortable/render-sortable.ts
+  var GRIP = '<span class="cw-icon" data-icon="grip" aria-hidden="true"></span>';
+  var CHEVRON = '<span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>';
   function renderSortable(root, { label, items }) {
     const list = root.querySelector("ul") ?? addList(root);
     list.setAttribute("aria-label", label);
@@ -811,10 +2056,10 @@ var CursedWolf = (() => {
     row.className = "cw-sortable-item";
     row.dataset.itemId = item.id;
     row.innerHTML = `
-    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle></button>
+    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle>${GRIP}</button>
     <span class="cw-sortable-label"></span>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up"></button>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down"></button>`;
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up">${CHEVRON}</button>
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down">${CHEVRON}</button>`;
     return row;
   }
   function updateRow(row, { label }, { first, last }) {
@@ -829,35 +2074,178 @@ var CursedWolf = (() => {
     down?.setAttribute("aria-disabled", String(last));
   }
 
+  // src/components/toast/show-toast.ts
+  var MOST_AT_ONCE = 3;
+  var SECONDS = 4;
+  var SECONDS_WITH_ACTION = 8;
+  var ANNOUNCE_DELAY = 50;
+  var closers = /* @__PURE__ */ new Map();
+  var region = null;
+  function showToast({ text, action, tone }) {
+    const parent = getRegion();
+    return new Promise((resolve) => {
+      const toast = document.createElement("div");
+      toast.className = "cw-toast";
+      if (tone !== void 0) {
+        toast.dataset.tone = tone;
+        toast.append(toIcon(tone));
+      }
+      if (tone === "error") toast.role = "alert";
+      const words = document.createElement("span");
+      words.className = "cw-toast-text";
+      words.textContent = text;
+      toast.append(words);
+      let timer;
+      let cameFrom = null;
+      const close = (pressed) => {
+        if (!closers.delete(toast)) return;
+        clearTimeout(timer);
+        const hadFocus = toast.contains(document.activeElement);
+        toast.remove();
+        if (hadFocus && cameFrom instanceof HTMLElement && cameFrom.isConnected) cameFrom.focus();
+        resolve(pressed);
+      };
+      const wait = () => {
+        clearTimeout(timer);
+        if (toast.matches(":hover, :focus-within")) return;
+        timer = setTimeout(() => close(false), (action === void 0 ? SECONDS : SECONDS_WITH_ACTION) * 1e3);
+      };
+      if (action !== void 0) {
+        const button = toButton("cw-button", () => close(true));
+        button.dataset.variant = "quiet";
+        button.textContent = action;
+        toast.append(button);
+      }
+      const dismiss = toButton("cw-icon-button", () => close(false));
+      dismiss.ariaLabel = "Dismiss";
+      dismiss.append(toIcon("close"));
+      toast.append(dismiss);
+      toast.addEventListener("pointerenter", () => clearTimeout(timer));
+      toast.addEventListener("pointerleave", wait);
+      toast.addEventListener("focusin", ({ relatedTarget }) => {
+        clearTimeout(timer);
+        if (!toast.contains(relatedTarget)) cameFrom = relatedTarget;
+      });
+      toast.addEventListener("focusout", () => setTimeout(wait));
+      setTimeout(() => {
+        closers.set(toast, () => close(false));
+        parent.append(toast);
+        wait();
+        while (closers.size > MOST_AT_ONCE) closers.values().next().value?.();
+      }, ANNOUNCE_DELAY);
+    });
+  }
+  function getRegion() {
+    if (region === null) {
+      region = document.createElement("div");
+      region.className = "cw-toasts";
+      region.role = "status";
+      region.popover = "manual";
+    }
+    if (!region.isConnected) {
+      document.body.append(region);
+      region.showPopover();
+    }
+    return region;
+  }
+  function toButton(className, onPress) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.addEventListener("click", onPress);
+    return button;
+  }
+  function toIcon(name) {
+    const icon = document.createElement("span");
+    icon.className = "cw-icon";
+    icon.dataset.icon = name;
+    icon.ariaHidden = "true";
+    return icon;
+  }
+
   // src/index.ts
   if (typeof document !== "undefined") {
     ignoreBusyPresses();
-    defineSortable();
+    defineElement("cw-dialog", attachDialog);
+    defineElement("cw-menu", attachMenu);
+    defineElement("cw-sortable", attachSortable);
   }
   return __toCommonJS(index_exports);
 })();
 
     </script>
     <script>
-      const { applyReorder, renderSortable } = CursedWolf;
+      const { applyReorder, openDialog, renderSortable, showToast } = CursedWolf;
       const byId = (id) => document.getElementById(id);
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-      function setUpChoice(group, attribute, initial) {
-        const choose = (value) => {
-          if (value === '') document.documentElement.removeAttribute(attribute);
-          else document.documentElement.setAttribute(attribute, value);
-          for (const button of group.children)
-            button.setAttribute('aria-pressed', button.dataset.value === value);
-        };
-        group.addEventListener('click', (event) => {
-          const button = event.target.closest('button');
-          if (button) choose(button.dataset.value);
+      const root = document.documentElement;
+      const PALETTES = [
+        ['neutral', 'Neutral'],
+        ['sunny', 'Sunny kitchen'],
+        ['warm', 'Warm'],
+        ['herb', 'Fresh herb'],
+        ['paprika', 'Paprika'],
+        ['paper', 'Paper and ink'],
+        ['oven', 'Oven glow'],
+        ['dusk', 'Dusk rose'],
+      ];
+
+      byId('palette').append(...PALETTES.map(([value, name]) => new Option(name, value)));
+      byId('palette').addEventListener('change', ({ target }) => (root.dataset.palette = target.value));
+
+      const press = (group, button) => {
+        for (const each of group.children) each.setAttribute('aria-pressed', each === button);
+      };
+      for (const group of document.querySelectorAll('.cw-segmented'))
+        group.addEventListener('click', ({ target }) => {
+          if (target.localName === 'button') press(group, target);
         });
-        choose(initial);
-      }
-      setUpChoice(byId('palette'), 'data-palette', 'neutral');
-      setUpChoice(byId('theme'), 'data-theme', document.documentElement.dataset.theme ?? '');
+      byId('theme').addEventListener('click', ({ target }) => {
+        if (target.localName !== 'button') return;
+        if (target.value === '') delete root.dataset.theme;
+        else root.dataset.theme = target.value;
+      });
+      press(byId('theme'), byId('theme').querySelector(`[value="${root.dataset.theme ?? ''}"]`));
+
+      let dinner = 'Pasta bake';
+      const setDinner = (name) => {
+        dinner = name;
+        byId('dinner').textContent = name;
+      };
+      const changeDinner = async (name, text) => {
+        const before = dinner;
+        setDinner(name);
+        if (await showToast({ text, action: 'Undo' })) setDinner(before);
+      };
+      byId('open-rename').addEventListener('click', () => {
+        byId('new-name').value = dinner;
+        byId('new-name-note').textContent = '';
+        openDialog(byId('rename'));
+      });
+      byId('rename').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = byId('new-name').value.trim();
+        byId('new-name').setAttribute('aria-invalid', name === '');
+        byId('new-name-note').dataset.tone = 'error';
+        byId('new-name-note').textContent = name === '' ? 'Enter a name' : '';
+        if (name === '') return;
+        byId('rename').close();
+        changeDinner(name, `Renamed to ${name}`);
+      });
+      byId('swap').addEventListener('click', () => changeDinner('Fish tacos', 'Swapped for Fish tacos'));
+      byId('open-delete').addEventListener('click', () => {
+        byId('delete-title').textContent = `Delete ${dinner}?`;
+        openDialog(byId('delete'));
+      });
+      byId('delete').addEventListener('submit', (event) => {
+        event.preventDefault();
+        byId('delete').close();
+        changeDinner('Nothing planned', `${dinner} deleted`);
+      });
+      byId('toast-plain').addEventListener('click', () => showToast({ text: 'Shopping list copied' }));
+      byId('toast-success').addEventListener('click', () => showToast({ text: 'Week saved', tone: 'success' }));
+      byId('toast-error').addEventListener('click', () => showToast({ text: 'Could not copy the list', tone: 'error' }));
 
       let saves = 0;
       byId('save').addEventListener('click', async (event) => {
@@ -907,7 +2295,7 @@ var CursedWolf = (() => {
       render();
       list.dataset.ready = 'true';
 
-      for (const [palette, name] of [['neutral', 'Neutral'], ['sunny', 'Sunny kitchen']])
+      for (const [palette, name] of PALETTES)
         for (const theme of ['light', 'dark']) {
           const card = document.createElement('article');
           card.className = 'palette';

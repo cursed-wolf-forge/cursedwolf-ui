@@ -1,0 +1,49 @@
+@layer cw.components {
+  .cw-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius);
+    background: var(--cw-surface);
+  }
+
+  .cw-segmented button {
+    min-width: var(--cw-target);
+    min-height: calc(var(--cw-control) - 6px);
+    margin: 0;
+    padding: 2px var(--cw-space-3);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cw-muted);
+    font: 500 14px/20px var(--cw-font);
+    cursor: pointer;
+  }
+
+  .cw-segmented button:hover {
+    background: var(--cw-hover);
+    color: var(--cw-text);
+  }
+
+  .cw-segmented button[aria-pressed='true'] {
+    border-color: var(--cw-accent-text);
+    background: var(--cw-selected);
+    color: var(--cw-text);
+  }
+
+  .cw-segmented button:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    .cw-segmented button {
+      min-height: 44px;
+    }
+  }
+}

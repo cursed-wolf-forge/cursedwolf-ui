@@ -1,0 +1,69 @@
+@layer cw.components {
+  cw-menu {
+    display: inline-flex;
+  }
+
+  .cw-menu {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 180px;
+    max-width: min(320px, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--cw-space-1);
+    overflow-y: auto;
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+  }
+
+  .cw-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--cw-control);
+    margin: 0;
+    padding: var(--cw-space-1) var(--cw-space-3);
+    border: 0;
+    border-radius: var(--cw-radius);
+    background: transparent;
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .cw-menu-item:is(:hover, :focus-visible) {
+    background: var(--cw-hover);
+  }
+
+  .cw-menu-item:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: -2px;
+  }
+
+  .cw-menu-item[data-variant='danger'] {
+    color: var(--cw-danger-text);
+  }
+
+  .cw-menu-item:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .cw-menu-item[aria-checked='false'] .cw-icon {
+    visibility: hidden;
+  }
+
+  .cw-menu [role='separator'] {
+    display: block;
+    height: 1px;
+    margin: var(--cw-space-1) 0;
+    background: var(--cw-border);
+  }
+}

@@ -21,8 +21,6 @@ type Drag = {
   timer?: ReturnType<typeof setTimeout>;
 };
 
-const attached = new WeakMap<HTMLElement, () => void>();
-
 /**
  * Lets the items inside `root` be reordered by drag, keyboard and buttons. It never moves an item: it
  * dispatches `cw-reorder` and the app re-renders. Returns a function that detaches it.
@@ -31,9 +29,6 @@ const attached = new WeakMap<HTMLElement, () => void>();
  * `data-dragging`, `style.transform` and the text of `[data-cw-status]`.
  */
 export function attachSortable(root: HTMLElement): () => void {
-  const existing = attached.get(root);
-  if (existing !== undefined) return existing;
-
   const listeners = new AbortController();
   const { signal } = listeners;
   let drag: Drag | null = null;
@@ -201,14 +196,11 @@ export function attachSortable(root: HTMLElement): () => void {
     { signal, capture: true },
   );
 
-  const detach = () => {
+  return () => {
     listeners.abort();
     observer.disconnect();
     endDrag();
-    attached.delete(root);
   };
-  attached.set(root, detach);
-  return detach;
 }
 
 /** Slides the held item with the pointer and the others out of its way. */

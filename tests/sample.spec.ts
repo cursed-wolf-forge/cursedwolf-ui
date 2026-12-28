@@ -1,22 +1,35 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PALETTES = ['neutral', 'sunny'];
+const PALETTES = ['neutral', 'sunny', 'warm', 'herb', 'paprika', 'paper', 'oven', 'dusk'];
 const THEMES = ['light', 'dark'];
 
 /** Text needs 4.5, and anything that identifies a control needs 3. See rule 5.4. */
 const PAIRS: [string, string, number][] = [
-  ...['text', 'muted', 'accent-text', 'danger'].flatMap((role): [string, string, number][] =>
+  ...['text', 'muted', 'accent-text', 'danger-text'].flatMap((role): [string, string, number][] =>
     ['background', 'surface', 'raised'].map((on) => [role, on, 4.5]),
   ),
+  ...['info', 'success', 'warning', 'error'].map((tone): [string, string, number] => [
+    `${tone}-text`,
+    `${tone}-tint`,
+    4.5,
+  ]),
+  ['text', 'surface-muted', 4.5],
+  ['muted', 'surface-muted', 4.5],
+  ['text', 'selected', 4.5],
+  ['accent-text', 'selected', 3],
   ['on-accent', 'accent', 4.5],
   ['on-accent', 'accent-hover', 4.5],
   ['on-danger', 'danger', 4.5],
   ['on-danger', 'danger-hover', 4.5],
   ['control-border', 'background', 3],
   ['control-border', 'surface', 3],
+  ['danger', 'surface', 3],
+  ['danger', 'raised', 3],
   ['focus', 'background', 3],
+  ['control-border', 'raised', 3],
   ['focus', 'surface', 3],
+  ['focus', 'raised', 3],
 ];
 
 for (const palette of PALETTES)
@@ -59,17 +72,17 @@ for (const palette of PALETTES)
     });
   }
 
-test('has no accessibility problems in any palette', async ({ page }) => {
-  await page.goto('./');
-  for (const palette of ['Neutral', 'Sunny kitchen'])
-    for (const theme of ['Light', 'Dark']) {
-      await page.getByRole('button', { name: palette, exact: true }).click();
-      await page.getByRole('button', { name: theme, exact: true }).click();
-      await page.mouse.move(0, 0);
+for (const theme of ['Light', 'Dark'])
+  test(`has no accessibility problems in any palette, ${theme}`, async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: theme, exact: true }).click();
+    for (const palette of PALETTES) {
+      await page.getByLabel('Palette', { exact: true }).selectOption(palette);
       await page.waitForTimeout(200);
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      const { violations } = await new AxeBuilder({ page }).exclude('#cards').analyze();
+      expect(violations).toEqual([]);
     }
-});
+  });
 
 test('shows a slow save and ignores moves until it is done', async ({ page }) => {
   await page.goto('./');
@@ -106,4 +119,19 @@ test('dragging near the edge of the screen scrolls a long list', async ({ page }
   await page.mouse.move(box.x + 16, 660, { steps: 2 });
   await page.mouse.up();
   await expect(page.locator('#categories .cw-sortable-label').last()).toHaveText('Fruit and vegetables');
+});
+
+test('a palette chosen for the whole page wins over the default', async ({ page }) => {
+  await page.goto('./');
+  const seen = new Set<string>();
+  for (const palette of PALETTES) {
+    await page.getByLabel('Palette', { exact: true }).selectOption(palette);
+    const [root, card] = await page.evaluate((palette) => {
+      const read = (element: Element) => getComputedStyle(element).getPropertyValue('--cw-light-accent');
+      return [read(document.documentElement), read(document.querySelector(`#cards [data-palette="${palette}"]`)!)];
+    }, palette);
+    expect(root).toBe(card);
+    seen.add(root ?? '');
+  }
+  expect(seen.size).toBe(PALETTES.length);
 });

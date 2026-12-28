@@ -12,9 +12,9 @@ export default defineConfig({
   expect: { timeout: 5_000 },
   use: { channel: process.env.CW_BROWSER ?? 'msedge' },
   projects: [
-    { name: 'plain', testMatch: 'apps.spec.ts', use: { baseURL: 'http://127.0.0.1:4100/examples/plain/' } },
-    { name: 'react', testMatch: 'apps.spec.ts', use: { baseURL: 'http://127.0.0.1:4101/' } },
-    { name: 'dioxus', testMatch: ['apps.spec.ts', 'dioxus.spec.ts'], use: { baseURL: 'http://127.0.0.1:4102/' } },
+    { name: 'plain', testMatch: ['apps.spec.ts', 'recipe.spec.ts'], use: { baseURL: 'http://127.0.0.1:4100/examples/plain/' } },
+    { name: 'react', testMatch: ['apps.spec.ts', 'recipe.spec.ts'], use: { baseURL: 'http://127.0.0.1:4101/' } },
+    { name: 'dioxus', testMatch: ['apps.spec.ts', 'recipe.spec.ts', 'dioxus.spec.ts'], use: { baseURL: 'http://127.0.0.1:4102/' } },
     { name: 'sample', testMatch: 'sample.spec.ts', use: { baseURL: 'http://127.0.0.1:4100/sample/' } },
   ],
   webServer: [

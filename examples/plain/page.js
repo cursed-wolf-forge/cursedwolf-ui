@@ -1,5 +1,5 @@
-const { applyReorder, renderSortable } = CursedWolf;
-const byId = (id) => document.getElementById(id);
+var { applyReorder, renderSortable } = CursedWolf;
+var byId = (id) => document.getElementById(id);
 
 let categories = ['Vegetables', 'Dairy', 'Bakery', 'Frozen'].map(toItem);
 let days = ['Monday', 'Tuesday', 'Wednesday'].map(toItem);

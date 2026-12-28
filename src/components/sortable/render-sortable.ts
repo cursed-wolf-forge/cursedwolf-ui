@@ -1,3 +1,6 @@
+const GRIP = '<span class="cw-icon" data-icon="grip" aria-hidden="true"></span>';
+const CHEVRON = '<span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>';
+
 export type SortableItem = { id: string; label: string };
 
 /** For pages without a framework: makes the contents of a `<cw-sortable>` match `items`. */
@@ -33,10 +36,10 @@ function toRow(item: SortableItem): HTMLLIElement {
   row.className = 'cw-sortable-item';
   row.dataset.itemId = item.id;
   row.innerHTML = `
-    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle></button>
+    <button type="button" class="cw-icon-button cw-sortable-handle" data-cw-handle>${GRIP}</button>
     <span class="cw-sortable-label"></span>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up"></button>
-    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down"></button>`;
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="up">${CHEVRON}</button>
+    <button type="button" class="cw-icon-button" tabindex="-1" data-cw-move="down">${CHEVRON}</button>`;
   return row;
 }
 

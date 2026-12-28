@@ -19,6 +19,7 @@
     },
     "./cw.css": "./dist/cw.css",
     "./cw.js": "./dist/cw.js",
+    "./palettes.css": "./dist/palettes.css",
     "./palettes/*.css": "./dist/palettes/*.css"
   },
   "scripts": {

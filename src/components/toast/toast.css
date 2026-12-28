@@ -1,0 +1,66 @@
+@layer cw.components {
+  .cw-toasts {
+    position: fixed;
+    inset: auto 0 max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 var(--cw-space-4);
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .cw-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    box-sizing: border-box;
+    min-width: min(280px, 100%);
+    max-width: min(480px, 100%);
+    padding: var(--cw-space-1) var(--cw-space-1) var(--cw-space-1) var(--cw-space-3);
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+    pointer-events: auto;
+  }
+
+  .cw-toast-text {
+    flex: 1;
+    min-width: 0;
+    padding: var(--cw-space-2) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cw-toast[data-tone='success'] > .cw-icon {
+    color: var(--cw-success-text);
+  }
+
+  .cw-toast[data-tone='error'] > .cw-icon {
+    color: var(--cw-danger-text);
+  }
+
+  .cw-toast .cw-button {
+    color: var(--cw-accent-text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cw-toast {
+      transition:
+        opacity 160ms ease-out,
+        translate 160ms ease-out;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 8px;
+      }
+    }
+  }
+}

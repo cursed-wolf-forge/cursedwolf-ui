@@ -1,5 +1,8 @@
+mod recipe;
+
 use cursedwolf_ui::{Button, ButtonVariant, CursedWolfAssets, Reorder, SortableItem, SortableList};
 use dioxus::prelude::*;
+use recipe::Recipe;
 
 const PAGE: &str = "body { max-width: 420px; margin: 0 auto; padding: 16px; \
     background: var(--cw-background); color: var(--cw-text); font: 15px/24px var(--cw-font); }";
@@ -93,6 +96,7 @@ fn App() -> Element {
             p { "Order " output { id: "order", "{order}" } }
             p { "Moves " output { id: "moves", "{moves}" } }
             p { "Saves " output { id: "saves", "{saves}" } }
+            Recipe {}
         }
     }
 }

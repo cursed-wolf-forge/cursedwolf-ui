@@ -32,15 +32,12 @@
       .settings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
       .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
       .side { display: grid; align-content: start; gap: 12px; }
-      .check { display: flex; align-items: center; gap: 8px; min-height: var(--cw-target); }
-      .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cw-accent-text); }
       .log { min-height: 48px; margin: 0; padding: 12px; border: 1px solid var(--cw-border); border-radius: 8px; background: var(--cw-surface); font: 13px/20px ui-monospace, 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
       .palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
       .palette { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--cw-border); border-radius: 12px; background: var(--cw-background); color: var(--cw-text); }
       .swatches { display: flex; gap: 4px; }
       .swatches span { flex: 1; height: 28px; border: 1px solid var(--cw-border); border-radius: 6px; }
       .palette p { color: var(--cw-muted); font-size: 14px; line-height: 20px; }
-      [aria-pressed='true'] { border-color: var(--cw-accent-text); background: color-mix(in srgb, var(--cw-accent) 22%, var(--cw-surface)); }
       .palette strong { color: var(--cw-accent-text); font-weight: 600; }
     </style>
   </head>
@@ -48,16 +45,17 @@
     <main>
       <header class="side">
         <h1>Cursed Wolf UI</h1>
-        <p class="note">Two palettes, a button and a reorderable list. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
+        <p class="note">Every palette and component so far. This is the plain HTML version; the React and Dioxus versions use the same styles and behaviour.</p>
         <div class="settings">
-          <div class="row" role="group" aria-label="Palette" id="palette">
-            <button type="button" class="cw-button" data-value="neutral">Neutral</button>
-            <button type="button" class="cw-button" data-value="sunny">Sunny kitchen</button>
+          <div class="cw-field">
+            <label for="palette">Palette</label>
+            <select class="cw-input" id="palette"></select>
           </div>
-          <div class="row" role="group" aria-label="Theme" id="theme">
-            <button type="button" class="cw-button" data-value="">System</button>
-            <button type="button" class="cw-button" data-value="light">Light</button>
-            <button type="button" class="cw-button" data-value="dark">Dark</button>
+          <div class="cw-field">
+            <span id="theme-label">Theme</span>
+            <div class="cw-segmented" role="group" aria-labelledby="theme-label" id="theme">
+              <button type="button" value="">System</button><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button>
+            </div>
           </div>
         </div>
       </header>
@@ -88,8 +86,8 @@
           <div class="side">
             <h3>Try to break it</h3>
             <div>
-              <label class="check"><input type="checkbox" id="reject" /> Refuse every move</label>
-              <label class="check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
+              <label class="cw-check"><input type="checkbox" id="reject" /> Refuse every move</label>
+              <label class="cw-check"><input type="checkbox" id="slow" /> Take 1 second to save</label>
             </div>
             <div class="row">
               <button type="button" class="cw-button" id="add">Add an item</button>
@@ -101,35 +99,206 @@
         </div>
       </section>
 
+      <section aria-labelledby="fields">
+        <h2 id="fields">Form fields</h2>
+        <div class="try">
+          <div class="side">
+            <div class="cw-field">
+              <label for="recipe-name">Recipe name</label>
+              <input type="text" class="cw-input" id="recipe-name" placeholder="Pasta bake" aria-describedby="recipe-name-note" />
+              <p class="cw-field-note" id="recipe-name-note">Shown on the shopping list</p>
+            </div>
+            <div class="cw-field">
+              <label for="serves">Serves</label>
+              <input type="text" inputmode="numeric" class="cw-input" id="serves" value="four" aria-invalid="true" aria-describedby="serves-note" />
+              <p class="cw-field-note" data-tone="error" id="serves-note">Enter a number, such as 4</p>
+            </div>
+            <div class="cw-field">
+              <label for="sort">Sort by</label>
+              <select class="cw-input" id="sort"><option>Name</option><option>Newest</option><option>Quickest</option></select>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cw-search"><span class="cw-icon" data-icon="search" aria-hidden="true"></span><input type="search" class="cw-input" aria-label="Search recipes" placeholder="Search recipes" /></div>
+            <div class="cw-segmented" role="group" aria-label="View" id="view">
+              <button type="button" aria-pressed="true">Week</button><button type="button" aria-pressed="false">Month</button><button type="button" aria-pressed="false">List</button>
+            </div>
+            <label class="cw-check"><input type="checkbox" checked />Show cooked meals</label>
+            <div class="cw-field">
+              <label for="notes">Notes</label>
+              <textarea class="cw-input" id="notes" placeholder="Grows as you type"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="overlays">
+        <h2 id="overlays">Menu, dialog and toast</h2>
+        <p class="note">Everything here works by keyboard, and focus goes back to where it was. Type in the rename dialog, then press outside it: your typing is kept.</p>
+        <ul class="cw-list">
+          <li><div class="cw-row">
+            <span class="cw-row-text"><span id="dinner">Pasta bake</span><small>Tuesday, serves 4</small></span>
+            <cw-menu>
+              <button type="button" class="cw-icon-button" popovertarget="dinner-menu" aria-haspopup="menu" aria-label="Dinner actions"><span class="cw-icon" data-icon="more" aria-hidden="true"></span></button>
+              <span id="dinner-menu" popover role="menu" class="cw-menu" aria-label="Dinner actions">
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" id="open-rename">Rename</button>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" id="swap">Swap for another</button>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" disabled>Share</button>
+                <span role="separator"></span>
+                <button type="button" role="menuitem" tabindex="-1" class="cw-menu-item" data-variant="danger" id="open-delete">Delete</button>
+              </span>
+            </cw-menu>
+          </div></li>
+        </ul>
+        <div class="row">
+          <button type="button" class="cw-button" id="toast-plain">Show a message</button>
+          <button type="button" class="cw-button" id="toast-success">Show a success</button>
+          <button type="button" class="cw-button" id="toast-error">Show an error</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="alerts">
+        <h2 id="alerts">Alerts</h2>
+        <div class="side">
+          <div class="cw-alert" data-tone="info"><span class="cw-icon" data-icon="info" aria-hidden="true"></span><div class="cw-alert-text">Pick dinners for the week, and the shopping list fills itself in.</div></div>
+          <div class="cw-alert" data-tone="success"><span class="cw-icon" data-icon="success" aria-hidden="true"></span><div class="cw-alert-text">This week is planned.</div></div>
+          <div class="cw-alert" data-tone="warning"><span class="cw-icon" data-icon="warning" aria-hidden="true"></span><div class="cw-alert-text">Two dinners need basil, and only one bunch is on the list.</div></div>
+          <div class="cw-alert" data-tone="error"><span class="cw-icon" data-icon="error" aria-hidden="true"></span><div class="cw-alert-text">Not saved. Check your connection.</div><button type="button" class="cw-button">Try again</button></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="layout">
+        <h2 id="layout">Cards, lists and waiting</h2>
+        <div class="try">
+          <div class="side">
+            <a class="cw-card" href="#layout"><h3>Meal Roulette</h3>A card that is a link</a>
+            <div class="cw-card">
+              <details class="cw-collapsible"><summary><span class="cw-icon" data-icon="chevron" aria-hidden="true"></span>Rarely used options</summary><p>Hidden until someone wants them.</p></details>
+            </div>
+            <ul class="cw-list">
+              <li><a class="cw-row" href="#layout"><span class="cw-row-text">Chickpea curry<small>30 minutes</small></span></a></li>
+              <li><a class="cw-row" href="#layout"><span class="cw-row-text">Fish tacos<small>25 minutes</small></span></a></li>
+            </ul>
+          </div>
+          <div class="side">
+            <div class="cw-card">
+              <div class="cw-empty"><p class="cw-empty-title">No dinners yet</p><p>Roll a week, then swap anything you don't fancy.</p><button type="button" class="cw-button">Roll a week</button></div>
+            </div>
+            <div class="cw-card side">
+              <span class="cw-spinner" role="status">Finding recipes</span>
+              <span class="cw-skeleton" style="width: 60%"></span><span class="cw-skeleton"></span><span class="cw-skeleton" style="width: 80%"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="palettes">
         <h2 id="palettes">Palettes side by side</h2>
         <p class="note">Each card sets its own palette and theme, and everything inside follows.</p>
         <div class="palettes" id="cards"></div>
       </section>
     </main>
+    <dialog class="cw-dialog" id="rename" aria-labelledby="rename-title">
+      <form class="cw-dialog-frame">
+        <header class="cw-dialog-header">
+          <h2 id="rename-title">Rename dinner</h2>
+          <button type="button" class="cw-icon-button" aria-label="Close" data-cw-close><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button>
+        </header>
+        <div class="cw-dialog-body">
+          <div class="cw-field">
+            <label for="new-name">Name</label>
+            <input type="text" class="cw-input" id="new-name" aria-describedby="new-name-note" data-cw-autofocus />
+            <p class="cw-field-note" id="new-name-note"></p>
+          </div>
+        </div>
+        <footer class="cw-dialog-footer"><button type="submit" class="cw-button" data-variant="primary">Rename</button></footer>
+      </form>
+    </dialog>
+    <dialog class="cw-dialog" id="delete" aria-labelledby="delete-title">
+      <form class="cw-dialog-frame">
+        <header class="cw-dialog-header">
+          <h2 id="delete-title">Delete Pasta bake?</h2>
+          <button type="button" class="cw-icon-button" aria-label="Close" data-cw-close><span class="cw-icon" data-icon="close" aria-hidden="true"></span></button>
+        </header>
+        <div class="cw-dialog-body"><p>It comes off this week's plan and the shopping list.</p></div>
+        <footer class="cw-dialog-footer"><button type="button" class="cw-button" data-cw-close data-cw-autofocus>Keep recipe</button><button type="submit" class="cw-button" data-variant="danger">Delete recipe</button></footer>
+      </form>
+    </dialog>
     <script>
 /* cw.js */
     </script>
     <script>
-      const { applyReorder, renderSortable } = CursedWolf;
+      const { applyReorder, openDialog, renderSortable, showToast } = CursedWolf;
       const byId = (id) => document.getElementById(id);
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-      function setUpChoice(group, attribute, initial) {
-        const choose = (value) => {
-          if (value === '') document.documentElement.removeAttribute(attribute);
-          else document.documentElement.setAttribute(attribute, value);
-          for (const button of group.children)
-            button.setAttribute('aria-pressed', button.dataset.value === value);
-        };
-        group.addEventListener('click', (event) => {
-          const button = event.target.closest('button');
-          if (button) choose(button.dataset.value);
+      const root = document.documentElement;
+      const PALETTES = [
+        ['neutral', 'Neutral'],
+        ['sunny', 'Sunny kitchen'],
+        ['warm', 'Warm'],
+        ['herb', 'Fresh herb'],
+        ['paprika', 'Paprika'],
+        ['paper', 'Paper and ink'],
+        ['oven', 'Oven glow'],
+        ['dusk', 'Dusk rose'],
+      ];
+
+      byId('palette').append(...PALETTES.map(([value, name]) => new Option(name, value)));
+      byId('palette').addEventListener('change', ({ target }) => (root.dataset.palette = target.value));
+
+      const press = (group, button) => {
+        for (const each of group.children) each.setAttribute('aria-pressed', each === button);
+      };
+      for (const group of document.querySelectorAll('.cw-segmented'))
+        group.addEventListener('click', ({ target }) => {
+          if (target.localName === 'button') press(group, target);
         });
-        choose(initial);
-      }
-      setUpChoice(byId('palette'), 'data-palette', 'neutral');
-      setUpChoice(byId('theme'), 'data-theme', document.documentElement.dataset.theme ?? '');
+      byId('theme').addEventListener('click', ({ target }) => {
+        if (target.localName !== 'button') return;
+        if (target.value === '') delete root.dataset.theme;
+        else root.dataset.theme = target.value;
+      });
+      press(byId('theme'), byId('theme').querySelector(`[value="${root.dataset.theme ?? ''}"]`));
+
+      let dinner = 'Pasta bake';
+      const setDinner = (name) => {
+        dinner = name;
+        byId('dinner').textContent = name;
+      };
+      const changeDinner = async (name, text) => {
+        const before = dinner;
+        setDinner(name);
+        if (await showToast({ text, action: 'Undo' })) setDinner(before);
+      };
+      byId('open-rename').addEventListener('click', () => {
+        byId('new-name').value = dinner;
+        byId('new-name-note').textContent = '';
+        openDialog(byId('rename'));
+      });
+      byId('rename').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = byId('new-name').value.trim();
+        byId('new-name').setAttribute('aria-invalid', name === '');
+        byId('new-name-note').dataset.tone = 'error';
+        byId('new-name-note').textContent = name === '' ? 'Enter a name' : '';
+        if (name === '') return;
+        byId('rename').close();
+        changeDinner(name, `Renamed to ${name}`);
+      });
+      byId('swap').addEventListener('click', () => changeDinner('Fish tacos', 'Swapped for Fish tacos'));
+      byId('open-delete').addEventListener('click', () => {
+        byId('delete-title').textContent = `Delete ${dinner}?`;
+        openDialog(byId('delete'));
+      });
+      byId('delete').addEventListener('submit', (event) => {
+        event.preventDefault();
+        byId('delete').close();
+        changeDinner('Nothing planned', `${dinner} deleted`);
+      });
+      byId('toast-plain').addEventListener('click', () => showToast({ text: 'Shopping list copied' }));
+      byId('toast-success').addEventListener('click', () => showToast({ text: 'Week saved', tone: 'success' }));
+      byId('toast-error').addEventListener('click', () => showToast({ text: 'Could not copy the list', tone: 'error' }));
 
       let saves = 0;
       byId('save').addEventListener('click', async (event) => {
@@ -179,7 +348,7 @@
       render();
       list.dataset.ready = 'true';
 
-      for (const [palette, name] of [['neutral', 'Neutral'], ['sunny', 'Sunny kitchen']])
+      for (const [palette, name] of PALETTES)
         for (const theme of ['light', 'dark']) {
           const card = document.createElement('article');
           card.className = 'palette';

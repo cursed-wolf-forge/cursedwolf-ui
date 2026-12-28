@@ -3,7 +3,7 @@
 Shared palettes, primitives and components for the Cursed Wolf apps, usable from plain HTML, React and
 Dioxus.
 
-This is the proof of the approach: two palettes, a button and a reorderable list.
+Eight palettes and the components for a first release. No app uses it yet.
 
 - [UX rules](docs/rules.md): how our apps should behave, and how to check it
 - [Package plan](docs/plan.md): what gets built, how, and in what order
@@ -13,9 +13,29 @@ This is the proof of the approach: two palettes, a button and a reorderable list
 Open [`sample/index.html`](sample/index.html) in a browser. It is one self-contained file, so it needs no
 install and no server. GitHub cannot run it, so download it or clone the repository first.
 
-### Button
+### Buttons
 
 ![Buttons: primary, outline, quiet, danger, disabled and saving](docs/images/button.png)
+
+### Form fields
+
+![Text fields, select, search, segmented control, checkbox and textarea](docs/images/fields.png)
+
+### Menu and toast
+
+![An open menu, and a toast offering Undo](docs/images/menu-and-toast.png)
+
+### Dialog
+
+![A rename dialog over the page](docs/images/dialog.png)
+
+### Alerts
+
+![Info, success, warning and error alerts](docs/images/alerts.png)
+
+### Cards, lists and waiting
+
+![A card, a collapsible, a list, an empty state, a spinner and a skeleton](docs/images/layout.png)
 
 ### Reorderable list
 
@@ -23,12 +43,43 @@ install and no server. GitHub cannot run it, so download it or clone the reposit
 
 ### Palettes
 
-![The neutral and Sunny kitchen palettes, each in light and dark](docs/images/palettes.png)
+![All eight palettes, each in light and dark](docs/images/palettes.png)
+
+## What there is
+
+**Primitives** are single elements that only look right. **Components** combine primitives, or bring
+behaviour.
+
+| Primitive | HTML | React and Dioxus |
+|---|---|---|
+| Button, icon button | `.cw-button`, `.cw-icon-button` | `Button`, `IconButton` |
+| Icon | `.cw-icon[data-icon]` | `Icon` |
+| Checkbox | `.cw-check` | `Checkbox` |
+| Spinner | `.cw-spinner` | `Spinner` |
+| Skeleton, visually hidden text | `.cw-skeleton`, `.cw-visually-hidden` | Use the class |
+| Card, list and row | `.cw-card`, `.cw-list`, `.cw-row` | Use the class |
+| Collapsible | `details.cw-collapsible` | Use the class |
+
+| Component | HTML | React and Dioxus |
+|---|---|---|
+| Fields | `.cw-field` around a label and `.cw-input` | `TextField`, `TextArea`, `Select` |
+| Search field | `.cw-search` | `SearchField` |
+| Segmented control | `.cw-segmented` | `SegmentedControl` |
+| Alert, empty state | `.cw-alert`, `.cw-empty` | `Alert`, `EmptyState` |
+| Dialog | `dialog.cw-dialog`, `CursedWolf.openDialog(dialog)` | `Dialog`, `ConfirmDialog` |
+| Menu | `<cw-menu>` | `Menu`, `MenuItem`, `MenuSeparator` |
+| Toast | `CursedWolf.showToast({ text, action })` | `showToast`, `show_toast` |
+| Reorderable list | `<cw-sortable>` | `SortableList` |
+
+Something that is only a class has no wrapper, because a wrapper would add nothing. The markup for each is in
+[`sample/template.html`](sample/template.html).
 
 ## Use it
 
-Set `data-palette="sunny"` on any element to use that palette inside it, and `data-theme="light"` or
-`"dark"` to force a theme. Without them you get the neutral palette and the system's theme.
+Load `palettes.css` for all eight palettes, or one file from `palettes/`. Set `data-palette` on any element to
+use a palette inside it: `neutral`, `sunny`, `warm`, `herb`, `paprika`, `paper`, `oven` or `dusk`. Set
+`data-theme` to `light` or `dark` to force a theme. Without them you get the neutral palette and the system's
+theme.
 
 The list never reorders itself. It says what was asked for, and the app changes its own data and renders
 again. To refuse a move, do nothing.
@@ -37,6 +88,7 @@ again. To refuse a move, do nothing.
 
 ```html
 <link rel="stylesheet" href="cw.css" />
+<link rel="stylesheet" href="palettes.css" />
 <script src="cw.js"></script>
 
 <button type="button" class="cw-button" data-variant="primary">Keep week</button>
@@ -83,8 +135,34 @@ SortableList {
 }
 ```
 
+### Undo
+
+Prefer doing it and offering Undo over asking first. `showToast` resolves to true if its action was pressed:
+
+```js
+setDinner(next);
+if (await showToast({ text: 'Dinner swapped', action: 'Undo' })) setDinner(previous);
+```
+
+```rust
+show_toast(Toast::new("Dinner swapped").action("Undo", move || dinner.set(previous)));
+```
+
+In Dioxus the action can run after the component that showed it has gone, so it may only use signals that
+live longer, such as the page's.
+
+### Dialogs
+
+In React and Dioxus, render a dialog to open it and stop rendering it in `onClose`. Its contents are already
+a form, so a submit button and Enter both run `onSubmit`. While `busy`, it cannot be closed. Once something is
+typed, a press outside no longer closes it.
+
+Use `data-cw-autofocus` on the control to start on, and `data-cw-close` on a button that closes it. Place a
+dialog outside any `<p>`: the HTML parser moves it out of one, which breaks server rendering.
+
 ### Good to know
 
+- A toast behind an open dialog cannot be pressed or read out. Inside a dialog, show an `Alert`.
 - The package's styles are in the `cw` cascade layer, so any style an app writes outside a layer wins. That
   includes resets such as `button { color: inherit }`: put those in a layer that comes before `cw`.
 - While saving, set `busy`. A busy button or list ignores input.

@@ -1,5 +1,6 @@
 @layer cw.palettes {
-  :root,
+  /* The default. :where keeps it weaker than any chosen palette, whichever loads first. */
+  :where(:root),
   [data-palette='neutral'] {
     --cw-light-background: #ffffff;
     --cw-light-surface: #f6f8fa;
@@ -12,6 +13,12 @@
     --cw-light-accent-away: black;
     --cw-light-danger: #c62828;
     --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #eef8f1;
+    --cw-light-success-text: #1a7f37;
+    --cw-light-warning-tint: #fdf6e7;
+    --cw-light-warning-text: #8a5a00;
+    --cw-light-error-tint: #fdf0ef;
+    --cw-light-error-text: #c62828;
 
     --cw-dark-background: #0f1419;
     --cw-dark-surface: #161c23;
@@ -24,5 +31,11 @@
     --cw-dark-accent-away: white;
     --cw-dark-danger: #ff8a80;
     --cw-dark-on-danger: #0f1419;
+    --cw-dark-success-tint: #14261b;
+    --cw-dark-success-text: #56d364;
+    --cw-dark-warning-tint: #272115;
+    --cw-dark-warning-text: #e3b341;
+    --cw-dark-error-tint: #2a1b1d;
+    --cw-dark-error-text: #ff8a80;
   }
 }

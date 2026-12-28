@@ -1,0 +1,77 @@
+@layer cw.components {
+  cw-dialog {
+    display: contents;
+  }
+
+  .cw-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-raised);
+    box-shadow: var(--cw-shadow-floating);
+    color: var(--cw-text);
+    font: 400 14px/20px var(--cw-font);
+  }
+
+  .cw-dialog::backdrop {
+    background: var(--cw-backdrop);
+  }
+
+  .cw-dialog[data-size='wide'] {
+    width: min(760px, calc(100vw - 32px));
+  }
+
+  .cw-dialog-frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: calc(100dvh - 34px);
+    margin: 0;
+  }
+
+  .cw-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cw-space-2);
+    padding: var(--cw-space-3) var(--cw-space-3) var(--cw-space-1) var(--cw-space-4);
+  }
+
+  .cw-dialog-header h2 {
+    min-width: 0;
+    margin: 0;
+    font: 600 18px/24px var(--cw-font);
+    overflow-wrap: anywhere;
+  }
+
+  .cw-dialog-body {
+    display: grid;
+    align-content: start;
+    gap: var(--cw-space-4);
+    padding: var(--cw-space-2) var(--cw-space-4) var(--cw-space-4);
+    overflow-y: auto;
+  }
+
+  .cw-dialog-body > p {
+    margin: 0;
+  }
+
+  .cw-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--cw-space-2);
+    padding: var(--cw-space-3) var(--cw-space-4);
+    border-top: 1px solid var(--cw-border);
+  }
+
+  :root:has(.cw-dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}

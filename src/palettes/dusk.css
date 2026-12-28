@@ -1,0 +1,39 @@
+@layer cw.palettes {
+  [data-palette='dusk'] {
+    --cw-light-background: #faf4ed;
+    --cw-light-surface: #fffaf3;
+    --cw-light-border: #dfdad9;
+    --cw-light-text: #464261;
+    --cw-light-muted: #66627e;
+    --cw-light-accent: #286983;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #286983;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #a8506a;
+    --cw-light-on-danger: #fffaf3;
+    --cw-light-success-tint: #e2ece6;
+    --cw-light-success-text: #2f5d4a;
+    --cw-light-warning-tint: #f6e3c6;
+    --cw-light-warning-text: #7a5216;
+    --cw-light-error-tint: #f3dde0;
+    --cw-light-error-text: #8a3a50;
+
+    --cw-dark-background: #191724;
+    --cw-dark-surface: #1f1d2e;
+    --cw-dark-border: #403d52;
+    --cw-dark-text: #e0def4;
+    --cw-dark-muted: #9e9ab7;
+    --cw-dark-accent: #9ccfd8;
+    --cw-dark-on-accent: #191724;
+    --cw-dark-accent-text: #9ccfd8;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #eb6f92;
+    --cw-dark-on-danger: #191724;
+    --cw-dark-success-tint: #23302e;
+    --cw-dark-success-text: #b5e3c0;
+    --cw-dark-warning-tint: #3a3020;
+    --cw-dark-warning-text: #f6c177;
+    --cw-dark-error-tint: #3a2030;
+    --cw-dark-error-text: #f2a6bd;
+  }
+}

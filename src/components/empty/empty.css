@@ -1,0 +1,23 @@
+@layer cw.components {
+  .cw-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--cw-space-3);
+    padding: var(--cw-space-6) var(--cw-space-4);
+    color: var(--cw-muted);
+    font: 400 14px/20px var(--cw-font);
+    text-align: center;
+  }
+
+  .cw-empty p {
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  .cw-empty-title {
+    color: var(--cw-text);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

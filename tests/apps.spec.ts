@@ -167,7 +167,7 @@ test.describe('on a 320px phone', () => {
 
   test('fits, has 44px targets and drags by touch', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    for (const button of await page.locator('.cw-button, .cw-icon-button').all()) {
+    for (const button of await page.locator('.cw-button:visible, .cw-icon-button:visible, .cw-segmented button').all()) {
       const box = await button.boundingBox();
       expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     }

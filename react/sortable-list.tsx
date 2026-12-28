@@ -1,38 +1,6 @@
-import { type ComponentProps, type DetailedHTMLProps, type HTMLAttributes, useEffect, useState } from 'react';
 import type { Reorder, SortableItem } from 'cursedwolf-ui';
-
-export { applyReorder, type Reorder, type SortableItem } from 'cursedwolf-ui';
-
-export type SortableElementProps = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
-  'data-ready'?: 'true' | 'false';
-  'data-busy'?: 'true' | 'false';
-  'oncw-reorder'?: (event: CustomEvent<Reorder>) => void;
-};
-
-declare module 'react' {
-  namespace JSX {
-    interface IntrinsicElements {
-      'cw-sortable': SortableElementProps;
-    }
-  }
-}
-
-type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'outline' | 'primary' | 'quiet' | 'danger';
-  busy?: boolean;
-};
-
-export function Button({ variant = 'outline', busy = false, className = '', ...props }: ButtonProps) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={`cw-button ${className}`.trim()}
-      data-variant={variant}
-      aria-busy={busy || undefined}
-    />
-  );
-}
+import { useEffect, useState } from 'react';
+import { Icon } from './icon.tsx';
 
 type SortableListProps = {
   label: string;
@@ -60,7 +28,9 @@ export function SortableList({ label, items, busy = false, onReorder }: Sortable
               data-cw-handle=""
               aria-label={`Reorder ${item.label}`}
               aria-keyshortcuts="ArrowUp ArrowDown Home End"
-            />
+            >
+              <Icon name="grip" />
+            </button>
             <span className="cw-sortable-label">{item.label}</span>
             <button
               type="button"
@@ -69,7 +39,9 @@ export function SortableList({ label, items, busy = false, onReorder }: Sortable
               data-cw-move="up"
               aria-label={`Move ${item.label} up`}
               aria-disabled={index === 0}
-            />
+            >
+              <Icon name="chevron" />
+            </button>
             <button
               type="button"
               className="cw-icon-button"
@@ -77,7 +49,9 @@ export function SortableList({ label, items, busy = false, onReorder }: Sortable
               data-cw-move="down"
               aria-label={`Move ${item.label} down`}
               aria-disabled={index === items.length - 1}
-            />
+            >
+              <Icon name="chevron" />
+            </button>
           </li>
         ))}
       </ul>
