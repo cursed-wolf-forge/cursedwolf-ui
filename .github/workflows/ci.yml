@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-    # "edited" checks the title again after it is changed.
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -15,21 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  title:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # A squash merge turns the title into the commit on main, and into a line of the release notes.
-      - name: Check the pull request's title
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          if ! [[ "$TITLE" =~ ^(feat|fix|docs|refactor|perf|test|build|ci|chore)(\([a-z-]+\))?!?:\ .+ ]]; then
-            echo "::error::Write the title as 'type: what changed', such as 'feat: add a record bar'. Types: feat, fix, docs, refactor, perf, test, build, ci, chore."
-            exit 1
-          fi
-
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10

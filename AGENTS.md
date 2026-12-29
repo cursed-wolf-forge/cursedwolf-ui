@@ -86,6 +86,9 @@ ask the person you work for, and give it its own pull request.
 
 - One change each. The title becomes the commit on `main` and a line of the release notes, so write it as
   `feat: add a record bar`. Use `!` for a change that breaks an app, such as `feat!: rename the chip classes`.
+- Fill in `.github/pull_request_template.md`, in 200 words at most, with 60 for the summary. List every component
+  you changed under Added or Modified. Check it before you open the pull request:
+  `node check-pr.mjs "feat: add a record bar" body.md`.
 - Pull requests are squash merged, once every check passes.
 - Do not commit built files. The README says which they are.
 - Change the version only to make a release.
