@@ -61,7 +61,9 @@
     );
     --cw-surface-muted: color-mix(in srgb, var(--cw-background) 94%, var(--cw-text));
     --cw-border: light-dark(var(--cw-light-border), var(--cw-dark-border));
-    --cw-control-border: color-mix(in srgb, var(--cw-text) 62%, var(--cw-surface));
+    --cw-control-border: color-mix(in srgb, var(--cw-muted) 75%, var(--cw-surface));
+    /* See-through, so that it shows on every surface. */
+    --cw-fill: color-mix(in srgb, var(--cw-text) 9%, transparent);
     --cw-text: light-dark(var(--cw-light-text), var(--cw-dark-text));
     --cw-muted: light-dark(var(--cw-light-muted), var(--cw-dark-muted));
     --cw-accent: light-dark(var(--cw-light-accent), var(--cw-dark-accent));

@@ -1,6 +1,6 @@
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 
-export type ButtonVariant = 'outline' | 'primary' | 'quiet' | 'danger';
+export type ButtonVariant = 'secondary' | 'primary' | 'quiet' | 'danger';
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'className' | 'type' | 'onClick'> & {
   variant?: ButtonVariant;
@@ -15,7 +15,7 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'className' | 'type' | 'onClic
 
 /** Does something. At most one `primary` in view. Set `busy` while it saves. */
 export function Button({
-  variant = 'outline',
+  variant = 'secondary',
   busy = false,
   disabled = false,
   submit = false,

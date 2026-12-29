@@ -1,0 +1,42 @@
+/* Aura Soft Dark. The dark half is https://github.com/daltonmenezes/aura-theme, which has no light theme, so
+   the light half is made to match it. */
+@layer cw.palettes {
+  [data-palette='aura-soft-dark'] {
+    --cw-light-background: #f6f4fc;
+    --cw-light-surface: #fdfcff;
+    --cw-light-border: #dcd6ec;
+    --cw-light-text: #2d2b38;
+    --cw-light-muted: #625d78;
+    --cw-light-accent: #7044d0;
+    --cw-light-on-accent: #ffffff;
+    --cw-light-accent-text: #7044d0;
+    --cw-light-accent-away: black;
+    --cw-light-danger: #c0353f;
+    --cw-light-on-danger: #ffffff;
+    --cw-light-success-tint: #dcf3ea;
+    --cw-light-success-text: #17604a;
+    --cw-light-warning-tint: #fbe9cf;
+    --cw-light-warning-text: #7a4d0c;
+    --cw-light-error-tint: #fbdfe0;
+    --cw-light-error-text: #98262f;
+
+    --cw-dark-background: #21202e;
+    --cw-dark-surface: #2d2b38;
+    --cw-dark-border: #4d466e;
+    --cw-dark-text: #edecee;
+    --cw-dark-muted: #adacae;
+    --cw-dark-accent: #a277ff;
+    --cw-dark-on-accent: #0f0f0f;
+    /* Aura's purple, lightened until it reads as text on a raised surface. */
+    --cw-dark-accent-text: #b796ff;
+    --cw-dark-accent-away: white;
+    --cw-dark-danger: #ff6767;
+    --cw-dark-on-danger: #0f0f0f;
+    --cw-dark-success-tint: #26403f;
+    --cw-dark-success-text: #61ffca;
+    --cw-dark-warning-tint: #433a37;
+    --cw-dark-warning-text: #ffca85;
+    --cw-dark-error-tint: #452a37;
+    --cw-dark-error-text: #ff9a9a;
+  }
+}

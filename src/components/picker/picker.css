@@ -8,6 +8,11 @@
     padding-inline-end: 36px;
   }
 
+  cw-picker[data-searchable='false'] .cw-input {
+    cursor: pointer;
+    caret-color: transparent;
+  }
+
   cw-picker > .cw-icon {
     position: absolute;
     top: calc(50% - 8px);

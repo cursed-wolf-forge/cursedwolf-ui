@@ -1,8 +1,15 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 
-const PALETTES = ['neutral', 'sunny', 'warm', 'herb', 'paprika', 'paper', 'oven', 'dusk'];
+const PALETTES = readdirSync('src/palettes').map((file) => file.replace('.css', ''));
 const THEMES = ['light', 'dark'];
+
+async function choosePalette(page: Page, palette: string) {
+  const picker = page.locator('cw-picker').filter({ has: page.getByRole('combobox', { name: 'Palette' }) });
+  await picker.getByRole('combobox').click();
+  await picker.locator(`[data-value="${palette}"]`).click();
+}
 
 /** Text needs 4.5, and anything that identifies a control needs 3. See rule 5.4. */
 const PAIRS: [string, string, number][] = [
@@ -77,7 +84,7 @@ for (const palette of PALETTES)
     test(`has no accessibility problems in ${palette}, ${theme}`, async ({ page }) => {
       await page.goto('./');
       await page.getByRole('button', { name: theme, exact: true }).click();
-      await page.getByLabel('Palette', { exact: true }).selectOption(palette);
+      await choosePalette(page, palette);
       await page.waitForTimeout(200);
       const { violations } = await new AxeBuilder({ page }).exclude('#cards').analyze();
       expect(violations).toEqual([]);
@@ -124,7 +131,7 @@ test('a palette chosen for the whole page wins over the default', async ({ page 
   await page.goto('./');
   const seen = new Set<string>();
   for (const palette of PALETTES) {
-    await page.getByLabel('Palette', { exact: true }).selectOption(palette);
+    await choosePalette(page, palette);
     const [root, card] = await page.evaluate((palette) => {
       const read = (element: Element) => getComputedStyle(element).getPropertyValue('--cw-light-accent');
       return [read(document.documentElement), read(document.querySelector(`#cards [data-palette="${palette}"]`)!)];

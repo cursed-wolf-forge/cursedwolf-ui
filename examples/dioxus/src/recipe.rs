@@ -1,7 +1,7 @@
 use cursedwolf_ui::{
     show_toast, Alert, Button, ButtonVariant, Checkbox, Choice, ConfirmDialog, Dialog, EmptyState,
-    Menu, MenuItem, MenuItemVariant, MenuSeparator, SearchField, SegmentedControl, Select,
-    TextArea, TextField, Toast, ToastTone, Tone,
+    Menu, MenuItem, MenuItemVariant, MenuSeparator, Picker, PickerOption, SearchField,
+    SegmentedControl, TextArea, TextField, Toast, ToastTone, Tone,
 };
 use dioxus::prelude::*;
 
@@ -175,11 +175,12 @@ fn Settings() -> Element {
     let mut serves = use_signal(String::new);
     rsx! {
         SearchField { label: "Search recipes", value: search(), onchange: move |value| search.set(value) }
-        Select {
+        Picker {
             label: "Sort by",
-            choices: vec![Choice::new("name", "Name"), Choice::new("newest", "Newest")],
+            searchable: false,
+            options: vec![PickerOption::new("name", "Name"), PickerOption::new("newest", "Newest")],
             value: sort(),
-            onchange: move |value| sort.set(value),
+            onchange: move |value: Option<String>| sort.set(value.unwrap_or_default()),
         }
         SegmentedControl {
             label: "View",

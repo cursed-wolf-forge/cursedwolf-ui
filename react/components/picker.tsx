@@ -14,6 +14,8 @@ type PickerProps = {
   onCreate?: (name: string) => void;
   /** Lets the field be emptied. */
   optional?: boolean;
+  /** Set to false for a short list. Nothing can be typed, so a phone's keyboard stays closed. */
+  searchable?: boolean;
   placeholder?: string;
   hint?: string;
   /** What to do to fix the value. Replaces the hint. */
@@ -21,7 +23,7 @@ type PickerProps = {
 };
 
 /**
- * A long list to choose from by typing. For up to about seven choices, use a Select.
+ * The one way to choose from a list, by pressing or by typing part of a name.
  *
  * Enter picks the first name that starts with what was typed, then any that contains it. Accents do not matter.
  */
@@ -32,6 +34,7 @@ export function Picker({
   onChange,
   onCreate,
   optional = false,
+  searchable = true,
   placeholder,
   hint,
   error,
@@ -42,6 +45,7 @@ export function Picker({
       <cw-picker
         id={`${id}-picker`}
         data-optional={optional ? 'true' : 'false'}
+        data-searchable={searchable ? 'true' : 'false'}
         oncw-pick={(event) => onChange(event.detail.value)}
         oncw-create={(event) => onCreate?.(event.detail.name)}
       >
@@ -51,7 +55,8 @@ export function Picker({
           className="cw-input"
           role="combobox"
           autoComplete="off"
-          aria-autocomplete="list"
+          inputMode={searchable ? 'text' : 'none'}
+          aria-autocomplete={searchable ? 'list' : 'none'}
           aria-expanded="false"
           aria-controls={`${id}-list`}
           aria-invalid={error != null ? 'true' : undefined}

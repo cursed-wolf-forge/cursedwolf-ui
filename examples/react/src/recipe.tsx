@@ -8,9 +8,9 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
+  Picker,
   SearchField,
   SegmentedControl,
-  Select,
   showToast,
   TextArea,
   TextField,
@@ -25,7 +25,6 @@ const VIEWS = [
   { value: 'list', label: 'List' },
   { value: 'grid', label: 'Grid' },
 ] as const;
-type Sort = (typeof SORTS)[number]['value'];
 type View = (typeof VIEWS)[number]['value'];
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -166,7 +165,7 @@ function DeleteDialog({ name, failing, onDelete, onClose }: DeleteDialogProps) {
 }
 
 function Settings() {
-  const [sort, setSort] = useState<Sort>('name');
+  const [sort, setSort] = useState<string | null>('name');
   const [view, setView] = useState<View>('list');
   const [cooked, setCooked] = useState(false);
   const [search, setSearch] = useState('');
@@ -175,7 +174,7 @@ function Settings() {
   return (
     <>
       <SearchField label="Search recipes" value={search} onChange={setSearch} />
-      <Select label="Sort by" choices={SORTS} value={sort} onChange={setSort} />
+      <Picker label="Sort by" searchable={false} options={SORTS} value={sort} onChange={setSort} />
       <SegmentedControl label="View" choices={VIEWS} value={view} onChange={setView} />
       <Checkbox label="Show cooked" checked={cooked} onChange={setCooked} />
       <TextArea label="Notes" value={notes} onChange={setNotes} />

@@ -10,7 +10,10 @@ export type Create = { name: string };
  * choice with `cw-pick`, or `cw-create` from the `[data-cw-create]` row. The app then marks its option
  * `aria-selected`, and the field shows that option's label.
  *
- * The app writes the options, their `aria-selected` and `data-optional`. This writes the field's text,
+ * With `data-searchable="false"` nothing can be typed. Space opens and picks, and a letter goes to the next
+ * name that starts with it.
+ *
+ * The app writes the options, their `aria-selected`, `data-optional` and `data-searchable`. This writes the field's text,
  * `aria-expanded`, `aria-activedescendant`, `data-active`, `hidden` and the text of `[data-cw-status]` and
  * `[data-cw-query]`.
  */
@@ -27,6 +30,7 @@ export function attachPicker(root: HTMLElement): () => void {
   const getChoices = () =>
     [...root.querySelectorAll<HTMLElement>('[role="option"]')].filter((option) => !option.hidden);
   const getActive = () => root.querySelector<HTMLElement>('[data-active]');
+  const isSearchable = () => root.dataset.searchable !== 'false';
   const getSelectedLabel = () => toLabel(getOptions().find((option) => option.ariaSelected === 'true'));
 
   const activate = (option: HTMLElement | undefined) => {
@@ -92,6 +96,16 @@ export function attachPicker(root: HTMLElement): () => void {
     getField().value = getSelectedLabel();
   };
 
+  /** Goes to the next option that starts with `letter`, and round to the first again. */
+  const activateNext = (letter: string) => {
+    const choices = getChoices();
+    const current = choices.findIndex((option) => option.dataset.active !== undefined);
+    const next = [...choices.slice(current + 1), ...choices.slice(0, current + 1)].find((option) =>
+      simplify(toLabel(option)).startsWith(simplify(letter)),
+    );
+    if (next !== undefined) activate(next);
+  };
+
   const report = (name: string, detail: Pick | Create) =>
     root.dispatchEvent(new CustomEvent(name, { detail }));
 
@@ -123,7 +137,7 @@ export function attachPicker(root: HTMLElement): () => void {
       if (option !== null) choose(option);
       else if (event.target === getField() && !isOpen) {
         open();
-        getField().select();
+        if (isSearchable()) getField().select();
       }
     },
     { signal },
@@ -140,6 +154,13 @@ export function attachPicker(root: HTMLElement): () => void {
     'mousedown',
     (event) => {
       if (event.target instanceof Element && event.target.closest('[popover]') !== null) event.preventDefault();
+    },
+    { signal },
+  );
+  root.addEventListener(
+    'beforeinput',
+    (event) => {
+      if (!isSearchable()) event.preventDefault();
     },
     { signal },
   );
@@ -180,6 +201,14 @@ export function attachPicker(root: HTMLElement): () => void {
         event.preventDefault();
         event.stopPropagation();
         close();
+      } else if (!isSearchable() && event.key === ' ') {
+        event.preventDefault();
+        const active = getActive();
+        if (!isOpen) open();
+        else if (active !== null) choose(active);
+      } else if (!isSearchable() && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        open();
+        activateNext(event.key);
       }
     },
     { signal },

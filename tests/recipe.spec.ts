@@ -150,7 +150,8 @@ test('deleting can be undone from the toast, more than once', async ({ page }) =
 test('every form control tells the app', async ({ page }) => {
   const settings = page.locator('#settings');
   await expect(settings).toHaveText('name|list|false|||');
-  await page.getByLabel('Sort by').selectOption('newest');
+  await page.getByRole('combobox', { name: 'Sort by' }).click();
+  await page.getByRole('option', { name: 'Newest' }).click();
   await page.getByRole('button', { name: 'Grid' }).click();
   await expect(page.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'false');
@@ -158,6 +159,31 @@ test('every form control tells the app', async ({ page }) => {
   await page.getByLabel('Search recipes').fill('pie');
   await page.getByLabel('Notes').fill('Less salt');
   await expect(settings).toHaveText('newest|grid|true|pie|Less salt|');
+});
+
+test('a picker that is not searchable works like a plain dropdown', async ({ page }) => {
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  const active = page.locator('[data-active]');
+  await expect(sort).toHaveAttribute('inputmode', 'none');
+  await sort.click();
+  await page.keyboard.type('n');
+  await expect(active).toHaveText('Newest');
+  await page.keyboard.type('n');
+  await expect(active).toHaveText('Name');
+  await page.keyboard.type('zé!');
+  await expect(sort).toHaveValue('Name');
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(sort).toHaveValue('Newest');
+  await expect(page.locator('#settings')).toHaveText('newest|list|false|||');
+  await expect(sort).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Backspace');
+  await expect(sort).toHaveValue('Newest');
+  await page.keyboard.press('Space');
+  await expect(sort).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(sort).toHaveValue('Newest');
 });
 
 test('a digits field cannot hold anything else', async ({ page, context }) => {

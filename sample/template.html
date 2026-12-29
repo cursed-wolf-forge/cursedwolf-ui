@@ -28,6 +28,7 @@
       h3 { font-size: 14px; line-height: 20px; }
       .note { max-width: 64ch; color: var(--cw-muted); }
       section { display: grid; gap: 12px; min-width: 0; }
+      #theme > span { font-weight: 500; }
       .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
       .settings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
       .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
@@ -52,7 +53,7 @@
       const { applyReorder, h, render, showToast, SortableList } = CursedWolf;
       const byId = (id) => document.getElementById(id);
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-      /** The field, checkbox or select with this label. */
+      /** The field or checkbox with this label. */
       const toControl = (text) => [...document.querySelectorAll('label')].find((label) => label.textContent === text).control;
       const onPress = (text, run) =>
         [...document.querySelectorAll('button')]
@@ -60,7 +61,14 @@
           .addEventListener('click', run);
 
       const root = document.documentElement;
-      toControl('Palette').addEventListener('change', ({ target }) => (root.dataset.palette = target.value));
+      const toPicker = (label) => toControl(label).closest('cw-picker');
+      const pick = (picker, value) => {
+        for (const option of picker.querySelectorAll('[data-value]'))
+          option.setAttribute('aria-selected', option.dataset.value === value);
+      };
+      for (const picker of document.querySelectorAll('cw-picker'))
+        picker.addEventListener('cw-pick', ({ detail }) => pick(picker, detail.value));
+      toPicker('Palette').addEventListener('cw-pick', ({ detail }) => (root.dataset.palette = detail.value));
 
       const press = (button) => {
         for (const each of button.parentElement.children) each.setAttribute('aria-pressed', each === button);
@@ -168,12 +176,7 @@
       list.replaceChildren();
       showList();
 
-      const picker = document.querySelector('cw-picker');
-      const select = (value) => {
-        for (const option of picker.querySelectorAll('[data-value]'))
-          option.setAttribute('aria-selected', option.dataset.value === value);
-      };
-      picker.addEventListener('cw-pick', ({ detail }) => select(detail.value));
+      const picker = toPicker('Ingredient');
       picker.addEventListener('cw-create', ({ detail }) => {
         const option = picker.querySelector('[data-value]').cloneNode();
         option.id = `new-${picker.querySelectorAll('[data-value]').length}`;
@@ -181,7 +184,7 @@
         option.dataset.label = detail.name;
         option.textContent = detail.name;
         picker.querySelector('[data-cw-create]').before(option);
-        select(option.id);
+        pick(picker, option.id);
       });
       document.querySelector('cw-stepper').addEventListener('cw-step', ({ currentTarget: stepper, detail }) => {
         stepper.dataset.value = detail.value;

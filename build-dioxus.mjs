@@ -478,13 +478,12 @@ function toCall(node, env) {
 
 // Markup
 
-/** `select` is the select that `node` is in: Dioxus marks the chosen option instead of setting its value. */
-function toMarkup(node, env, select) {
+function toMarkup(node, env) {
   switch (node.type) {
     case 'JSXFragment':
-      return node.children.map((child) => toMarkup(child, env, select)).filter(Boolean).join('\n');
+      return node.children.map((child) => toMarkup(child, env)).filter(Boolean).join('\n');
     case 'JSXElement':
-      return toTag(node, env, select);
+      return toTag(node, env);
     case 'JSXText': {
       if (node.value.includes('&')) fail(node, 'Write the character itself, and not its & code.');
       const lines = node.value.split('\n');
@@ -496,15 +495,15 @@ function toMarkup(node, env, select) {
       return text === '' ? '' : quoteForFormat(text);
     }
     case 'JSXExpressionContainer':
-      return node.expression.type === 'JSXEmptyExpression' ? '' : toContent(node.expression, env, select);
+      return node.expression.type === 'JSXEmptyExpression' ? '' : toContent(node.expression, env);
     default:
       return fail(node, `This cannot be turned into Dioxus markup (${node.type}).`);
   }
 }
 
-function toContent(node, env, select) {
-  if (node.type === 'JSXElement' || node.type === 'JSXFragment') return toMarkup(node, env, select);
-  if (node.type === 'LogicalExpression' && node.operator === '&&') return toShownIf(node, env, select);
+function toContent(node, env) {
+  if (node.type === 'JSXElement' || node.type === 'JSXFragment') return toMarkup(node, env);
+  if (node.type === 'LogicalExpression' && node.operator === '&&') return toShownIf(node, env);
   if (node.type === 'CallExpression' && node.callee.property?.name === 'map') {
     const list = toExpression(node.callee.object, env);
     const [{ params, body }] = node.arguments;
@@ -515,7 +514,7 @@ function toContent(node, env, select) {
       position === undefined
         ? `${toSnake(item)} in ${owned(list)}`
         : `(${toSnake(position)}, ${toSnake(item)}) in ${owned(list)}.into_iter().enumerate()`;
-    return `for ${each} {\n${indent(toMarkup(body, inner, select))}\n}`;
+    return `for ${each} {\n${indent(toMarkup(body, inner))}\n}`;
   }
   const value = toExpression(node, env);
   if (value.type.kind === 'Element' || value.type.of?.kind === 'Element') return `{${owned(value)}}`;
@@ -523,39 +522,32 @@ function toContent(node, env, select) {
   return fail(node, `${toRust(value.type)} cannot be shown. Check that it is there first: x !== undefined && ...`);
 }
 
-function toShownIf(node, env, select) {
+function toShownIf(node, env) {
   const missing = toMissingTest(node.left);
   if (missing?.isPresent) {
     const { code, type } = toExpression(missing.subject, env);
     const name = code.replaceAll('.', '_');
     const inner = new Map(env).set(NESTED, {}).set(toKey(missing.subject), { code: name, type: type.of });
-    const content = toContent(node.right, inner, select);
+    const content = toContent(node.right, inner);
     if (new RegExp(`\\b${name}\\b`).test(content))
       return `if let Some(${name}) = ${code}.clone() {\n${indent(content)}\n}`;
   }
   const test = toExpression(node.left, env);
   if (test.type.kind !== 'bool') fail(node.left, 'Compare this with something, so that it is true or false.');
-  return `if ${test.code} {\n${indent(toContent(node.right, new Map(env).set(NESTED, {}), select))}\n}`;
+  return `if ${test.code} {\n${indent(toContent(node.right, new Map(env).set(NESTED, {})))}\n}`;
 }
 
-function toTag(node, env, select) {
+function toTag(node, env) {
   const { name, attributes } = node.openingElement;
   const component = signatures.get(name.name);
   if (component === undefined && /^[A-Z]/.test(name.name)) fail(node, `"${name.name}" is not a component from this repo.`);
-  const isSelect = name.name === 'select';
   const write = component === undefined ? toNativeAttribute : toComponentProp;
   const written = attributes
     .filter((each) => each.type === 'JSXAttribute' && !toName(each).startsWith('oncw-'))
-    .filter((each) => !(isSelect && toName(each) === 'value'))
     .map((each) => write(each, env, { node, component }));
   // Dioxus reads these in the order React does, but wants them last.
   if (attributes.some((each) => each.type === 'JSXSpreadAttribute')) written.push('..attributes');
-  if (name.name === 'option' && select !== undefined) {
-    const value = toExpression(toAttribute(node, 'value').value.expression, env);
-    const chosen = toExpression(toAttribute(select, 'value').value.expression, env);
-    written.push(`selected: ${value.code} == ${chosen.code}`);
-  }
-  const children = node.children.map((child) => toMarkup(child, env, isSelect ? node : select)).filter(Boolean);
+  const children = node.children.map((child) => toMarkup(child, env)).filter(Boolean);
   const lines = [...written.map((line) => `${line},`), ...children];
   return lines.length === 0 ? `${name.name} {}` : `${name.name} {\n${indent(lines.join('\n'))}\n}`;
 }
