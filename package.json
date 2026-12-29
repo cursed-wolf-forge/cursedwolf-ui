@@ -27,7 +27,7 @@
     "prepare": "node build.mjs && lefthook install",
     "typecheck": "tsc --noEmit",
     "lint": "stylelint \"src/**/*.css\" && oxlint && node build.mjs && node check-structure.mjs",
-    "check": "npm run typecheck && npm run lint",
+    "check": "npm run lint && npm run typecheck",
     "version": "node set-crate-version.mjs",
     "examples": "node examples/build.mjs",
     "test": "playwright test",
