@@ -1,87 +1,123 @@
-{
-  const { openDialog, showToast } = CursedWolf;
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  let recipe = 'Pasta bake';
+var toRecipe = (() => {
+  const {
+    Alert, Button, Checkbox, ConfirmDialog, Dialog, EmptyState, h, Menu, MenuItem, MenuSeparator,
+    SearchField, SegmentedControl, Select, showToast, TextArea, TextField,
+  } = CursedWolf;
+  const SORTS = [{ value: 'name', label: 'Name' }, { value: 'newest', label: 'Newest' }];
+  const VIEWS = [{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }];
 
-  const showRecipe = (next) => {
-    recipe = next;
-    byId('recipe').textContent = recipe;
-    byId('has-recipe').hidden = recipe === null;
-    byId('no-recipe').hidden = recipe !== null;
+  const recipe = { name: 'Pasta bake', failing: false, open: null, draft: '', missing: false, busy: false, error: null };
+  const settings = { sort: 'name', view: 'list', cooked: false, search: '', notes: '', serves: '' };
+  const change = (changes) => {
+    Object.assign(recipe, changes);
+    update();
   };
-  const showNameError = (shown) => {
-    byId('name').setAttribute('aria-invalid', shown);
-    byId('name-note').textContent = shown ? 'Enter a name' : 'Shown on the shopping list';
-    if (shown) byId('name-note').dataset.tone = 'error';
-    else delete byId('name-note').dataset.tone;
+  /** A handler that keeps a setting. */
+  const keep = (name) => (value) => {
+    settings[name] = value;
+    update();
   };
 
-  /** Runs `save` with the dialog busy, then closes it or shows its error. */
-  const saveFrom = async (dialog, save) => {
-    const submit = dialog.querySelector('[type="submit"]');
-    const alert = dialog.querySelector('[role="alert"]');
-    alert.hidden = true;
-    dialog.setAttribute('aria-busy', 'true');
-    submit.setAttribute('aria-busy', 'true');
+  const rename = async () => {
+    const { draft, busy, failing } = recipe;
+    change({ missing: draft === '' });
+    if (draft === '' || busy) return;
+    change({ busy: true, error: null });
     await wait(600);
-    dialog.removeAttribute('aria-busy');
-    submit.removeAttribute('aria-busy');
-    if (byId('failing').checked) {
-      alert.hidden = false;
-      return;
-    }
-    dialog.close();
-    save();
+    if (failing) return change({ busy: false, error: 'Not saved. Check your connection and try again.' });
+    change({ busy: false, open: null, name: draft });
+    showToast({ text: `Renamed to ${draft}`, tone: 'success' });
+  };
+  const remove = async () => {
+    const { name, failing } = recipe;
+    change({ busy: true });
+    await wait(600);
+    if (failing) return change({ busy: false, error: 'Not deleted. Try again.' });
+    change({ busy: false, open: null, name: null });
+    if (await showToast({ text: `${name} deleted`, action: 'Undo' })) change({ name });
   };
 
-  byId('open-rename').addEventListener('click', () => {
-    byId('name').value = recipe;
-    showNameError(false);
-    byId('rename').querySelector('[role="alert"]').hidden = true;
-    openDialog(byId('rename'));
-  });
-  byId('rename').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const name = byId('name').value;
-    showNameError(name === '');
-    if (name === '' || byId('rename').ariaBusy === 'true') return;
-    saveFrom(byId('rename'), () => {
-      showRecipe(name);
-      showToast({ text: `Renamed to ${name}`, tone: 'success' });
-    });
-  });
-
-  byId('open-delete').addEventListener('click', () => {
-    byId('delete-title').textContent = `Delete ${recipe}?`;
-    byId('delete').querySelector('[role="alert"]').hidden = true;
-    openDialog(byId('delete'));
-  });
-  byId('delete').addEventListener('submit', (event) => {
-    event.preventDefault();
-    saveFrom(byId('delete'), async () => {
-      const deleted = recipe;
-      showRecipe(null);
-      if (await showToast({ text: `${deleted} deleted`, action: 'Undo' })) showRecipe(deleted);
-    });
-  });
-  byId('add-recipe').addEventListener('click', () => showRecipe('Pasta bake'));
-
-  const showSettings = () => {
-    const view = byId('view').querySelector('[aria-pressed="true"]').value;
-    byId('settings').textContent = [
-      byId('sort').value,
-      view,
-      byId('cooked').checked,
-      byId('search').value,
-      byId('notes').value,
-      byId('serves').value,
-    ].join('|');
+  const close = () => change({ open: null });
+  const toDialog = ({ open, name, draft, missing, busy, error }) => {
+    if (open === 'rename')
+      return h(
+        Dialog,
+        {
+          title: 'Rename recipe',
+          busy,
+          onSubmit: rename,
+          onClose: close,
+          footer: h(Button, { submit: true, variant: 'primary', busy }, 'Rename'),
+        },
+        error && h(Alert, { tone: 'error' }, error),
+        h(TextField, {
+          label: 'Name',
+          hint: 'Shown on the shopping list',
+          error: missing ? 'Enter a name' : null,
+          value: draft,
+          'data-cw-autofocus': '',
+          onChange: (value) => change({ draft: value }),
+        }),
+      );
+    if (open === 'delete')
+      return h(
+        ConfirmDialog,
+        {
+          title: `Delete ${name}?`,
+          confirmLabel: 'Delete recipe',
+          cancelLabel: 'Keep recipe',
+          busy,
+          error,
+          onConfirm: remove,
+          onClose: close,
+        },
+        "It comes off this week's plan too.",
+      );
+    return null;
   };
-  byId('view').addEventListener('click', ({ target }) => {
-    if (target.localName !== 'button') return;
-    for (const button of byId('view').children) button.setAttribute('aria-pressed', button === target);
-    showSettings();
-  });
-  for (const id of ['sort', 'cooked', 'search', 'notes', 'serves']) byId(id).addEventListener('input', showSettings);
-  showSettings();
-}
+
+  return () =>
+    h(
+      'section',
+      null,
+      h('h2', null, 'Recipe'),
+      h(Checkbox, { label: 'Fail saves', checked: recipe.failing, onChange: (failing) => change({ failing }) }),
+      recipe.name === null
+        ? h(EmptyState, {
+            title: 'No recipe',
+            action: h(Button, { onClick: () => change({ name: 'Pasta bake' }) }, 'Add recipe'),
+          })
+        : h(
+            'p',
+            null,
+            h('output', { id: 'recipe' }, recipe.name),
+            ' ',
+            h(
+              Menu,
+              { label: 'Recipe actions' },
+              h(
+                MenuItem,
+                { onSelect: () => change({ open: 'rename', draft: recipe.name, missing: false, error: null }) },
+                'Rename',
+              ),
+              h(MenuItem, { disabled: true, onSelect: () => {} }, 'Share'),
+              h(MenuSeparator, {}),
+              h(MenuItem, { variant: 'danger', onSelect: () => change({ open: 'delete', error: null }) }, 'Delete'),
+            ),
+          ),
+      toDialog(recipe),
+      h(SearchField, { label: 'Search recipes', value: settings.search, onChange: keep('search') }),
+      h(Select, { label: 'Sort by', choices: SORTS, value: settings.sort, onChange: keep('sort') }),
+      h(SegmentedControl, { label: 'View', choices: VIEWS, value: settings.view, onChange: keep('view') }),
+      h(Checkbox, { label: 'Show cooked', checked: settings.cooked, onChange: keep('cooked') }),
+      h(TextArea, { label: 'Notes', value: settings.notes, onChange: keep('notes') }),
+      h(TextField, {
+        label: 'Serves',
+        inputMode: 'numeric',
+        'data-cw-digits': '',
+        value: settings.serves,
+        onChange: keep('serves'),
+      }),
+      h('p', null, 'Settings ', h('output', { id: 'settings' }, Object.values(settings).join('|'))),
+    );
+})();

@@ -19,31 +19,14 @@ const rules = icons.map(([name, lucideName]) => {
     .replace(/[<>#%]/g, (character) => encodeURIComponent(character));
   return `  .cw-icon[data-icon='${name}'] {\n    --cw-icon: url("data:image/svg+xml,${address}");\n  }\n`;
 });
-writeFileSync(
-  'src/components/icon/icon.css',
-  `/* ${generated} */
+/** The picture for each icon. build.mjs puts it in cw.css. */
+export const iconStyles = `/* ${generated} */
 /* Icons from Lucide (https://lucide.dev), which asks for this notice in every copy.
 
 ${licence} */
 @layer cw.components {
-  .cw-icon {
-    display: inline-block;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    background: currentcolor;
-    mask: var(--cw-icon) center / contain no-repeat;
-  }
-
-  @media (forced-colors: active) {
-    .cw-icon {
-      forced-color-adjust: none;
-    }
-  }
-
 ${rules.join('\n')}}
-`,
-);
+`;
 
 writeFileSync(
   'react/icon-name.ts',

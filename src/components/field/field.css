@@ -4,7 +4,7 @@
     gap: var(--cw-space-1);
     min-width: 0;
     color: var(--cw-text);
-    font: 400 14px/20px var(--cw-font);
+    font: var(--cw-font-body);
   }
 
   .cw-field > label {
@@ -12,93 +12,14 @@
     font-weight: 500;
   }
 
-  .cw-input {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    min-height: var(--cw-control);
-    margin: 0;
-    padding: 7px var(--cw-space-3);
-    border: 1px solid var(--cw-control-border);
-    border-radius: var(--cw-radius);
-    background-color: var(--cw-surface);
-    color: var(--cw-text);
-    font: 400 var(--cw-field-text)/20px var(--cw-font);
-  }
-
-  .cw-input::placeholder {
-    color: var(--cw-muted);
-    opacity: 1;
-  }
-
-  .cw-input:focus-visible,
-  .cw-check input:focus-visible {
-    outline: 2px solid var(--cw-focus);
-    outline-offset: 1px;
-  }
-
-  .cw-input[aria-invalid='true'] {
-    border-color: var(--cw-danger);
-  }
-
-  .cw-input:disabled,
-  .cw-check:has(input:disabled) {
-    opacity: 0.45;
-  }
-
-  textarea.cw-input {
-    min-height: 78px;
-    max-height: 60vh;
-    resize: vertical;
-    field-sizing: content;
-  }
-
-  select.cw-input {
-    padding-inline-end: var(--cw-space-1);
-  }
-
   .cw-field-note {
     margin: 0;
     color: var(--cw-muted);
-    font-size: 13px;
+    font: var(--cw-font-note);
     overflow-wrap: anywhere;
   }
 
   .cw-field-note[data-tone='error'] {
     color: var(--cw-danger-text);
-  }
-
-  .cw-search {
-    position: relative;
-  }
-
-  .cw-search .cw-icon {
-    position: absolute;
-    top: calc(50% - 8px);
-    left: var(--cw-space-3);
-    color: var(--cw-muted);
-    pointer-events: none;
-  }
-
-  .cw-search .cw-input {
-    padding-inline-start: 36px;
-  }
-
-  .cw-check {
-    display: flex;
-    align-items: center;
-    gap: var(--cw-space-2);
-    min-height: var(--cw-target);
-    color: var(--cw-text);
-    font: 400 14px/20px var(--cw-font);
-    cursor: pointer;
-  }
-
-  .cw-check input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--cw-accent-text);
   }
 }

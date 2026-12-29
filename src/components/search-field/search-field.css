@@ -1,0 +1,17 @@
+@layer cw.components {
+  .cw-search {
+    position: relative;
+  }
+
+  .cw-search .cw-icon {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: var(--cw-space-3);
+    color: var(--cw-muted);
+    pointer-events: none;
+  }
+
+  .cw-search .cw-input {
+    padding-inline-start: 36px;
+  }
+}

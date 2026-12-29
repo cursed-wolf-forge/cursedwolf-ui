@@ -9,7 +9,7 @@
     border-radius: var(--cw-radius);
     background: var(--cw-info-tint);
     color: var(--cw-tone-text);
-    font: 400 14px/20px var(--cw-font);
+    font: var(--cw-font-body);
   }
 
   .cw-alert[data-tone='success'] {

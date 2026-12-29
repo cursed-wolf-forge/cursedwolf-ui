@@ -1,0 +1,17 @@
+@layer cw.components {
+  /* Each icon's picture, --cw-icon, is built from icons.json. */
+  .cw-icon {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentcolor;
+    mask: var(--cw-icon) center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .cw-icon {
+      forced-color-adjust: none;
+    }
+  }
+}

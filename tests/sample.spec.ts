@@ -60,7 +60,7 @@ for (const palette of PALETTES)
               return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
             };
             return pairs.map(([front, back, needs]) => {
-              const [dim = 0, bright = 0] = [luminance(front), luminance(back)].sort((a, b) => a - b);
+              const [dim = 0, bright = 0] = [luminance(front), luminance(back)].toSorted((a, b) => a - b);
               return { pair: `${front} on ${back}`, needs, ratio: (bright + 0.05) / (dim + 0.05) };
             });
           },
@@ -72,17 +72,16 @@ for (const palette of PALETTES)
     });
   }
 
-for (const theme of ['Light', 'Dark'])
-  test(`has no accessibility problems in any palette, ${theme}`, async ({ page }) => {
-    await page.goto('./');
-    await page.getByRole('button', { name: theme, exact: true }).click();
-    for (const palette of PALETTES) {
+for (const palette of PALETTES)
+  for (const theme of ['Light', 'Dark'])
+    test(`has no accessibility problems in ${palette}, ${theme}`, async ({ page }) => {
+      await page.goto('./');
+      await page.getByRole('button', { name: theme, exact: true }).click();
       await page.getByLabel('Palette', { exact: true }).selectOption(palette);
       await page.waitForTimeout(200);
       const { violations } = await new AxeBuilder({ page }).exclude('#cards').analyze();
       expect(violations).toEqual([]);
-    }
-  });
+    });
 
 test('shows a slow save and ignores moves until it is done', async ({ page }) => {
   await page.goto('./');
@@ -90,10 +89,10 @@ test('shows a slow save and ignores moves until it is done', async ({ page }) =>
   const up = page.getByRole('button', { name: 'Move Cupboard up' });
   const order = () => page.locator('#categories .cw-sortable-label').allTextContents();
   await up.click();
-  await expect(page.locator('#categories')).toHaveAttribute('data-busy', 'true');
+  await expect(page.locator('#categories cw-sortable')).toHaveAttribute('data-busy', 'true');
   await up.click();
   expect((await order()).indexOf('Cupboard')).toBe(3);
-  await expect(page.locator('#categories')).toHaveAttribute('data-busy', 'false');
+  await expect(page.locator('#categories cw-sortable')).toHaveAttribute('data-busy', 'false');
   await up.click();
   expect((await order()).indexOf('Cupboard')).toBe(2);
 });

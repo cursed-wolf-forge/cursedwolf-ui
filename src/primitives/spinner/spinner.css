@@ -1,0 +1,27 @@
+@layer cw.components {
+  .cw-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cw-space-2);
+    color: var(--cw-muted);
+    font: var(--cw-font-body);
+  }
+
+  .cw-spinner::before {
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--cw-accent-text);
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: cw-spin 700ms linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-spinner::before {
+      animation-duration: 3s;
+    }
+  }
+}

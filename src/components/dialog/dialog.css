@@ -16,7 +16,7 @@
     background: var(--cw-raised);
     box-shadow: var(--cw-shadow-floating);
     color: var(--cw-text);
-    font: 400 14px/20px var(--cw-font);
+    font: var(--cw-font-body);
   }
 
   .cw-dialog::backdrop {
@@ -45,7 +45,7 @@
   .cw-dialog-header h2 {
     min-width: 0;
     margin: 0;
-    font: 600 18px/24px var(--cw-font);
+    font: var(--cw-font-title);
     overflow-wrap: anywhere;
   }
 

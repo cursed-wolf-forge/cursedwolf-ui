@@ -1,0 +1,94 @@
+# AGENTS.md
+
+Instructions for agents and people. This library gives every Cursed Wolf app the same look and behaviour, in
+plain HTML, React and Dioxus. Each component is written once, in React, and `npm run build` makes the
+Dioxus and plain HTML versions from it. Read `docs/rules.md` before changing how something behaves.
+
+## Before you start
+
+1. Never commit to `main`. Make a branch, and open a pull request.
+2. Look in the README tables for something that already does the job. Use or extend it before adding more.
+3. Run `npm install` once. It builds everything and turns on the commit hooks.
+
+## Which tier?
+
+Take the first answer that fits.
+
+| Question | Tier |
+|---|---|
+| Does it fetch, save, route, or belong to one app? | None. It stays in that app |
+| Is it one native element with a look, using nothing but `Icon`, with no script? | `primitives` |
+| Is it one interaction, such as picking, confirming or typing? | `components` |
+| Is it a section of a screen that does one whole job with several components? | `blocks` |
+
+| | May use | Script | Its CSS |
+|---|---|---|---|
+| Primitive | Tokens, `Icon` | No | Any look, from tokens |
+| Component | Primitives, other components | Yes | Any look, from tokens |
+| Block | Primitives, components | No | Layout only: no colour, font, border or shadow |
+
+- If a primitive needs a button or a script, it is a component.
+- If a block needs a new look or a script, build that part as a component first.
+- A block takes its data as props and reports what the person did. It never loads or stores anything.
+- Add something when two apps need it, or one needs it and a second is planned.
+
+## Add or change an item
+
+Each item has the same name everywhere, in kebab-case. For `record-bar` in `blocks`:
+
+1. `src/blocks/record-bar/record-bar.css`, with every class starting `cw-record-bar`.
+2. `react/blocks/record-bar.tsx`, exported from `react/index.ts`.
+3. A row in the README table, which says when to use it.
+4. An example of every state in `sample/page.tsx`.
+5. Tests in `tests/` for what it does, by mouse, touch and keyboard.
+
+Something that is only a class needs no React component, so skip step 2.
+
+## Write React that can become Rust
+
+`build-dioxus.mjs` turns each file in `react/` into Rust. It stops at anything it does not know, and names the
+line. So a component only describes markup:
+
+- Props are text, whole numbers, booleans, named sets of words, lists, `ReactNode` and handlers.
+- The body is `const`, an early `return` and a `return`. The only hooks are `useId` and `useReady`.
+- Markup may use `&&`, `? :`, `.map()`, `.find()?.field`, comparisons and template text.
+- A handler only calls props, such as `(event) => onChange(event.target.value)`.
+- Everything else, such as what is typed so far, goes in the component's script, which every app runs.
+
+If a component needs something new, first see whether its script can do it. Teach `build-dioxus.mjs` only
+when it cannot. Never edit `dioxus/src/components.rs`: it is built.
+
+## Conventions
+
+- Use `--cw-` tokens for colour, font, radius, shadow, opacity and gap. If none fits, add one to
+  `src/tokens.css`.
+- A variant is a data attribute, such as `data-variant="primary"`. State uses the native attribute, such as
+  `disabled` or `aria-expanded`.
+- A component's script is a function that attaches to existing markup and returns a way to detach it.
+  `docs/plan.md` has the behaviour rules.
+- Scripts that several components share are in `src/behaviours/`.
+- Named exports only.
+- Comment only on what the code cannot say.
+
+## Check your work
+
+```sh
+npm run check   # types, lint and structure
+npm run build   # then open sample/index.html and look at it
+npm test        # needs the examples built first: see the README
+```
+
+Fix the cause of every failure. Do not weaken a rule, remove a test or skip a hook to get past it. If a rule
+is wrong about one line, turn it off for that line and say why in the same comment. To change a rule itself,
+ask the person you work for, and give it its own pull request.
+
+## Pull requests
+
+- One change each. The title becomes the commit on `main` and a line of the release notes, so write it as
+  `feat: add a record bar`. Use `!` for a change that breaks an app, such as `feat!: rename the chip classes`.
+- Fill in `.github/pull_request_template.md`, in 200 words at most, with 60 for the summary. List every component
+  you changed under Added or Modified. Check it before you open the pull request:
+  `node check-pr.mjs "feat: add a record bar" body.md`.
+- Pull requests are squash merged, once every check passes.
+- Do not commit built files. The README says which they are.
+- Change the version only to make a release.

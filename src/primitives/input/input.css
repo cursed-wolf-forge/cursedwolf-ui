@@ -1,0 +1,44 @@
+@layer cw.components {
+  .cw-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--cw-control);
+    margin: 0;
+    padding: 7px var(--cw-space-3);
+    border: 1px solid var(--cw-control-border);
+    border-radius: var(--cw-radius);
+    background-color: var(--cw-surface);
+    color: var(--cw-text);
+    font: var(--cw-font-field);
+  }
+
+  .cw-input::placeholder {
+    color: var(--cw-muted);
+    opacity: 1;
+  }
+
+  .cw-input:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 1px;
+  }
+
+  .cw-input[aria-invalid='true'] {
+    border-color: var(--cw-danger);
+  }
+
+  .cw-input:disabled {
+    opacity: var(--cw-opacity-disabled);
+  }
+
+  textarea.cw-input {
+    min-height: 78px;
+    max-height: 60vh;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  select.cw-input {
+    padding-inline-end: var(--cw-space-1);
+  }
+}

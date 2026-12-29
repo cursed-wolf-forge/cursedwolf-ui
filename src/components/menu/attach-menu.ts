@@ -1,4 +1,4 @@
-import { placePopover } from '../../place-popover.ts';
+import { placePopover } from '../../behaviours/place-popover.ts';
 
 /**
  * Adds placement, arrow keys and closing on choice to a native popover. `root` holds a button with
@@ -10,7 +10,6 @@ export function attachMenu(root: HTMLElement): () => void {
   const getButton = () => root.querySelector<HTMLElement>('[popovertarget]');
   const getMenu = () => root.querySelector<HTMLElement>('[role="menu"]');
   const getItems = () => [...root.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')];
-  const isOpen = (menu: HTMLElement) => menu.matches(':popover-open');
 
   const placeIfOpen = () => {
     const menu = getMenu();
@@ -78,4 +77,8 @@ export function attachMenu(root: HTMLElement): () => void {
   );
 
   return () => listeners.abort();
+}
+
+function isOpen(menu: HTMLElement): boolean {
+  return menu.matches(':popover-open');
 }

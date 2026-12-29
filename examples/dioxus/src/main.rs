@@ -1,7 +1,9 @@
 mod recipe;
 mod shopping;
 
-use cursedwolf_ui::{Button, ButtonVariant, CursedWolfAssets, Reorder, SortableItem, SortableList};
+use cursedwolf_ui::{
+    apply_reorder, Button, ButtonVariant, CursedWolfAssets, Reorder, SortableItem, SortableList,
+};
 use dioxus::prelude::*;
 use recipe::Recipe;
 use shopping::Shopping;
@@ -36,7 +38,8 @@ fn App() -> Element {
     let mut reorder = move |mut items: Signal<Vec<SortableItem>>, reorder: Reorder| {
         moves += 1;
         if !reject() {
-            reorder.apply(&mut items.write());
+            let next = apply_reorder(items(), reorder);
+            items.set(next);
         }
     };
     let order = categories

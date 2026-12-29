@@ -1,0 +1,21 @@
+@layer cw.components {
+  .cw-skeleton {
+    display: block;
+    height: 16px;
+    border-radius: var(--cw-radius-small);
+    background: color-mix(in srgb, var(--cw-text) 12%, transparent);
+    animation: cw-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes cw-pulse {
+    to {
+      opacity: var(--cw-opacity-disabled);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cw-skeleton {
+      animation: none;
+    }
+  }
+}

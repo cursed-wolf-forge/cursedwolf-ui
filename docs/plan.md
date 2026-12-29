@@ -20,21 +20,26 @@ or form state.
 
 ## Approach
 
-HTML and CSS are the shared base, not React.
+HTML, CSS and small scripts are the shared base when an app runs. React is only how the markup is written: the
+build turns it into Rust and plain HTML, so no other app carries React. Plain pages render it with Preact, which adds about 12 KB when
+compressed, components included.
 
 | Layer | What it is | Used by |
 |---|---|---|
 | 1. Tokens and palettes | CSS custom properties | Everything |
 | 2. Primitives | CSS classes on native elements | Everything |
 | 3. Behaviours | JavaScript, only where the browser has no native answer | Everything |
-| 4. Wrappers | Thin typed React and Dioxus components over layers 1 to 3 | React and Dioxus apps |
+| 4. Components for a framework | Typed markup over layers 1 to 3, written in React and built into Dioxus and `cw.js` | Everything |
 
-A React core would make plain pages carry React and would not nest inside Dioxus.
+These are the layers of the technology. What gets built from them is sorted into three tiers: primitives,
+components and blocks. [AGENTS.md](../AGENTS.md) defines them, and `npm run lint` enforces them.
+
+Running React everywhere would make plain pages carry it, and it would not nest inside Dioxus.
 
 Each behaviour is a function that attaches to existing markup and returns a way to detach it. A custom
 element is a thin shell around that function, and all three kinds of app use the element. Dioxus documents
 rendering custom elements but
-[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so its wrapper
+[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so the crate
 listens through its JavaScript bridge.
 
 Dioxus support covers the web only. Using the crate needs no Node.
@@ -53,7 +58,7 @@ Dioxus support covers the web only. Using the crate needs no Node.
 - **Useful before the script loads.** Content is readable and native controls work.
 - **Say when it is ready.** The app sets `data-ready="true"` once it is listening. Until then the controls
   look unavailable and do nothing, so an early press is never silently lost.
-- **Attribute values are words.** React writes `true` on a custom element as an empty attribute, so wrappers
+- **Attribute values are words.** React writes `true` on a custom element as an empty attribute, so components
   send `"true"` and `"false"`.
 
 ## Tokens and palettes
@@ -177,7 +182,7 @@ component joins when two apps need it, or one needs it and a second is planned.
 - **Same words everywhere:** a variant has the same name in CSS, React and Dioxus.
 - **App overrides:** package styles sit in a CSS cascade layer, so an app's own CSS wins without
   `!important`.
-- **No runtime dependencies** in layers 1 to 3.
+- **No runtime dependencies** in layers 1 to 3. `cw.js` includes Preact for layer 4.
 - **Done means:** an example page showing every state in plain HTML, short do and don't notes, and every
   automatic check in the rules that applies to it.
 - **Migration notes** say when a component behaves differently from the one it replaces, such as Meal
@@ -187,22 +192,27 @@ component joins when two apps need it, or one needs it and a second is planned.
 
 ```
 src/palettes/      one CSS file per palette, beside the shared src/tokens.css
+src/primitives/    one folder per primitive: CSS
 src/components/    one folder per component: CSS and behaviour
-react/             React wrappers
-dioxus/            Rust crate of Dioxus wrappers
+src/blocks/        one folder per block: layout CSS
+src/behaviours/    scripts that several components share
+react/             the components, in the same tiers. The only place their markup is written
+dioxus/            Rust crate. Its components are built from react/
 sample/            the page for trying everything
 examples/          a plain page, a React app and a Dioxus app, used by the tests
 tests/             browser tests, run against every example
-docs/              rules, patterns, this plan
+docs/              rules, this plan
 ```
 
 One repository and one version for all of it. Each GitHub release holds:
 
 - **A packed npm file** (`npm pack`) with compiled JavaScript, types and CSS. React apps install it by its
   release address, pinned in their lockfile. This needs no npm organisation.
-- **`cw.css`, `cw.js` and the palettes** for plain pages, which keep their own copy.
+- **`cw.css`, `cw.js`, its types and the palettes** for plain pages, which keep their own copy.
 - **The Dioxus crate** at the same tag, with the matching CSS and JavaScript inside it, so they cannot
-  drift apart.
+  drift apart. The release builds those files and adds them to the tag. `main` does not hold them.
+
+Merging a new version number publishes it, once its checks pass. The README has the steps.
 
 The repository has to be public before the first app adopts it. While it is private, the apps' Docker
 builds would each need a GitHub token to download a release.
@@ -210,7 +220,7 @@ builds would each need a GitHub token to download a release.
 Moving to npm later changes only the address, except that an npm organisation cannot be renamed, so its
 name is settled first.
 
-Versions follow semver. Below 1.0, a minor version may break things and says so in the changelog.
+Versions follow semver. Below 1.0, a minor version may break things and says so in the release notes.
 
 The example pages are both the documentation and the test pages.
 

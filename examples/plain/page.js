@@ -1,56 +1,70 @@
-var { applyReorder, renderSortable } = CursedWolf;
-var byId = (id) => document.getElementById(id);
+// An app with no framework and no build step. Its data is in plain variables, and `update` shows them again.
+var { applyReorder, Button, h, render, SortableList } = CursedWolf;
+var wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+const toItem = (label) => ({ id: label.toLowerCase(), label });
 let categories = ['Vegetables', 'Dairy', 'Bakery', 'Frozen'].map(toItem);
 let days = ['Monday', 'Tuesday', 'Wednesday'].map(toItem);
+let reject = false;
+let shown = true;
 let moves = 0;
 let saves = 0;
-let shown = true;
+let saving = false;
 
-function toItem(label) {
-  return { id: label.toLowerCase(), label };
-}
-
-function showLists() {
-  const lists = [
-    ['Categories', () => categories, (next) => (categories = next)],
-    ['Days', () => days, (next) => (days = next)],
-  ].map(([label, read, write]) => {
-    const list = document.createElement('cw-sortable');
-    list.addEventListener('cw-reorder', ({ detail }) => {
-      moves += 1;
-      if (!byId('reject').checked) write(applyReorder(read(), detail));
-      render();
-    });
-    list.dataset.ready = 'true';
-    list.update = () => renderSortable(list, { label, items: read() });
-    return list;
-  });
-  byId('lists').replaceChildren(...lists);
-}
-
-function render() {
-  for (const list of byId('lists').children) list.update();
-  byId('order').textContent = categories.map((item) => item.id).join(' ');
-  byId('moves').textContent = moves;
-  byId('saves').textContent = saves;
-}
-
-byId('add').addEventListener('click', () => {
-  categories = [toItem('Drinks'), ...categories];
-  render();
-});
-byId('toggle').addEventListener('click', () => {
-  shown = !shown;
-  if (shown) showLists();
-  else byId('lists').replaceChildren();
-  render();
-});
-byId('save').addEventListener('click', ({ currentTarget: button }) => {
+const reorder = (write) => (move) => {
+  moves += 1;
+  if (!reject) write(move);
+  update();
+};
+const save = async () => {
   saves += 1;
-  button.setAttribute('aria-busy', 'true');
-  setTimeout(() => button.removeAttribute('aria-busy'), 2000);
-  render();
-});
-showLists();
-render();
+  saving = true;
+  update();
+  await wait(2000);
+  saving = false;
+  update();
+};
+
+function update() {
+  const page = [
+    h('h1', null, 'Plain page'),
+    h(
+      'div',
+      { id: 'lists' },
+      shown && [
+        h(SortableList, {
+          label: 'Categories',
+          items: categories,
+          onReorder: reorder((move) => (categories = applyReorder(categories, move))),
+        }),
+        h(SortableList, {
+          label: 'Days',
+          items: days,
+          onReorder: reorder((move) => (days = applyReorder(days, move))),
+        }),
+      ],
+    ),
+    h(
+      'p',
+      null,
+      h(Button, { onClick: () => { categories = [toItem('Drinks'), ...categories]; update(); } }, 'Add first'),
+      ' ',
+      h(Button, { onClick: () => { shown = !shown; update(); } }, 'Hide or show lists'),
+      ' ',
+      h(Button, { variant: 'primary', busy: saving, onClick: save }, 'Save'),
+    ),
+    h(
+      'label',
+      null,
+      h('input', { type: 'checkbox', checked: reject, onChange: ({ target }) => { reject = target.checked; update(); } }),
+      ' Refuse moves',
+    ),
+    h('p', null, 'Order ', h('output', { id: 'order' }, categories.map((item) => item.id).join(' '))),
+    h('p', null, 'Moves ', h('output', { id: 'moves' }, moves)),
+    h('p', null, 'Saves ', h('output', { id: 'saves' }, saves)),
+    toRecipe(),
+    toShopping(),
+  ];
+  render(h('div', null, page), document.getElementById('app'));
+}
+update();

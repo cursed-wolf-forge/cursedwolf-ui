@@ -1,0 +1,88 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "import/no-default-export": "error",
+    "import/no-cycle": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+
+    // Listboxes, menus and live regions have no native tag that does the job.
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/**", "react/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          { "name": "fetch", "message": "The app loads data and passes it in." },
+          { "name": "localStorage", "message": "The app stores data. Report the change with an event." },
+          { "name": "sessionStorage", "message": "The app stores data. Report the change with an event." },
+          { "name": "indexedDB", "message": "The app stores data. Report the change with an event." },
+          { "name": "alert", "message": "Use an Alert or showToast." },
+          { "name": "confirm", "message": "Use a ConfirmDialog." },
+          { "name": "prompt", "message": "Use a Dialog with a field." }
+        ]
+      }
+    },
+    {
+      "files": ["react/primitives/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../components/*", "../blocks/*"],
+                "message": "A primitive cannot use a component or block. If it has to, it is a component: move it."
+              },
+              {
+                "group": ["./*", "!./icon.tsx"],
+                "message": "The only primitive that another primitive can use is Icon. If it needs more, it is a component: move it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["react/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../blocks/*"], "message": "A component cannot use a block. If it has to, it is a block: move it." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["react/blocks/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["./*"], "message": "A block cannot use another block. Share a component instead." }] }
+        ]
+      }
+    },
+    { "files": ["*.config.ts", "*.config.mjs"], "rules": { "import/no-default-export": "off" } },
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+
+        // Code inside page.evaluate runs in the browser, so it has to carry its own functions and arguments.
+        "unicorn/consistent-function-scoping": "off",
+        "no-shadow": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "artifacts", "examples", "sample", "dioxus"]
+}

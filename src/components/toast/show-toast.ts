@@ -1,8 +1,10 @@
+export type ToastTone = 'success' | 'error';
+
 export type Toast = {
   text: string;
   /** The label of a button that takes the change back, such as "Undo". */
   action?: string;
-  tone?: 'success' | 'error';
+  tone?: ToastTone;
 };
 
 const MOST_AT_ONCE = 3;
@@ -77,7 +79,7 @@ export function showToast({ text, action, tone }: Toast): Promise<boolean> {
 function getRegion(): HTMLElement {
   if (region === null) {
     region = document.createElement('div');
-    region.className = 'cw-toasts';
+    region.className = 'cw-toast-region';
     region.role = 'status';
     region.popover = 'manual';
   }

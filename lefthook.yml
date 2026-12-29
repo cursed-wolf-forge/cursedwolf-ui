@@ -1,0 +1,25 @@
+# Quick checks before a commit leaves this computer. CI runs them again, since these can be skipped.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: not on main
+      only:
+        - ref: main
+      run: echo "Do not commit to main. Make a branch with git switch -c my-change, then open a pull request." && exit 1
+    - name: lint
+      run: npm run --silent lint
+    - name: rust format
+      glob: 'dioxus/**/*.rs'
+      run: cargo fmt --check --manifest-path dioxus/Cargo.toml
+
+pre-push:
+  jobs:
+    - name: not to main
+      use_stdin: true
+      run: |
+        if grep -q ' refs/heads/main '; then
+          echo "Do not push to main. Push a branch and open a pull request."
+          exit 1
+        fi
+    - name: typecheck
+      run: npm run --silent typecheck

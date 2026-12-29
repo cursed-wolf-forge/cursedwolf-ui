@@ -10,8 +10,9 @@ Eight palettes and the components for a first release. No app uses it yet.
 
 ## Try it
 
-Open [`sample/index.html`](sample/index.html) in a browser. It is one self-contained file, so it needs no
-install and no server. GitHub cannot run it, so download it or clone the repository first.
+Download `sample.html` from the latest [release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases)
+and open it in a browser. It is one self-contained file. To see your own changes, run `npm install`, then open
+`sample/index.html`.
 
 ### Buttons
 
@@ -59,39 +60,58 @@ install and no server. GitHub cannot run it, so download it or clone the reposit
 
 ## What there is
 
-**Primitives** are single elements that only look right. **Components** combine primitives, or bring
-behaviour.
+Everything belongs to one of three tiers. [AGENTS.md](AGENTS.md) says how to choose one and how to add to it.
+Every kind of app gets the same ones.
 
-| Primitive | HTML | React and Dioxus |
-|---|---|---|
-| Button, icon button | `.cw-button`, `.cw-icon-button` | `Button`, `IconButton` |
-| Icon | `.cw-icon[data-icon]` | `Icon` |
-| Checkbox | `.cw-check` | `Checkbox` |
-| Switch | `.cw-switch` | `Switch` |
-| Chip | `.cw-chip`, with `aria-pressed` if it can be on or off | `Chip`, `ToggleChip` |
-| Badge | `.cw-badge[data-tone]` | Use the class |
-| Spinner | `.cw-spinner` | `Spinner` |
-| Skeleton, visually hidden text | `.cw-skeleton`, `.cw-visually-hidden` | Use the class |
-| Card, list and row | `.cw-card`, `.cw-list`, `.cw-row` | Use the class |
-| Collapsible | `details.cw-collapsible` | Use the class |
+- A **primitive** is one native element with a look. It has no script.
+- A **component** is one interaction, made from primitives and sometimes a script.
+- A **block** is a section of a screen that does one whole job. It only lays out components and primitives.
 
-| Component | HTML | React and Dioxus |
-|---|---|---|
-| Fields | `.cw-field` around a label and `.cw-input` | `TextField`, `TextArea`, `Select` |
-| Number stepper | `<cw-stepper>` | `NumberStepper` |
-| Searchable picker | `<cw-picker>` | `Picker` |
-| Search field | `.cw-search` | `SearchField` |
-| Segmented control | `.cw-segmented` | `SegmentedControl` |
-| Tick-off row | `.cw-row.cw-tick-row` | `TickRow` |
-| Load state | Show one of `.cw-loading`, `.cw-alert`, `.cw-empty` or the content | `LoadState` |
-| Alert, empty state | `.cw-alert`, `.cw-empty` | `Alert`, `EmptyState` |
-| Dialog | `dialog.cw-dialog`, `CursedWolf.openDialog(dialog)` | `Dialog`, `ConfirmDialog` |
-| Menu | `<cw-menu>` | `Menu`, `MenuItem`, `MenuSeparator` |
-| Toast | `CursedWolf.showToast({ text, action })` | `showToast`, `show_toast` |
-| Reorderable list | `<cw-sortable>` | `SortableList` |
+`npm run lint` checks these tables against the code. Something that is only a class has no React or
+Dioxus component, because one would add nothing.
 
-Something that is only a class has no wrapper, because a wrapper would add nothing. The markup for each is in
-[`sample/template.html`](sample/template.html).
+### Primitives
+
+| Folder | HTML | React and Dioxus | Use it for |
+|---|---|---|---|
+| `badge` | `.cw-badge` | | A short status, such as "Cooked". It cannot be pressed |
+| `button` | `.cw-button`, `.cw-icon-button` | `Button`, `IconButton` | Doing something. At most one `primary` in view |
+| `card` | `.cw-card` | | Grouping one thing, or a link to it |
+| `checkbox` | `.cw-check` | `Checkbox` | A yes or no in a form that is saved later |
+| `collapsible` | `.cw-collapsible` | | Hiding what is rarely needed |
+| `icon` | `.cw-icon` | `Icon` | A picture beside words, or in an icon button |
+| `input` | `.cw-input` | | The look of a text box. Use a field, which adds the label |
+| `list` | `.cw-list`, `.cw-row` | | Several of the same thing |
+| `skeleton` | `.cw-skeleton` | | Holding the place of content whose shape is known |
+| `spinner` | `.cw-spinner` | `Spinner` | Waiting for content whose shape is not known |
+| `switch` | `.cw-switch` | `Switch` | A setting that applies at once |
+| `visually-hidden` | `.cw-visually-hidden` | | Words that are read out but not shown |
+
+### Components
+
+| Folder | HTML | React and Dioxus | Use it for |
+|---|---|---|---|
+| `alert` | `.cw-alert` | `Alert` | A message that stays, next to its cause |
+| `chip` | `.cw-chip`, `.cw-chips` | `Chip`, `ToggleChip` | A tag that can be removed, or choices that are each on or off |
+| `dialog` | `.cw-dialog` | `Dialog`, `ConfirmDialog` | A short task over the page. Confirm only what cannot be undone |
+| `empty-state` | `.cw-empty`, `.cw-empty-title` | `EmptyState` | Nothing here yet, with the action that fills it |
+| `field` | `.cw-field`, `.cw-field-note` | `TextField`, `TextArea`, `Select` | Text, or a choice of up to about seven |
+| `load-state` | `.cw-loading` | `LoadState` | Anything that loads: loading, failed, empty or ready |
+| `menu` | `<cw-menu>`, `.cw-menu`, `.cw-menu-item` | `Menu`, `MenuItem`, `MenuSeparator` | Actions that are used less often |
+| `number-stepper` | `<cw-stepper>` | `NumberStepper` | A small whole number that is nudged up and down |
+| `picker` | `<cw-picker>`, `.cw-picker-list` | `Picker` | A choice from more than about seven, by typing |
+| `search-field` | `.cw-search` | `SearchField` | Filtering what is on screen |
+| `segmented-control` | `.cw-segmented` | `SegmentedControl` | Switching between two to four views |
+| `sortable-list` | `<cw-sortable>` | `SortableList` | A list that people put in order |
+| `tick-row` | `.cw-tick-row` | `TickRow` | A list that is ticked off, such as shopping |
+| `toast` | `CursedWolf.showToast({ text, action })` | `showToast`, `show_toast` | Saying what just happened, with Undo |
+
+### Blocks
+
+| Folder | HTML | React and Dioxus | Use it for |
+|---|---|---|---|
+
+None yet.
 
 ## Use it
 
@@ -105,28 +125,44 @@ again. To refuse a move, do nothing.
 
 ### Plain HTML
 
+Put `cw.css` and `cw.js` from the [release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases) beside
+your page. There is nothing to install or build, and it works on a page opened straight from disk.
+
 ```html
 <link rel="stylesheet" href="cw.css" />
-<link rel="stylesheet" href="palettes.css" />
 <script src="cw.js"></script>
-
-<button type="button" class="cw-button" data-variant="primary">Keep week</button>
-<cw-sortable id="categories"></cw-sortable>
+<div id="app"></div>
 
 <script>
+  const { applyReorder, Button, h, render, SortableList } = CursedWolf;
   let items = [{ id: 'dairy', label: 'Dairy' }, { id: 'bakery', label: 'Bakery' }];
-  const list = document.getElementById('categories');
-  const render = () => CursedWolf.renderSortable(list, { label: 'Categories', items });
-  list.addEventListener('cw-reorder', ({ detail }) => {
-    items = CursedWolf.applyReorder(items, detail);
-    render();
-  });
-  render();
-  list.dataset.ready = 'true';
+
+  function update() {
+    render(
+      h('div', null,
+        h(SortableList, { label: 'Categories', items, onReorder: (move) => { items = applyReorder(items, move); update(); } }),
+        h(Button, { variant: 'primary', onClick: save }, 'Keep week'),
+      ),
+      document.getElementById('app'),
+    );
+  }
+  update();
 </script>
 ```
 
+`h(Component, props, ...children)` makes a component, with the same names and props as React. `render` shows it.
+After your data changes, call `render` again. [`examples/plain`](examples/plain) is a whole app made this way.
+
+- **TypeScript:** put `cw.d.ts` there too, and add it to `include` in `tsconfig.json`.
+- **Content Security Policy:** `style-src` and `script-src` both need `'self'`.
+- **Buttons look wrong?** The app styles every `button`, and an app's styles win. Put those in a layer that comes
+  first: `@layer app, cw; @layer app { button { ... } }`.
+
 ### React
+
+```sh
+npm install https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/download/v0.1.0/cursedwolf-ui-0.1.0.tgz
+```
 
 ```tsx
 import 'cursedwolf-ui/cw.css';
@@ -142,15 +178,24 @@ import { applyReorder, Button, SortableList } from 'cursedwolf-ui/react';
 
 ### Dioxus
 
+```toml
+cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "v0.1.0" }
+```
+
+The tag holds the built files, so the app needs no Node.
+
 ```rust
-use cursedwolf_ui::{Button, ButtonVariant, CursedWolfAssets, Reorder, SortableList};
+use cursedwolf_ui::{apply_reorder, Button, ButtonVariant, CursedWolfAssets, SortableList};
 
 CursedWolfAssets {} // once, at the root
 Button { variant: ButtonVariant::Primary, busy: saving(), onclick: save, "Keep week" }
 SortableList {
     label: "Categories",
     items: items(),
-    on_reorder: move |change: Reorder| change.apply(&mut items.write()),
+    on_reorder: move |change| {
+        let next = apply_reorder(items(), change);
+        items.set(next);
+    },
 }
 ```
 
@@ -164,15 +209,19 @@ if (await showToast({ text: 'Dinner swapped', action: 'Undo' })) setDinner(previ
 ```
 
 ```rust
-show_toast(Toast::new("Dinner swapped").action("Undo", move || dinner.set(previous)));
+show_toast(Toast::new("Dinner swapped").action("Undo"), move |undo| {
+    if undo {
+        dinner.set(previous);
+    }
+});
 ```
 
-In Dioxus the action can run after the component that showed it has gone, so it may only use signals that
+In Dioxus that function can run after the component that showed it has gone, so it may only use signals that
 live longer, such as the page's.
 
 ### Dialogs
 
-In React and Dioxus, render a dialog to open it and stop rendering it in `onClose`. Its contents are already
+Render a dialog to open it and stop rendering it in `onClose`. Its contents are already
 a form, so a submit button and Enter both run `onSubmit`. While `busy`, it cannot be closed. Once something is
 typed, a press outside no longer closes it.
 
@@ -189,8 +238,7 @@ and press Enter. Names that start with what was typed come first for Enter, and 
 ```
 
 `onCreate` offers to add a name that is not there: add it to `options` and set `value` to it. With `optional`
-the field can be emptied. On a plain page, listen for `cw-pick` and `cw-create`, then mark the chosen option
-`aria-selected="true"`.
+the field can be emptied.
 
 ### Icons
 
@@ -212,16 +260,28 @@ To add one, add a line there and run `npm run build`.
 
 ## Work on it
 
-Needs Node 24 and, for the Dioxus parts, Rust with `dx` 0.7.10.
+Needs Node 24.15 or later and, for the Dioxus parts, Rust with `dx` 0.7.10.
 
 ```sh
-npm install
-npm run build        # dist/, the Dioxus crate's copy of the assets, and the sample page
+npm install          # also builds everything and turns on the commit hooks
+npm run build        # dist/, the Dioxus crate's built files and the sample page
+npm run check        # types, lint rules and structure. Fix everything it reports
 npm run examples     # packs a release and installs it into the React example
 (cd examples/dioxus && dx build --web --fullstack --release)
 npm test             # every example, in Microsoft Edge. Set CW_BROWSER=chrome for Chrome
 npm run screenshots  # the pictures above
 ```
 
-`sample/index.html`, `dioxus/assets/`, `icon.css` and the two lists of icon names are built files. They are committed so the sample opens straight
-away and the crate works without Node. Change `sample/template.html`, `src/` and `icons.json` instead.
+Each component is written once, in `react/`, with its CSS and script in `src/`. The build makes the rest, and
+none of it is in Git: `dist/`, `sample/index.html`, `dioxus/assets/`, `dioxus/src/components.rs`, and
+the two lists of icon names. `cw.js` runs the components with Preact, and `build-dioxus.mjs` turns them into
+Rust. In `dioxus/src/`, `lib.rs` and `bridge.rs` connect to Dioxus and know nothing about any component.
+
+### Release
+
+1. On a branch, run `npm version minor --no-git-tag-version`, or `patch` if nothing breaks. It also updates
+   the crate.
+2. Open a pull request and merge it.
+
+Once its checks pass on `main`, GitHub Actions publishes that version. A version that already has a tag is
+left alone, so other merges publish nothing.

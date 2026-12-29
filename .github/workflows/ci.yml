@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+
+  crate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: dioxus
+      - run: cargo fmt --check
+        working-directory: dioxus
+      - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: dioxus
+      - run: cargo test --locked
+        working-directory: dioxus
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CW_BROWSER: chrome
+      DX: https://github.com/DioxusLabs/dioxus/releases/download/v0.7.10/dx-x86_64-unknown-linux-gnu.tar.gz
+      DX_SHA256: 4363e4ed2a3f1eb7f4d38d2d59aed59ce43271c44c16b425e92c89a64761fbe7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run examples
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: examples/dioxus
+      - name: Install dx
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "$DX" -o "$RUNNER_TEMP/dx.tar.gz"
+          echo "$DX_SHA256  $RUNNER_TEMP/dx.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/dx"
+          tar -xzf "$RUNNER_TEMP/dx.tar.gz" -C "$RUNNER_TEMP/dx"
+          echo "$RUNNER_TEMP/dx" >> "$GITHUB_PATH"
+      - run: dx build --web --fullstack --release
+        working-directory: examples/dioxus
+      - run: npm test
+
+  release:
+    if: github.event_name == 'push'
+    needs: [lint, crate, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEFTHOOK: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: See whether this version is already released
+        id: version
+        run: |
+          tag="v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "::notice::$tag is already released. To release again, change the version first."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.version.outputs.new
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Publish
+        if: steps.version.outputs.new
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          npm ci
+          mkdir artifacts
+          npm pack --pack-destination artifacts
+          cp dist/cw.css dist/cw.js dist/cw.d.ts dist/palettes.css artifacts/
+          cp sample/index.html artifacts/sample.html
+
+          # Cargo reads the crate straight from the tag, so the tag needs the built files that main leaves out.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --force dioxus/assets dioxus/src/components.rs dioxus/src/icon_name.rs
+          git commit --no-verify --message "build: add the built files to $TAG"
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" artifacts/* --verify-tag --generate-notes

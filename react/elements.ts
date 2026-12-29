@@ -1,4 +1,4 @@
-import type { Create, Pick, Reorder } from 'cursedwolf-ui';
+import type { Create, Pick, Reorder, Step } from 'cursedwolf-ui';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 
 type Element = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>;
@@ -10,7 +10,12 @@ export type SortableElementProps = Element & {
 };
 export type DialogElementProps = Element & { 'oncw-close'?: () => void };
 export type MenuElementProps = Element;
-export type StepperElementProps = Element & { 'data-min'?: number; 'data-max'?: number };
+export type StepperElementProps = Element & {
+  'data-value'?: number;
+  'data-min'?: number;
+  'data-max'?: number;
+  'oncw-step'?: (event: CustomEvent<Step>) => void;
+};
 export type PickerElementProps = Element & {
   'data-optional'?: 'true' | 'false';
   'oncw-pick'?: (event: CustomEvent<Pick>) => void;
