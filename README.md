@@ -160,6 +160,8 @@ After your data changes, call `render` again. [`examples/plain`](examples/plain)
 
 ### React
 
+Change `0.1.0` to the [newest release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/latest).
+
 ```sh
 npm install https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/download/v0.1.0/cursedwolf-ui-0.1.0.tgz
 ```
@@ -177,6 +179,8 @@ import { applyReorder, Button, SortableList } from 'cursedwolf-ui/react';
 ```
 
 ### Dioxus
+
+Change `0.1.0` to the [newest release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/latest).
 
 ```toml
 cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "v0.1.0" }
@@ -279,9 +283,14 @@ Rust. In `dioxus/src/`, `lib.rs` and `bridge.rs` connect to Dioxus and know noth
 
 ### Release
 
-1. On a branch, run `npm version minor --no-git-tag-version`, or `patch` if nothing breaks. It also updates
-   the crate.
-2. Open a pull request and merge it.
+Merging a pull request releases it, once the checks pass on `main`. Its title decides the number:
 
-Once its checks pass on `main`, GitHub Actions publishes that version. A version that already has a tag is
-left alone, so other merges publish nothing.
+| Title | Release | After 1.2.3 |
+|---|---|---|
+| `feat!:`, `fix!:` or `perf!:`, which break an app | Major | 2.0.0 |
+| `feat:` | Minor | 1.3.0 |
+| `fix:` or `perf:` | Patch | 1.2.4 |
+| `docs:`, `refactor:`, `test:`, `build:`, `ci:` or `chore:` | None | |
+
+The pull request's `description` check says which version merging it makes. If a release fails, run its job again,
+or the next one includes it. The version in `main` stays at 0.0.0, and each release sets its own.

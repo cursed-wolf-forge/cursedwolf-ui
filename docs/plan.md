@@ -212,7 +212,7 @@ One repository and one version for all of it. Each GitHub release holds:
 - **The Dioxus crate** at the same tag, with the matching CSS and JavaScript inside it, so they cannot
   drift apart. The release builds those files and adds them to the tag. `main` does not hold them.
 
-Merging a new version number publishes it, once its checks pass. The README has the steps.
+Merging a change that reaches the apps releases it, once its checks pass. The README says how it is numbered.
 
 The repository has to be public before the first app adopts it. While it is private, the apps' Docker
 builds would each need a GitHub token to download a release.
@@ -220,7 +220,7 @@ builds would each need a GitHub token to download a release.
 Moving to npm later changes only the address, except that an npm organisation cannot be renamed, so its
 name is settled first.
 
-Versions follow semver. Below 1.0, a minor version may break things and says so in the release notes.
+Versions follow semver, so a change that breaks an app is always a new major version.
 
 The example pages are both the documentation and the test pages.
 

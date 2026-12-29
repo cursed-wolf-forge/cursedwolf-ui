@@ -1,6 +1,6 @@
 {
   "name": "cursedwolf-ui",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
   "description": "Shared palettes, primitives and components for the Cursed Wolf apps",
   "type": "module",
@@ -27,7 +27,7 @@
     "prepare": "node build.mjs && lefthook install",
     "typecheck": "tsc --noEmit",
     "lint": "stylelint \"src/**/*.css\" && oxlint && node build.mjs && node check-structure.mjs",
-    "check": "npm run lint && npm run typecheck",
+    "check": "npm run lint && npm run typecheck && node --test tests/next-version.test.mjs",
     "version": "node set-crate-version.mjs",
     "examples": "node examples/build.mjs",
     "test": "playwright test",
