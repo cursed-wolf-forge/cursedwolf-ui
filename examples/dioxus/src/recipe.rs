@@ -177,6 +177,7 @@ fn Settings() -> Element {
         SearchField { label: "Search recipes", value: search(), onchange: move |value| search.set(value) }
         Picker {
             label: "Sort by",
+            searchable: false,
             options: vec![PickerOption::new("name", "Name"), PickerOption::new("newest", "Newest")],
             value: sort(),
             onchange: move |value: Option<String>| sort.set(value.unwrap_or_default()),

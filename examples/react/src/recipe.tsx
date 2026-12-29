@@ -174,7 +174,7 @@ function Settings() {
   return (
     <>
       <SearchField label="Search recipes" value={search} onChange={setSearch} />
-      <Picker label="Sort by" options={SORTS} value={sort} onChange={setSort} />
+      <Picker label="Sort by" searchable={false} options={SORTS} value={sort} onChange={setSort} />
       <SegmentedControl label="View" choices={VIEWS} value={view} onChange={setView} />
       <Checkbox label="Show cooked" checked={cooked} onChange={setCooked} />
       <TextArea label="Notes" value={notes} onChange={setNotes} />

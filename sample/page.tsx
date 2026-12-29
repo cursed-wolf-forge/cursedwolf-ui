@@ -150,7 +150,7 @@ export const markup = (
           <div className="side">
             <TextField label="Recipe name" value="" placeholder="Pasta bake" hint="Shown on the shopping list" onChange={ignore} />
             <TextField label="Serves" value="0" inputMode="numeric" data-cw-digits="" error="Enter 1 or more" onChange={ignore} />
-            <Picker label="Sort by" value="name" options={toChoices('Name', 'Newest', 'Quickest')} onChange={ignore} />
+            <Picker label="Sort by" searchable={false} value="name" options={toChoices('Name', 'Newest', 'Quickest')} onChange={ignore} />
           </div>
           <div className="side">
             <SearchField label="Search recipes" placeholder="Search recipes" value="" onChange={ignore} />

@@ -107,7 +107,7 @@ var toRecipe = (() => {
           ),
       toDialog(recipe),
       h(SearchField, { label: 'Search recipes', value: settings.search, onChange: keep('search') }),
-      h(Picker, { label: 'Sort by', options: SORTS, value: settings.sort, onChange: keep('sort') }),
+      h(Picker, { label: 'Sort by', searchable: false, options: SORTS, value: settings.sort, onChange: keep('sort') }),
       h(SegmentedControl, { label: 'View', choices: VIEWS, value: settings.view, onChange: keep('view') }),
       h(Checkbox, { label: 'Show cooked', checked: settings.cooked, onChange: keep('cooked') }),
       h(TextArea, { label: 'Notes', value: settings.notes, onChange: keep('notes') }),
