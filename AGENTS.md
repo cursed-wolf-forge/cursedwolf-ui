@@ -91,4 +91,6 @@ ask the person you work for, and give it its own pull request.
   `node check-pr.mjs "feat: add a record bar" body.md`.
 - Pull requests are squash merged, once every check passes.
 - Do not commit built files. The README says which they are.
-- Change the version only to make a release.
+- The title decides the release that merging makes: `feat` for something new, `fix` or `perf` for something better,
+  and a `!` on any of them if an app has to change. Anything that alters what apps get must use one of these.
+- Leave the version at 0.0.0. The release sets it.

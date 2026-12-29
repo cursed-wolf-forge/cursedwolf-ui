@@ -25,8 +25,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
+      - run: npm run check
 
   crate:
     runs-on: ubuntu-latest
@@ -88,6 +87,9 @@ jobs:
     needs: [lint, crate, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # One at a time, so that two merges cannot pick the same number.
+    concurrency:
+      group: release
     permissions:
       contents: write
     env:
@@ -95,37 +97,37 @@ jobs:
       LEFTHOOK: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: See whether this version is already released
-        id: version
-        run: |
-          tag="v$(jq -r .version package.json)"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
-            echo "::notice::$tag is already released. To release again, change the version first."
-          else
-            echo "new=true" >> "$GITHUB_OUTPUT"
-          fi
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.version.outputs.new
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Work out the version
+        id: version
+        run: |
+          version=$(node next-version.mjs)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "::notice::${version:-Nothing to release}"
       - name: Publish
-        if: steps.version.outputs.new
+        if: steps.version.outputs.version
         env:
-          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: v${{ steps.version.outputs.version }}
         run: |
           npm ci
+          npm version "$VERSION" --no-git-tag-version
           mkdir artifacts
           npm pack --pack-destination artifacts
           cp dist/cw.css dist/cw.js dist/cw.d.ts dist/palettes.css artifacts/
           cp sample/index.html artifacts/sample.html
 
-          # Cargo reads the crate straight from the tag, so the tag needs the built files that main leaves out.
+          # Cargo reads the crate straight from the tag, so the tag needs the version and built files that main leaves out.
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --update
           git add --force dioxus/assets dioxus/src/components.rs dioxus/src/icon_name.rs
-          git commit --no-verify --message "build: add the built files to $TAG"
+          git commit --no-verify --message "build: release $TAG"
           git tag "$TAG"
           git push origin "refs/tags/$TAG"
           gh release create "$TAG" artifacts/* --verify-tag --generate-notes
