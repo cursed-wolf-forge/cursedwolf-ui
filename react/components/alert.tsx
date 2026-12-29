@@ -10,6 +10,7 @@ type AlertProps = {
   action?: ReactNode;
 };
 
+/** A message that stays, next to its cause. Use it inside a dialog too, where a toast cannot be reached. */
 export function Alert({ tone = 'info', children, action }: AlertProps) {
   return (
     <div className="cw-alert" data-tone={tone} role={tone === 'error' ? 'alert' : 'status'}>

@@ -40,6 +40,12 @@ type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'className' | 'type' 
   error?: string | null;
 };
 
+/**
+ * One line of text.
+ *
+ * For a whole number, add `inputmode="numeric"` and `data-cw-digits`, and nothing but digits can be typed or
+ * pasted. For a small number that is nudged up and down, use a NumberStepper.
+ */
 export function TextField({ label, value, onChange, hint, error, ...attributes }: TextFieldProps) {
   const id = useId();
   return (
@@ -67,7 +73,7 @@ type TextAreaProps = Omit<ComponentProps<'textarea'>, 'id' | 'className' | 'valu
   error?: string | null;
 };
 
-/** Grows with what is typed. */
+/** Several lines of text. Grows with what is typed. */
 export function TextArea({ label, value, onChange, hint, error, ...attributes }: TextAreaProps) {
   const id = useId();
   return (
@@ -98,6 +104,7 @@ type SelectProps<Value extends string> = {
   disabled?: boolean;
 };
 
+/** A choice from up to about seven. For more, use a Picker. */
 export function Select<Value extends string>({
   label,
   value,

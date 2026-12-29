@@ -5,7 +5,7 @@ type TickRowProps = {
   onChange: (checked: boolean) => void;
 };
 
-/** A row that ticks off wherever it is pressed. Goes in an `<li>` of a `.cw-list`. */
+/** A row that ticks off wherever it is pressed, such as shopping. Goes in an `<li>` of a `.cw-list`. */
 export function TickRow({ label, detail, checked, onChange }: TickRowProps) {
   return (
     <label className="cw-row cw-tick-row">

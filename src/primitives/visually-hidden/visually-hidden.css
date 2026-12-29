@@ -1,3 +1,4 @@
+/* Words that are read out but not shown. */
 @layer cw.components {
   .cw-visually-hidden {
     position: absolute;

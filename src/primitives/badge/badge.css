@@ -1,3 +1,4 @@
+/* A short status, such as "Cooked". It cannot be pressed. */
 @layer cw.components {
   .cw-badge {
     display: inline-flex;

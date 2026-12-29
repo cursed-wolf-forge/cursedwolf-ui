@@ -1,3 +1,4 @@
+/* Holds the place of content whose shape is known. */
 @layer cw.components {
   .cw-skeleton {
     display: block;

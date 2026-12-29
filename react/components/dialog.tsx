@@ -17,7 +17,13 @@ type DialogProps = {
   onClose: () => void;
 };
 
-/** Render it to open it, and stop rendering it in `onClose`. Its contents are already a form. */
+/**
+ * A short task over the page. Render it to open it, and stop rendering it in `onClose`.
+ *
+ * Its contents are already a form. Once something is typed, a press outside no longer closes it. Put
+ * `data-cw-autofocus` on the control to start on, and `data-cw-close` on a button that closes it. Place it
+ * outside any `<p>`: the HTML parser moves it out of one, which breaks server rendering.
+ */
 export function Dialog({
   title,
   children,

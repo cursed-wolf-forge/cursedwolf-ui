@@ -1,3 +1,4 @@
+/* Groups one thing, or a link to it. */
 @layer cw.components {
   .cw-card {
     display: block;

@@ -1,3 +1,4 @@
+/* The look of a text box. Use a field, which adds the label. */
 @layer cw.components {
   .cw-input {
     box-sizing: border-box;

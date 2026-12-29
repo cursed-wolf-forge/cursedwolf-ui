@@ -16,7 +16,11 @@ const ANNOUNCE_DELAY = 50;
 const closers = new Map<Element, () => void>();
 let region: HTMLElement | null = null;
 
-/** Shows a short message. Resolves to true if its action was pressed, or false once it has gone. */
+/**
+ * Says what just happened, with Undo. Resolves to true if its action was pressed, or false once it has gone.
+ *
+ * Behind an open dialog it cannot be pressed or read out, so show an Alert inside the dialog instead.
+ */
 export function showToast({ text, action, tone }: Toast): Promise<boolean> {
   const parent = getRegion();
   return new Promise((resolve) => {

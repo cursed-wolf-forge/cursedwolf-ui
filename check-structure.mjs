@@ -1,5 +1,5 @@
-// Checks what the linters cannot see: that every item is in the right tier, named the same everywhere, and
-// listed in README.md. Each message says how to fix the problem.
+// Checks what the linters cannot see: that every item is in the right tier, named the same everywhere,
+// explained where it is written, and shown on the sample page. Each message says how to fix the problem.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const TIERS = ['primitives', 'components', 'blocks'];
@@ -9,25 +9,30 @@ const read = (file) => readFileSync(file, 'utf8');
 const list = (folder) => (existsSync(folder) ? readdirSync(folder) : []);
 const unique = (values) => [...new Set(values)];
 
-const readme = read('README.md');
 // The built page, without the CSS and scripts inside it. `npm run lint` builds it first.
 const sample = read('sample/index.html').replace(/<(style|script)>[\s\S]*?<\/\1>/g, '');
 const tokens = read('src/tokens.css');
 
-const items = TIERS.flatMap((tier) => {
-  const heading = `### ${tier[0].toUpperCase()}${tier.slice(1)}\n`;
-  const section = readme.split(heading)[1]?.split(/\n#+ /)[0];
-  if (section === undefined) throw new Error(`README.md has no "${heading.trim()}" section`);
-  return [...section.matchAll(/^\| `([^`]+)` \|([^|]*)\|([^|]*)\|([^|]*)\|$/gm)].map(([, name, html, wrappers, use]) => ({
-    tier,
-    name,
-    classes: [...html.matchAll(/`[.<](cw-[a-z-]+)>?`/g)].map(([, className]) => className),
-    wrappers: [...wrappers.matchAll(/`(\w+)`/g)].map(([, wrapper]) => wrapper),
-    use: use.trim(),
-  }));
-});
+const items = TIERS.flatMap((tier) => list(`src/${tier}`).map((name) => ({ tier, name, classes: toOwnClasses(tier, name) })));
 
-/** The item whose README row lists `className`, or lists the start of it: `cw-menu` owns `cw-menu-item`. */
+/** The classes and elements that an item's selectors start with. They are its own, and no other item's. */
+function toOwnClasses(tier, name) {
+  const firsts = toSelectors(readStyles(tier, name)).map((selector) => selector.match(/^\.?(cw-[a-z-]+)/)?.[1]);
+  return unique(firsts.filter((first) => first !== undefined));
+}
+
+function readStyles(tier, name) {
+  const file = `src/${tier}/${name}/${name}.css`;
+  return existsSync(file) ? read(file).replace(/\/\*[\s\S]*?\*\//g, '') : '';
+}
+
+function toSelectors(css) {
+  const withoutKeyframes = css.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
+  const selectors = [...withoutKeyframes.matchAll(/([^{};]+)\{/g)].map(([, text]) => text.trim());
+  return selectors.filter((text) => !text.startsWith('@')).flatMap(splitSelectors);
+}
+
+/** The item that owns `className`, or the start of it: `cw-menu` owns `cw-menu-item`. */
 function toOwner(className) {
   const owns = (own) => className === own || className.startsWith(`${own}-`);
   const matches = items.flatMap((item) =>
@@ -52,7 +57,7 @@ function checkClasses(item, file, classNames) {
   for (const className of unique(classNames)) {
     const owner = toOwner(className);
     if (owner === undefined)
-      report(file, `Nothing owns "${className}". Start it with "cw-${item.name}", or list it in the README row for "${item.name}".`);
+      report(file, `Nothing owns "${className}". Start it with "cw-${item.name}".`);
     else {
       const reason = whyNot(item, owner);
       if (reason !== null) report(file, reason);
@@ -62,12 +67,10 @@ function checkClasses(item, file, classNames) {
 
 function checkStyles(item) {
   const file = `src/${item.tier}/${item.name}/${item.name}.css`;
-  const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = readStyles(item.tier, item.name);
   if (!/^\s*@layer cw\.components \{[\s\S]*\n\}\s*$/.test(css) || /\n\}[\s\S]*\n\}/.test(css.trimEnd()))
     report(file, 'Put everything inside one "@layer cw.components { }", so that apps can override it.');
-  const withoutKeyframes = css.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
-  const selectors = [...withoutKeyframes.matchAll(/([^{};]+)\{/g)].map(([, text]) => text.trim());
-  for (const selector of selectors.filter((text) => !text.startsWith('@')).flatMap(splitSelectors)) {
+  for (const selector of toSelectors(css)) {
     const names = [...selector.matchAll(/(?<![\w-])cw-[a-z-]+/g)].map(([name]) => name);
     if (!names.some((name) => toOwner(name) === item))
       report(file, `"${selector}" can match things outside "${item.name}". Start it with one of its own classes.`);
@@ -89,48 +92,44 @@ function splitSelectors(text) {
 function checkFolder(item) {
   const folder = `src/${item.tier}/${item.name}`;
   const files = list(folder);
-  if (!files.includes(`${item.name}.css`)) return report(folder, `Add ${item.name}.css, or remove its row from README.md.`);
+  if (!files.includes(`${item.name}.css`)) return report(folder, `Add ${item.name}.css, which every item has.`);
   for (const file of files.filter((name) => name !== `${item.name}.css`)) {
     if (item.tier !== 'components')
       report(`${folder}/${file}`, `Only a component has a script. Move "${item.name}" to components, or move the script out.`);
     else if (!/^[a-z]+(-[a-z]+)*\.ts$/.test(file)) report(`${folder}/${file}`, 'Name scripts in kebab-case, ending in .ts.');
   }
   checkStyles(item);
-  if (item.use === '') report('README.md', `Say what "${item.name}" is for in the last column.`);
-  for (const className of item.classes)
-    if (!new RegExp(`(["\\s<])${className}(["\\s>])`).test(sample))
+  const isExplained = list(`react/${item.tier}`).includes(`${item.name}.tsx`) || read(`${folder}/${item.name}.css`).startsWith('/*');
+  if (!isExplained) report(`${folder}/${item.name}.css`, 'Start with a comment that says what it is for.');
+  const scripts = files.filter((name) => name.endsWith('.ts')).map((name) => read(`${folder}/${name}`)).join('');
+  for (const className of item.classes) {
+    const others = items.filter((other) => other !== item && other.classes.includes(className));
+    for (const other of others) report(`${folder}/${item.name}.css`, `"${other.name}" also starts selectors with "${className}". Only its owner can.`);
+    if (!scripts.includes(`'${className}'`) && !new RegExp(`(["\\s<])${className}(["\\s>])`).test(sample))
       report('sample/page.tsx', `Show "${className}" on the sample page, in every state it has.`);
+  }
 }
 
 function checkComponents() {
   const exported = read('react/index.ts');
-  const isExported = (name) => new RegExp(`\\b${name}\\b`).test(exported);
-  // `show_toast` and the like are written by hand in dioxus/src.
-  for (const item of items)
-    for (const name of item.wrappers.filter((wrapper) => !wrapper.includes('_') && !isExported(wrapper)))
-      report('react/index.ts', `Export "${name}", which README.md lists for "${item.name}".`);
-
   for (const tier of TIERS)
     for (const file of list(`react/${tier}`)) {
       const path = `react/${tier}/${file}`;
       const item = items.find((each) => each.tier === tier && `${each.name}.tsx` === file);
       if (item === undefined) {
-        report(path, `Name this file after a folder in src/${tier}, and list that folder in README.md.`);
+        report(path, `Name this file after a folder in src/${tier}.`);
         continue;
       }
       const code = read(path);
-      for (const [, name] of code.matchAll(/export function ([A-Z]\w*)/g))
-        if (!item.wrappers.includes(name) && isExported(name))
-          report('README.md', `List "${name}" in the row for "${item.name}".`);
+      const components = [...code.matchAll(/(\*\/\n)?export function ([A-Z]\w*)/g)].filter(([, , name]) => new RegExp(`\\b${name}\\b`).test(exported));
+      if (components.length === 0) report('react/index.ts', `Export the component in ${path}.`);
+      for (const [, comment, name] of components)
+        if (comment === undefined) report(path, `Say what ${name} is for in a comment just above it.`);
       const classes = [...code.matchAll(/className=\{?["'`]([^"'`$]*)/g)].flatMap(([, text]) => text.split(/\s+/));
       checkClasses(item, path, classes.filter((name) => name.startsWith('cw-')));
     }
 }
 
-for (const tier of TIERS)
-  for (const name of list(`src/${tier}`))
-    if (!items.some((item) => item.tier === tier && item.name === name))
-      report(`src/${tier}/${name}`, `Add a row for \`${name}\` under "${tier}" in README.md.`);
 for (const item of items) checkFolder(item);
 checkComponents();
 
