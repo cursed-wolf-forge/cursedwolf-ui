@@ -13,8 +13,19 @@
     --cw-space-3: 12px;
     --cw-space-4: 16px;
     --cw-space-6: 24px;
+    --cw-font-body: 400 14px/20px var(--cw-font);
+    --cw-font-field: 400 var(--cw-field-text)/20px var(--cw-font);
+    --cw-font-label: 500 14px/20px var(--cw-font);
+    --cw-font-note: 400 13px/20px var(--cw-font);
+    --cw-font-badge: 500 12px/18px var(--cw-font);
+    --cw-font-heading: 600 16px/24px var(--cw-font);
+    --cw-font-title: 600 18px/24px var(--cw-font);
+    --cw-radius-small: 6px;
     --cw-radius: 8px;
     --cw-radius-large: 12px;
+    --cw-radius-full: 999px;
+    --cw-opacity-disabled: 0.45;
+    --cw-opacity-busy: 0.7;
     --cw-control: 36px;
     --cw-field-text: 14px;
     --cw-target: 32px;
@@ -77,5 +88,11 @@
     --cw-backdrop: light-dark(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
     --cw-focus: var(--cw-accent-text);
     --cw-shadow-floating: 0 2px 4px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 22%);
+  }
+
+  @keyframes cw-spin {
+    to {
+      rotate: 1turn;
+    }
   }
 }

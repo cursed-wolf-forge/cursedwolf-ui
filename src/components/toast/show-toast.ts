@@ -77,7 +77,7 @@ export function showToast({ text, action, tone }: Toast): Promise<boolean> {
 function getRegion(): HTMLElement {
   if (region === null) {
     region = document.createElement('div');
-    region.className = 'cw-toasts';
+    region.className = 'cw-toast-region';
     region.role = 'status';
     region.popover = 'manual';
   }

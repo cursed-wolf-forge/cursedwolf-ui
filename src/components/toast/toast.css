@@ -1,5 +1,5 @@
 @layer cw.components {
-  .cw-toasts {
+  .cw-toast-region {
     position: fixed;
     inset: auto 0 max(16px, env(safe-area-inset-bottom));
     display: grid;
@@ -28,7 +28,7 @@
     background: var(--cw-raised);
     box-shadow: var(--cw-shadow-floating);
     color: var(--cw-text);
-    font: 400 14px/20px var(--cw-font);
+    font: var(--cw-font-body);
     pointer-events: auto;
   }
 

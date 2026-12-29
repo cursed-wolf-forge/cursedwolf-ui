@@ -16,10 +16,10 @@
     margin: 0;
     padding: 2px var(--cw-space-3);
     border: 1px solid var(--cw-border);
-    border-radius: 999px;
+    border-radius: var(--cw-radius-full);
     background: var(--cw-surface);
     color: var(--cw-text);
-    font: 500 14px/20px var(--cw-font);
+    font: var(--cw-font-label);
     overflow-wrap: anywhere;
   }
 
@@ -52,7 +52,7 @@
   }
 
   .cw-chip > .cw-icon-button {
-    border-radius: 999px;
+    border-radius: var(--cw-radius-full);
     margin-block: -1px;
   }
 }

@@ -29,6 +29,9 @@ HTML and CSS are the shared base, not React.
 | 3. Behaviours | JavaScript, only where the browser has no native answer | Everything |
 | 4. Wrappers | Thin typed React and Dioxus components over layers 1 to 3 | React and Dioxus apps |
 
+These are the layers of the technology. What gets built from them is sorted into three tiers: primitives,
+components and blocks. [AGENTS.md](../AGENTS.md) defines them, and `npm run lint` enforces them.
+
 A React core would make plain pages carry React and would not nest inside Dioxus.
 
 Each behaviour is a function that attaches to existing markup and returns a way to detach it. A custom
@@ -187,13 +190,16 @@ component joins when two apps need it, or one needs it and a second is planned.
 
 ```
 src/palettes/      one CSS file per palette, beside the shared src/tokens.css
+src/primitives/    one folder per primitive: CSS
 src/components/    one folder per component: CSS and behaviour
-react/             React wrappers
-dioxus/            Rust crate of Dioxus wrappers
+src/blocks/        one folder per block: layout CSS
+src/behaviours/    scripts that several components share
+react/             React wrappers, in the same tiers
+dioxus/            Rust crate of Dioxus wrappers, in the same tiers
 sample/            the page for trying everything
 examples/          a plain page, a React app and a Dioxus app, used by the tests
 tests/             browser tests, run against every example
-docs/              rules, patterns, this plan
+docs/              rules, this plan
 ```
 
 One repository and one version for all of it. Each GitHub release holds:
@@ -202,7 +208,9 @@ One repository and one version for all of it. Each GitHub release holds:
   release address, pinned in their lockfile. This needs no npm organisation.
 - **`cw.css`, `cw.js` and the palettes** for plain pages, which keep their own copy.
 - **The Dioxus crate** at the same tag, with the matching CSS and JavaScript inside it, so they cannot
-  drift apart.
+  drift apart. The release builds those files and adds them to the tag. `main` does not hold them.
+
+Merging a new version number publishes it, once its checks pass. The README has the steps.
 
 The repository has to be public before the first app adopts it. While it is private, the apps' Docker
 builds would each need a GitHub token to download a release.
@@ -210,7 +218,7 @@ builds would each need a GitHub token to download a release.
 Moving to npm later changes only the address, except that an npm organisation cannot be renamed, so its
 name is settled first.
 
-Versions follow semver. Below 1.0, a minor version may break things and says so in the changelog.
+Versions follow semver. Below 1.0, a minor version may break things and says so in the release notes.
 
 The example pages are both the documentation and the test pages.
 

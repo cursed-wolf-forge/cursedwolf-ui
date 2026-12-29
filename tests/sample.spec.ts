@@ -60,7 +60,7 @@ for (const palette of PALETTES)
               return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
             };
             return pairs.map(([front, back, needs]) => {
-              const [dim = 0, bright = 0] = [luminance(front), luminance(back)].sort((a, b) => a - b);
+              const [dim = 0, bright = 0] = [luminance(front), luminance(back)].toSorted((a, b) => a - b);
               return { pair: `${front} on ${back}`, needs, ratio: (bright + 0.05) / (dim + 0.05) };
             });
           },

@@ -40,7 +40,7 @@ test('the server sends the same list that Rust builds in the browser', async ({ 
       attributes: [...node.attributes]
         .filter(({ name }) => !['id', 'data-ready'].includes(name) && !name.startsWith('data-node'))
         .map(({ name, value }) => `${name}=${value}`)
-        .sort(),
+        .toSorted(),
       text: node.children.length === 0 ? node.textContent : null,
       children: [...node.children].map(describe),
     });

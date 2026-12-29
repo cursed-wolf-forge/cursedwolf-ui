@@ -1,4 +1,4 @@
-import { placePopover } from '../../place-popover.ts';
+import { placePopover } from '../../behaviours/place-popover.ts';
 
 /** What was picked, or null once an optional picker is emptied. */
 export type Pick = { value: string | null };

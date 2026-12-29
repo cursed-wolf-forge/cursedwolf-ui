@@ -1,0 +1,26 @@
+@layer cw.components {
+  .cw-card {
+    display: block;
+    box-sizing: border-box;
+    padding: var(--cw-space-4);
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius-large);
+    background: var(--cw-surface);
+    color: var(--cw-text);
+    font: var(--cw-font-body);
+    text-decoration: none;
+  }
+
+  a.cw-card:hover {
+    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-surface);
+  }
+
+  a.cw-card:active {
+    background: linear-gradient(var(--cw-pressed), var(--cw-pressed)), var(--cw-surface);
+  }
+
+  a.cw-card:focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
+}

@@ -1,18 +1,17 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import './build-icons.mjs';
+import { iconStyles } from './build-icons.mjs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/palettes', { recursive: true });
 
 const read = (file) => readFileSync(file, 'utf8');
-const componentStyles = readdirSync('src/components').flatMap((folder) =>
-  readdirSync(`src/components/${folder}`)
-    .filter((file) => file.endsWith('.css'))
-    .map((file) => `src/components/${folder}/${file}`),
-);
-const css = ['src/tokens.css', 'src/palettes/neutral.css', ...componentStyles].map(read).join('\n');
+// Lowest tier first, so that a higher one wins a tie.
+const tierStyles = ['primitives', 'components', 'blocks']
+  .filter((tier) => existsSync(`src/${tier}`))
+  .flatMap((tier) => readdirSync(`src/${tier}`).map((name) => read(`src/${tier}/${name}/${name}.css`)));
+const css = [read('src/tokens.css'), read('src/palettes/neutral.css'), iconStyles, ...tierStyles].join('\n');
 writeFileSync('dist/cw.css', css);
 const palettes = readdirSync('src/palettes');
 for (const file of palettes) copyFileSync(`src/palettes/${file}`, `dist/palettes/${file}`);

@@ -29,13 +29,12 @@
   .cw-picker-list small {
     margin-inline-start: auto;
     color: var(--cw-muted);
-    font-size: 13px;
-    font-weight: 400;
+    font: var(--cw-font-note);
   }
 
   .cw-picker-list [data-cw-status]:not(:empty) {
     padding: var(--cw-space-2) var(--cw-space-3);
     color: var(--cw-muted);
-    font: 400 14px/20px var(--cw-font);
+    font: var(--cw-font-body);
   }
 }
