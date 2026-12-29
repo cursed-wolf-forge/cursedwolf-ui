@@ -7,6 +7,7 @@ type SegmentedControlProps<Value extends string> = {
   onChange: (value: Value) => void;
 };
 
+/** Switches between two to four views. */
 export function SegmentedControl<Value extends string>({
   label,
   value,

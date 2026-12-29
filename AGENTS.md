@@ -7,7 +7,7 @@ Dioxus and plain HTML versions from it. Read `docs/rules.md` before changing how
 ## Before you start
 
 1. Never commit to `main`. Make a branch, and open a pull request.
-2. Look in the README tables for something that already does the job. Use or extend it before adding more.
+2. Look in `src/`, `react/` and the sample page for something that already does the job. Use or extend it before adding more.
 3. Run `npm install` once. It builds everything and turns on the commit hooks.
 
 ## Which tier?
@@ -38,7 +38,8 @@ Each item has the same name everywhere, in kebab-case. For `record-bar` in `bloc
 
 1. `src/blocks/record-bar/record-bar.css`, with every class starting `cw-record-bar`.
 2. `react/blocks/record-bar.tsx`, exported from `react/index.ts`.
-3. A row in the README table, which says when to use it.
+3. A comment just above the component, which says what it is for and anything a person using it must know. If it
+   is only a class, that comment is the first line of its CSS.
 4. An example of every state in `sample/page.tsx`.
 5. Tests in `tests/` for what it does, by mouse, touch and keyboard.
 
@@ -68,6 +69,8 @@ when it cannot. Never edit `dioxus/src/components.rs`: it is built.
   `docs/plan.md` has the behaviour rules.
 - Scripts that several components share are in `src/behaviours/`.
 - Named exports only.
+- To add an icon, add a line to `icons.json`: our name, then its name in [Lucide](https://lucide.dev/icons).
+- Do not list components, their props or how to use them in the README. That goes on the component.
 - Comment only on what the code cannot say.
 
 ## Check your work
@@ -90,7 +93,8 @@ ask the person you work for, and give it its own pull request.
   you changed under Added or Modified. Check it before you open the pull request:
   `node check-pr.mjs "feat: add a record bar" body.md`.
 - Pull requests are squash merged, once every check passes.
-- Do not commit built files. The README says which they are.
-- The title decides the release that merging makes: `feat` for something new, `fix` or `perf` for something better,
-  and a `!` on any of them if an app has to change. Anything that alters what apps get must use one of these.
+- Do not commit built files. `.gitignore` lists them.
+- The title decides the release that merging makes: `feat` is minor, `fix` and `perf` are patch, and a `!` on any of
+  them is major, for a change that an app has to act on. Anything that alters what apps get must use one of these.
+  The other types release nothing. The `description` check says which version it will be.
 - Leave the version at 0.0.0. The release sets it.

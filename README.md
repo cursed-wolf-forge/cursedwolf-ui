@@ -1,104 +1,42 @@
 # Cursed Wolf UI
 
-Shared palettes, primitives and components for the Cursed Wolf apps, usable from plain HTML, React and
-Dioxus.
+Shared palettes, primitives and components for the Cursed Wolf apps. Each is written once and works in plain
+HTML, React and Dioxus.
 
-Eight palettes and the components for a first release. No app uses it yet.
+**[Open the live demo](https://cursed-wolf-forge.github.io/cursedwolf-ui/)** to use every component, in any
+palette, light or dark.
 
 - [UX rules](docs/rules.md): how our apps should behave, and how to check it
 - [Package plan](docs/plan.md): what gets built, how, and in what order
+- [AGENTS.md](AGENTS.md): how to change this library, for people and agents
 
-## Try it
-
-**[Open the live demo](https://cursed-wolf-forge.github.io/cursedwolf-ui/)** to use every component, in any palette, light or dark.
-
-It is built from the components themselves, and every merge to `main` updates it. To see your own changes, run
-`npm install`, then open `sample/index.html`. Each release also has a copy, `sample.html`.
-
-## What there is
-
-Everything belongs to one of three tiers. [AGENTS.md](AGENTS.md) says how to choose one and how to add to it.
-Every kind of app gets the same ones.
-
-- A **primitive** is one native element with a look. It has no script.
-- A **component** is one interaction, made from primitives and sometimes a script.
-- A **block** is a section of a screen that does one whole job. It only lays out components and primitives.
-
-`npm run lint` checks these tables against the code. Something that is only a class has no React or
-Dioxus component, because one would add nothing.
-
-### Primitives
-
-| Folder | HTML | React and Dioxus | Use it for |
-|---|---|---|---|
-| `badge` | `.cw-badge` | | A short status, such as "Cooked". It cannot be pressed |
-| `button` | `.cw-button`, `.cw-icon-button` | `Button`, `IconButton` | Doing something. At most one `primary` in view |
-| `card` | `.cw-card` | | Grouping one thing, or a link to it |
-| `checkbox` | `.cw-check` | `Checkbox` | A yes or no in a form that is saved later |
-| `collapsible` | `.cw-collapsible` | | Hiding what is rarely needed |
-| `icon` | `.cw-icon` | `Icon` | A picture beside words, or in an icon button |
-| `input` | `.cw-input` | | The look of a text box. Use a field, which adds the label |
-| `list` | `.cw-list`, `.cw-row` | | Several of the same thing |
-| `skeleton` | `.cw-skeleton` | | Holding the place of content whose shape is known |
-| `spinner` | `.cw-spinner` | `Spinner` | Waiting for content whose shape is not known |
-| `switch` | `.cw-switch` | `Switch` | A setting that applies at once |
-| `visually-hidden` | `.cw-visually-hidden` | | Words that are read out but not shown |
-
-### Components
-
-| Folder | HTML | React and Dioxus | Use it for |
-|---|---|---|---|
-| `alert` | `.cw-alert` | `Alert` | A message that stays, next to its cause |
-| `chip` | `.cw-chip`, `.cw-chips` | `Chip`, `ToggleChip` | A tag that can be removed, or choices that are each on or off |
-| `dialog` | `.cw-dialog` | `Dialog`, `ConfirmDialog` | A short task over the page. Confirm only what cannot be undone |
-| `empty-state` | `.cw-empty`, `.cw-empty-title` | `EmptyState` | Nothing here yet, with the action that fills it |
-| `field` | `.cw-field`, `.cw-field-note` | `TextField`, `TextArea`, `Select` | Text, or a choice of up to about seven |
-| `load-state` | `.cw-loading` | `LoadState` | Anything that loads: loading, failed, empty or ready |
-| `menu` | `<cw-menu>`, `.cw-menu`, `.cw-menu-item` | `Menu`, `MenuItem`, `MenuSeparator` | Actions that are used less often |
-| `number-stepper` | `<cw-stepper>` | `NumberStepper` | A small whole number that is nudged up and down |
-| `picker` | `<cw-picker>`, `.cw-picker-list` | `Picker` | A choice from more than about seven, by typing |
-| `search-field` | `.cw-search` | `SearchField` | Filtering what is on screen |
-| `segmented-control` | `.cw-segmented` | `SegmentedControl` | Switching between two to four views |
-| `sortable-list` | `<cw-sortable>` | `SortableList` | A list that people put in order |
-| `tick-row` | `.cw-tick-row` | `TickRow` | A list that is ticked off, such as shopping |
-| `toast` | `CursedWolf.showToast({ text, action })` | `showToast`, `show_toast` | Saying what just happened, with Undo |
-
-### Blocks
-
-| Folder | HTML | React and Dioxus | Use it for |
-|---|---|---|---|
-
-None yet.
+How to use a component is written on the component, in [`react/`](react) or
+[`src/`](src). Editors show it as you type.
 
 ## Use it
 
-Load `palettes.css` for all eight palettes, or one file from `palettes/`. Set `data-palette` on any element to
-use a palette inside it: `neutral`, `sunny`, `warm`, `herb`, `paprika`, `paper`, `oven` or `dusk`. Set
-`data-theme` to `light` or `dark` to force a theme. Without them you get the neutral palette and the system's
-theme.
-
-The list never reorders itself. It says what was asked for, and the app changes its own data and renders
-again. To refuse a move, do nothing.
+Replace `X.Y.Z` with the [newest release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/latest).
 
 ### Plain HTML
 
-Put `cw.css` and `cw.js` from the [release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases) beside
-your page. There is nothing to install or build, and it works on a page opened straight from disk.
+Download `cw.css`, `palettes.css` and `cw.js` from the release, and put them beside your page. There is nothing
+to build, and it works on a page opened straight from disk.
 
 ```html
 <link rel="stylesheet" href="cw.css" />
+<link rel="stylesheet" href="palettes.css" />
 <script src="cw.js"></script>
 <div id="app"></div>
 
 <script>
-  const { applyReorder, Button, h, render, SortableList } = CursedWolf;
+  const { applyReorder, Button, h, render, showToast, SortableList } = CursedWolf;
   let items = [{ id: 'dairy', label: 'Dairy' }, { id: 'bakery', label: 'Bakery' }];
 
   function update() {
     render(
       h('div', null,
         h(SortableList, { label: 'Categories', items, onReorder: (move) => { items = applyReorder(items, move); update(); } }),
-        h(Button, { variant: 'primary', onClick: save }, 'Keep week'),
+        h(Button, { variant: 'primary', onClick: () => showToast({ text: 'Saved' }) }, 'Save'),
       ),
       document.getElementById('app'),
     );
@@ -110,24 +48,28 @@ your page. There is nothing to install or build, and it works on a page opened s
 `h(Component, props, ...children)` makes a component, with the same names and props as React. `render` shows it.
 After your data changes, call `render` again. [`examples/plain`](examples/plain) is a whole app made this way.
 
-- **TypeScript:** put `cw.d.ts` there too, and add it to `include` in `tsconfig.json`.
+- **TypeScript:** download `cw.d.ts` too, and add it to `include` in `tsconfig.json`.
 - **Content Security Policy:** `style-src` and `script-src` both need `'self'`.
-- **Buttons look wrong?** The app styles every `button`, and an app's styles win. Put those in a layer that comes
-  first: `@layer app, cw; @layer app { button { ... } }`.
 
 ### React
 
-Change `0.1.0` to the [newest release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/latest).
+npm 12 and later refuse packages from a web address unless the app allows it, so put this in its `.npmrc`. Copy
+that file into a Docker build before `npm ci`.
+
+```ini
+allow-remote=root
+```
 
 ```sh
-npm install https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/download/v0.1.0/cursedwolf-ui-0.1.0.tgz
+npm install https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/download/vX.Y.Z/cursedwolf-ui-X.Y.Z.tgz
 ```
 
 ```tsx
 import 'cursedwolf-ui/cw.css';
+import 'cursedwolf-ui/palettes.css';
 import { applyReorder, Button, SortableList } from 'cursedwolf-ui/react';
 
-<Button variant="primary" busy={saving} onClick={save}>Keep week</Button>
+<Button variant="primary" busy={saving} onClick={save}>Save</Button>
 <SortableList
   label="Categories"
   items={items}
@@ -137,19 +79,15 @@ import { applyReorder, Button, SortableList } from 'cursedwolf-ui/react';
 
 ### Dioxus
 
-Change `0.1.0` to the [newest release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/latest).
-
 ```toml
-cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "v0.1.0" }
+cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "vX.Y.Z" }
 ```
-
-The tag holds the built files, so the app needs no Node.
 
 ```rust
 use cursedwolf_ui::{apply_reorder, Button, ButtonVariant, CursedWolfAssets, SortableList};
 
 CursedWolfAssets {} // once, at the root
-Button { variant: ButtonVariant::Primary, busy: saving(), onclick: save, "Keep week" }
+Button { variant: ButtonVariant::Primary, busy: saving(), onclick: save, "Save" }
 SortableList {
     label: "Categories",
     items: items(),
@@ -160,93 +98,26 @@ SortableList {
 }
 ```
 
-### Undo
+### Palettes and your own styles
 
-Prefer doing it and offering Undo over asking first. `showToast` resolves to true if its action was pressed:
+Set `data-palette` on any element to use a palette inside it, and `data-theme` to `light` or `dark` to force a
+theme. Without them you get the neutral palette and the system's theme. The demo lists the palettes.
 
-```js
-setDinner(next);
-if (await showToast({ text: 'Dinner swapped', action: 'Undo' })) setDinner(previous);
-```
-
-```rust
-show_toast(Toast::new("Dinner swapped").action("Undo"), move |undo| {
-    if undo {
-        dinner.set(previous);
-    }
-});
-```
-
-In Dioxus that function can run after the component that showed it has gone, so it may only use signals that
-live longer, such as the page's.
-
-### Dialogs
-
-Render a dialog to open it and stop rendering it in `onClose`. Its contents are already
-a form, so a submit button and Enter both run `onSubmit`. While `busy`, it cannot be closed. Once something is
-typed, a press outside no longer closes it.
-
-Use `data-cw-autofocus` on the control to start on, and `data-cw-close` on a button that closes it. Place a
-dialog outside any `<p>`: the HTML parser moves it out of one, which breaks server rendering.
-
-### Choosing from a list
-
-Up to about seven choices, use a `Select` or `SegmentedControl`. For more, use a `Picker`: type part of a name
-and press Enter. Names that start with what was typed come first for Enter, and accents do not matter.
-
-```tsx
-<Picker label="Food" options={foods} value={food} onChange={setFood} onCreate={addFood} />
-```
-
-`onCreate` offers to add a name that is not there: add it to `options` and set `value` to it. With `optional`
-the field can be emptied.
-
-### Icons
-
-The names are in [`icons.json`](icons.json), beside the name each has in [Lucide](https://lucide.dev/icons).
-To add one, add a line there and run `npm run build`.
-
-### Good to know
-
-- Use a switch for a setting that applies at once, and a checkbox inside a form that is saved later.
-- While refreshing something already on screen, leave `LoadState` ready so the content stays put.
-- For a number people nudge up and down, use a stepper. For any other whole number, put `inputmode="numeric"` and `data-cw-digits` on the field. Nothing but digits can be
-  typed, and pasting keeps only the digits.
-- A toast behind an open dialog cannot be pressed or read out. Inside a dialog, show an `Alert`.
-- The package's styles are in the `cw` cascade layer, so any style an app writes outside a layer wins. That
-  includes resets such as `button { color: inherit }`: put those in a layer that comes before `cw`.
-- While saving, set `busy`. A busy button or list ignores input.
-- The list scrolls the page when an item is dragged to the edge of the screen. It does not yet scroll a
-  smaller scrolling box around it.
+Our styles are in the `cw` cascade layer, so any style your app writes outside a layer wins. If that spoils our
+components, such as with `button { ... }`, put yours in a layer that comes first:
+`@layer app, cw; @layer app { button { ... } }`.
 
 ## Work on it
 
-Needs Node 24.15 or later and, for the Dioxus parts, Rust with `dx` 0.7.10.
+Needs Node 24.15 or later and, for the Dioxus parts, Rust with `dx` 0.7.10. Read [AGENTS.md](AGENTS.md) first.
 
 ```sh
 npm install          # also builds everything and turns on the commit hooks
-npm run build        # dist/, the Dioxus crate's built files and the sample page
-npm run check        # types, lint rules and structure. Fix everything it reports
+npm run build        # then open sample/index.html, which is the demo page
+npm run check        # fix everything it reports
 npm run examples     # packs a release and installs it into the React example
 (cd examples/dioxus && dx build --web --fullstack --release)
 npm test             # every example, in Microsoft Edge. Set CW_BROWSER=chrome for Chrome
 ```
 
-Each component is written once, in `react/`, with its CSS and script in `src/`. The build makes the rest, and
-none of it is in Git: `dist/`, `sample/index.html`, `dioxus/assets/`, `dioxus/src/components.rs`, and
-the two lists of icon names. `cw.js` runs the components with Preact, and `build-dioxus.mjs` turns them into
-Rust. In `dioxus/src/`, `lib.rs` and `bridge.rs` connect to Dioxus and know nothing about any component.
-
-### Release
-
-Merging a pull request releases it, once the checks pass on `main`. Its title decides the number:
-
-| Title | Release | After 1.2.3 |
-|---|---|---|
-| `feat!:`, `fix!:` or `perf!:`, which break an app | Major | 2.0.0 |
-| `feat:` | Minor | 1.3.0 |
-| `fix:` or `perf:` | Patch | 1.2.4 |
-| `docs:`, `refactor:`, `test:`, `build:`, `ci:` or `chore:` | None | |
-
-The pull request's `description` check says which version merging it makes. If a release fails, run its job again,
-or the next one includes it. The version in `main` stays at 0.0.0, and each release sets its own.
+Merging a pull request releases it, once the checks pass on `main`. Its title decides the version.

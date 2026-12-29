@@ -20,7 +20,11 @@ type PickerProps = {
   error?: string | null;
 };
 
-/** A long list to choose from by typing. For up to about seven choices, use a Select. */
+/**
+ * A long list to choose from by typing. For up to about seven choices, use a Select.
+ *
+ * Enter picks the first name that starts with what was typed, then any that contains it. Accents do not matter.
+ */
 export function Picker({
   label,
   options,

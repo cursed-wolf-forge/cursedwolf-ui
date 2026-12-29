@@ -13,6 +13,7 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'className' | 'type' | 'onClic
   children: ReactNode;
 };
 
+/** Does something. At most one `primary` in view. Set `busy` while it saves. */
 export function Button({
   variant = 'outline',
   busy = false,
@@ -46,6 +47,7 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'aria-label' | 'className'
   children: ReactNode;
 };
 
+/** A button that is only a picture, for an action whose picture everyone knows. */
 export function IconButton({ label, disabled = false, onClick, children, ...attributes }: IconButtonProps) {
   return (
     <button

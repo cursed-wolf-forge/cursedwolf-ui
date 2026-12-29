@@ -8,7 +8,11 @@ type MenuProps = {
   children: ReactNode;
 };
 
-/** Built from spans, because the HTML parser throws a div out of the paragraph a menu may sit in. */
+/**
+ * Actions that are used less often.
+ *
+ * Built from spans, because the HTML parser throws a div out of the paragraph a menu may sit in.
+ */
 export function Menu({ label, showLabel = false, children }: MenuProps) {
   const id = useId();
   return (
@@ -41,6 +45,7 @@ type MenuItemProps = {
   onSelect: () => void;
 };
 
+/** One action in a Menu. */
 export function MenuItem({ children, variant = 'normal', disabled = false, checked, onSelect }: MenuItemProps) {
   return (
     <button
@@ -59,6 +64,7 @@ export function MenuItem({ children, variant = 'normal', disabled = false, check
   );
 }
 
+/** A line between two groups of actions in a Menu. */
 export function MenuSeparator() {
   return <span role="separator" />;
 }

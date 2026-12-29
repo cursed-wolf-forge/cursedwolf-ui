@@ -10,7 +10,12 @@ type SortableListProps = {
   onReorder: (move: Reorder) => void;
 };
 
-/** Shows `items` in order and reports moves. Apply each with `applyReorder`, or ignore it to reject it. */
+/**
+ * A list that people put in order. It shows `items` as they are and reports moves, so apply each with
+ * `applyReorder`, or ignore it to reject it.
+ *
+ * Dragging to the edge of the screen scrolls the page. It does not yet scroll a smaller box around the list.
+ */
 export function SortableList({ label, items, busy = false, onReorder }: SortableListProps) {
   const id = useId();
   const ready = useReady();

@@ -1,3 +1,4 @@
+/* Hides what is rarely needed. Goes on a <details>. */
 @layer cw.components {
   .cw-collapsible {
     color: var(--cw-text);

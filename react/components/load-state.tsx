@@ -18,6 +18,7 @@ type LoadStateProps = {
   children: ReactNode;
 };
 
+/** Anything that loads, whether it is loading, failed, empty or ready. */
 export function LoadState({ state, loadingLabel, error, onRetry, empty, children }: LoadStateProps) {
   if (state === 'loading')
     return (

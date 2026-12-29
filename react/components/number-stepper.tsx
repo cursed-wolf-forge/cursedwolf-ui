@@ -14,7 +14,7 @@ type NumberStepperProps = {
   error?: string | null;
 };
 
-/** A whole number, 0 or more. */
+/** A small whole number, 0 or more, that is nudged up and down. */
 export function NumberStepper({ label, value, min = 0, max = 999, onChange, hint, error }: NumberStepperProps) {
   const id = useId();
   return (

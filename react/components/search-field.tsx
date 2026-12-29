@@ -8,6 +8,7 @@ type SearchFieldProps = Omit<ComponentProps<'input'>, 'aria-label' | 'className'
   onChange: (value: string) => void;
 };
 
+/** Filters what is on screen. */
 export function SearchField({ label, value, onChange, ...attributes }: SearchFieldProps) {
   return (
     <div className="cw-search">
