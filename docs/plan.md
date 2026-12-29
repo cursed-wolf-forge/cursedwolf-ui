@@ -21,14 +21,15 @@ or form state.
 ## Approach
 
 HTML, CSS and small scripts are the shared base when an app runs. React is only how the markup is written: the
-build turns it into Rust and plain HTML, so no other app carries React.
+build turns it into Rust and plain HTML, so no other app carries React. Plain pages render it with Preact, which adds about 12 KB when
+compressed, components included.
 
 | Layer | What it is | Used by |
 |---|---|---|
 | 1. Tokens and palettes | CSS custom properties | Everything |
 | 2. Primitives | CSS classes on native elements | Everything |
 | 3. Behaviours | JavaScript, only where the browser has no native answer | Everything |
-| 4. Components for a framework | Typed markup over layers 1 to 3, written in React and built into Dioxus | React and Dioxus apps |
+| 4. Components for a framework | Typed markup over layers 1 to 3, written in React and built into Dioxus and `cw.js` | Everything |
 
 These are the layers of the technology. What gets built from them is sorted into three tiers: primitives,
 components and blocks. [AGENTS.md](../AGENTS.md) defines them, and `npm run lint` enforces them.
@@ -181,7 +182,7 @@ component joins when two apps need it, or one needs it and a second is planned.
 - **Same words everywhere:** a variant has the same name in CSS, React and Dioxus.
 - **App overrides:** package styles sit in a CSS cascade layer, so an app's own CSS wins without
   `!important`.
-- **No runtime dependencies** in layers 1 to 3.
+- **No runtime dependencies** in layers 1 to 3. `cw.js` includes Preact for layer 4.
 - **Done means:** an example page showing every state in plain HTML, short do and don't notes, and every
   automatic check in the rules that applies to it.
 - **Migration notes** say when a component behaves differently from the one it replaces, such as Meal
@@ -207,7 +208,7 @@ One repository and one version for all of it. Each GitHub release holds:
 
 - **A packed npm file** (`npm pack`) with compiled JavaScript, types and CSS. React apps install it by its
   release address, pinned in their lockfile. This needs no npm organisation.
-- **`cw.css`, `cw.js` and the palettes** for plain pages, which keep their own copy.
+- **`cw.css`, `cw.js`, its types and the palettes** for plain pages, which keep their own copy.
 - **The Dioxus crate** at the same tag, with the matching CSS and JavaScript inside it, so they cannot
   drift apart. The release builds those files and adds them to the tag. `main` does not hold them.
 

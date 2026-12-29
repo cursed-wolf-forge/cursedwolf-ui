@@ -61,7 +61,7 @@ and open it in a browser. It is one self-contained file. To see your own changes
 ## What there is
 
 Everything belongs to one of three tiers. [AGENTS.md](AGENTS.md) says how to choose one and how to add to it.
-For a plain page, copy the markup from the sample page, which is built from the React components.
+Every kind of app gets the same ones.
 
 - A **primitive** is one native element with a look. It has no script.
 - A **component** is one interaction, made from primitives and sometimes a script.
@@ -125,28 +125,44 @@ again. To refuse a move, do nothing.
 
 ### Plain HTML
 
+Put `cw.css` and `cw.js` from the [release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases) beside
+your page. There is nothing to install or build, and it works on a page opened straight from disk.
+
 ```html
 <link rel="stylesheet" href="cw.css" />
-<link rel="stylesheet" href="palettes.css" />
 <script src="cw.js"></script>
-
-<button type="button" class="cw-button" data-variant="primary">Keep week</button>
-<cw-sortable id="categories"></cw-sortable>
+<div id="app"></div>
 
 <script>
+  const { applyReorder, Button, h, render, SortableList } = CursedWolf;
   let items = [{ id: 'dairy', label: 'Dairy' }, { id: 'bakery', label: 'Bakery' }];
-  const list = document.getElementById('categories');
-  const render = () => CursedWolf.renderSortable(list, { label: 'Categories', items });
-  list.addEventListener('cw-reorder', ({ detail }) => {
-    items = CursedWolf.applyReorder(items, detail);
-    render();
-  });
-  render();
-  list.dataset.ready = 'true';
+
+  function update() {
+    render(
+      h('div', null,
+        h(SortableList, { label: 'Categories', items, onReorder: (move) => { items = applyReorder(items, move); update(); } }),
+        h(Button, { variant: 'primary', onClick: save }, 'Keep week'),
+      ),
+      document.getElementById('app'),
+    );
+  }
+  update();
 </script>
 ```
 
+`h(Component, props, ...children)` makes a component, with the same names and props as React. `render` shows it.
+After your data changes, call `render` again. [`examples/plain`](examples/plain) is a whole app made this way.
+
+- **TypeScript:** put `cw.d.ts` there too, and add it to `include` in `tsconfig.json`.
+- **Content Security Policy:** `style-src` and `script-src` both need `'self'`.
+- **Buttons look wrong?** The app styles every `button`, and an app's styles win. Put those in a layer that comes
+  first: `@layer app, cw; @layer app { button { ... } }`.
+
 ### React
+
+```sh
+npm install https://github.com/cursed-wolf-forge/cursedwolf-ui/releases/download/v0.1.0/cursedwolf-ui-0.1.0.tgz
+```
 
 ```tsx
 import 'cursedwolf-ui/cw.css';
@@ -162,15 +178,24 @@ import { applyReorder, Button, SortableList } from 'cursedwolf-ui/react';
 
 ### Dioxus
 
+```toml
+cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "v0.1.0" }
+```
+
+The tag holds the built files, so the app needs no Node.
+
 ```rust
-use cursedwolf_ui::{Button, ButtonVariant, CursedWolfAssets, Reorder, SortableList};
+use cursedwolf_ui::{apply_reorder, Button, ButtonVariant, CursedWolfAssets, SortableList};
 
 CursedWolfAssets {} // once, at the root
 Button { variant: ButtonVariant::Primary, busy: saving(), onclick: save, "Keep week" }
 SortableList {
     label: "Categories",
     items: items(),
-    on_reorder: move |change: Reorder| change.apply(&mut items.write()),
+    on_reorder: move |change| {
+        let next = apply_reorder(items(), change);
+        items.set(next);
+    },
 }
 ```
 
@@ -184,15 +209,19 @@ if (await showToast({ text: 'Dinner swapped', action: 'Undo' })) setDinner(previ
 ```
 
 ```rust
-show_toast(Toast::new("Dinner swapped").action("Undo", move || dinner.set(previous)));
+show_toast(Toast::new("Dinner swapped").action("Undo"), move |undo| {
+    if undo {
+        dinner.set(previous);
+    }
+});
 ```
 
-In Dioxus the action can run after the component that showed it has gone, so it may only use signals that
+In Dioxus that function can run after the component that showed it has gone, so it may only use signals that
 live longer, such as the page's.
 
 ### Dialogs
 
-In React and Dioxus, render a dialog to open it and stop rendering it in `onClose`. Its contents are already
+Render a dialog to open it and stop rendering it in `onClose`. Its contents are already
 a form, so a submit button and Enter both run `onSubmit`. While `busy`, it cannot be closed. Once something is
 typed, a press outside no longer closes it.
 
@@ -209,8 +238,7 @@ and press Enter. Names that start with what was typed come first for Enter, and 
 ```
 
 `onCreate` offers to add a name that is not there: add it to `options` and set `value` to it. With `optional`
-the field can be emptied. On a plain page, listen for `cw-pick` and `cw-create`, then mark the chosen option
-`aria-selected="true"`.
+the field can be emptied.
 
 ### Icons
 
@@ -245,9 +273,9 @@ npm run screenshots  # the pictures above
 ```
 
 Each component is written once, in `react/`, with its CSS and script in `src/`. The build makes the rest, and
-none of it is in Git: `dist/`, `sample/index.html`, `dioxus/assets/`, `dioxus/src/components.rs`, the markup
-that `renderSortable` uses and the two lists of icon names. In `dioxus/src/`, only toasts, the event bridge
-and `Reorder::apply` are written by hand.
+none of it is in Git: `dist/`, `sample/index.html`, `dioxus/assets/`, `dioxus/src/components.rs`, and
+the two lists of icon names. `cw.js` runs the components with Preact, and `build-dioxus.mjs` turns them into
+Rust. In `dioxus/src/`, `lib.rs` and `bridge.rs` connect to Dioxus and know nothing about any component.
 
 ### Release
 
@@ -256,9 +284,4 @@ and `Reorder::apply` are written by hand.
 2. Open a pull request and merge it.
 
 Once its checks pass on `main`, GitHub Actions publishes that version. A version that already has a tag is
-left alone, so other merges publish nothing. The tag also holds the built files, so a Dioxus app needs no
-Node:
-
-```toml
-cursedwolf-ui = { git = "https://github.com/cursed-wolf-forge/cursedwolf-ui", tag = "v0.1.0" }
-```
+left alone, so other merges publish nothing.
