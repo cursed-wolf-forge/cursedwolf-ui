@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../primitives/icon.tsx';
 
+export type Tone = 'info' | 'success' | 'warning' | 'error';
+
 type AlertProps = {
-  tone?: 'info' | 'success' | 'warning' | 'error';
+  tone?: Tone;
   children: ReactNode;
   /** A button that fixes the problem. */
   action?: ReactNode;

@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { iconStyles } from './build-icons.mjs';
+import { rust } from './build-dioxus.mjs';
+import { renderToHtml } from './render-to-html.mjs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/palettes', { recursive: true });
@@ -11,6 +13,15 @@ const read = (file) => readFileSync(file, 'utf8');
 const tierStyles = ['primitives', 'components', 'blocks']
   .filter((tier) => existsSync(`src/${tier}`))
   .flatMap((tier) => readdirSync(`src/${tier}`).map((name) => read(`src/${tier}/${name}/${name}.css`)));
+writeFileSync('dioxus/src/components.rs', rust);
+
+// The rows that renderSortable makes for a page without a framework.
+const sortable = await renderToHtml('react/sortable-markup.tsx');
+writeFileSync(
+  'src/components/sortable-list/markup.ts',
+  `// Generated from react/ by build.mjs.\nexport const MARKUP =\n  ${JSON.stringify(sortable)};\n`,
+);
+
 const css = [read('src/tokens.css'), read('src/palettes/neutral.css'), iconStyles, ...tierStyles].join('\n');
 writeFileSync('dist/cw.css', css);
 const palettes = readdirSync('src/palettes');
@@ -44,7 +55,9 @@ execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconf
 mkdirSync('dioxus/assets', { recursive: true });
 for (const file of ['cw.css', 'cw.js', 'palettes.css']) copyFileSync(`dist/${file}`, `dioxus/assets/${file}`);
 
+const pageMarkup = await renderToHtml('sample/page.tsx');
 const page = read('sample/template.html')
   .replace('/* cw.css */', () => css + read('dist/palettes.css'))
+  .replace('<!-- page.tsx -->', () => pageMarkup)
   .replace('/* cw.js */', () => read('dist/cw.js'));
 writeFileSync('sample/index.html', page);

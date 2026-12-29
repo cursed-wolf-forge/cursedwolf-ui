@@ -6,7 +6,7 @@ type SwitchProps = {
 };
 
 /** For a setting that applies at once. Inside a form that is saved later, use a Checkbox. */
-export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
+export function Switch({ label, checked, disabled = false, onChange }: SwitchProps) {
   return (
     <label className="cw-switch">
       {label}

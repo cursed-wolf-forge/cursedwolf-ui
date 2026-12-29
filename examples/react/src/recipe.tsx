@@ -112,7 +112,7 @@ function RenameDialog({ name, failing, onRename, onClose }: RenameDialogProps) {
       onSubmit={save}
       onClose={onClose}
       footer={
-        <Button type="submit" variant="primary" busy={saving}>
+        <Button submit variant="primary" busy={saving}>
           Rename
         </Button>
       }

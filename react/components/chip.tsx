@@ -8,7 +8,7 @@ export function Chip({ label, onRemove }: ChipProps) {
   return (
     <span className="cw-chip">
       {label}
-      <IconButton label={`Remove ${label}`} onClick={onRemove}>
+      <IconButton label={`Remove ${label}`} onClick={() => onRemove()}>
         <Icon name="close" />
       </IconButton>
     </span>

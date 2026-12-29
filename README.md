@@ -61,14 +61,14 @@ and open it in a browser. It is one self-contained file. To see your own changes
 ## What there is
 
 Everything belongs to one of three tiers. [AGENTS.md](AGENTS.md) says how to choose one and how to add to it.
-The markup for each is in [`sample/template.html`](sample/template.html).
+For a plain page, copy the markup from the sample page, which is built from the React components.
 
 - A **primitive** is one native element with a look. It has no script.
 - A **component** is one interaction, made from primitives and sometimes a script.
 - A **block** is a section of a screen that does one whole job. It only lays out components and primitives.
 
-`npm run lint` checks these tables against the code. Something that is only a class has no wrapper, because
-a wrapper would add nothing.
+`npm run lint` checks these tables against the code. Something that is only a class has no React or
+Dioxus component, because one would add nothing.
 
 ### Primitives
 
@@ -244,8 +244,10 @@ npm test             # every example, in Microsoft Edge. Set CW_BROWSER=chrome f
 npm run screenshots  # the pictures above
 ```
 
-`dist/`, `sample/index.html`, `dioxus/assets/` and the two lists of icon names are built, and are not in Git.
-Change `sample/template.html`, `src/` and `icons.json` instead.
+Each component is written once, in `react/`, with its CSS and script in `src/`. The build makes the rest, and
+none of it is in Git: `dist/`, `sample/index.html`, `dioxus/assets/`, `dioxus/src/components.rs`, the markup
+that `renderSortable` uses and the two lists of icon names. In `dioxus/src/`, only toasts, the event bridge
+and `Reorder::apply` are written by hand.
 
 ### Release
 

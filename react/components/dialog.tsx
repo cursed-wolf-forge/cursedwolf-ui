@@ -1,14 +1,16 @@
 import { type ReactNode, useId } from 'react';
 import { Button } from '../primitives/button.tsx';
-import { Alert } from './alert.tsx';
 import { Icon } from '../primitives/icon.tsx';
+import { Alert } from './alert.tsx';
+
+export type DialogSize = 'normal' | 'wide';
 
 type DialogProps = {
   title: string;
   children: ReactNode;
-  /** The buttons. A `type="submit"` button runs `onSubmit`, as does Enter in a field. */
+  /** The buttons. A `submit` button runs `onSubmit`, as does Enter in a field. */
   footer?: ReactNode;
-  size?: 'wide';
+  size?: DialogSize;
   /** Keeps the dialog open while work is under way. */
   busy?: boolean;
   onSubmit?: () => void;
@@ -16,11 +18,19 @@ type DialogProps = {
 };
 
 /** Render it to open it, and stop rendering it in `onClose`. Its contents are already a form. */
-export function Dialog({ title, children, footer, size, busy = false, onSubmit, onClose }: DialogProps) {
-  const titleId = useId();
+export function Dialog({
+  title,
+  children,
+  footer,
+  size = 'normal',
+  busy = false,
+  onSubmit,
+  onClose,
+}: DialogProps) {
+  const id = useId();
   return (
-    <cw-dialog oncw-close={onClose}>
-      <dialog className="cw-dialog" data-size={size} aria-labelledby={titleId} aria-busy={busy}>
+    <cw-dialog id={id} oncw-close={() => onClose()}>
+      <dialog className="cw-dialog" data-size={size} aria-labelledby={`${id}-title`} aria-busy={busy}>
         <form
           className="cw-dialog-frame"
           onSubmit={(event) => {
@@ -30,7 +40,7 @@ export function Dialog({ title, children, footer, size, busy = false, onSubmit, 
           }}
         >
           <header className="cw-dialog-header">
-            <h2 id={titleId}>{title}</h2>
+            <h2 id={`${id}-title`}>{title}</h2>
             <button type="button" className="cw-icon-button" aria-label="Close" data-cw-close="">
               <Icon name="close" />
             </button>
@@ -60,32 +70,34 @@ type ConfirmDialogProps = {
 
 /** Only for what cannot be undone. Otherwise do it, and offer Undo in a toast. */
 export function ConfirmDialog({
+  title,
   children,
   confirmLabel,
   cancelLabel,
-  busy,
-  error = null,
+  busy = false,
+  error,
   onConfirm,
-  ...dialog
+  onClose,
 }: ConfirmDialogProps) {
   return (
     <Dialog
-      {...dialog}
+      title={title}
       busy={busy}
-      onSubmit={onConfirm}
+      onSubmit={() => onConfirm()}
+      onClose={() => onClose()}
       footer={
         <>
           <Button data-cw-close="" data-cw-autofocus="">
             {cancelLabel}
           </Button>
-          <Button type="submit" variant="danger" busy={busy}>
+          <Button submit variant="danger" busy={busy}>
             {confirmLabel}
           </Button>
         </>
       }
     >
       <p>{children}</p>
-      {error !== null && <Alert tone="error">{error}</Alert>}
+      {error != null && <Alert tone="error">{error}</Alert>}
     </Dialog>
   );
 }

@@ -1,6 +1,7 @@
 import type { Reorder, SortableItem } from 'cursedwolf-ui';
-import { useSyncExternalStore } from 'react';
+import { useId } from 'react';
 import { Icon } from '../primitives/icon.tsx';
+import { useReady } from '../use-ready.ts';
 
 type SortableListProps = {
   label: string;
@@ -11,10 +12,11 @@ type SortableListProps = {
 
 /** Shows `items` in order and reports moves. Apply each with `applyReorder`, or ignore it to reject it. */
 export function SortableList({ label, items, busy = false, onReorder }: SortableListProps) {
-  // False in the server's HTML, and true once React is listening.
-  const ready = useSyncExternalStore(subscribeToNothing, () => true, () => false);
+  const id = useId();
+  const ready = useReady();
   return (
     <cw-sortable
+      id={id}
       data-ready={ready ? 'true' : 'false'}
       data-busy={busy ? 'true' : 'false'}
       oncw-reorder={(event) => onReorder(event.detail)}
@@ -58,8 +60,4 @@ export function SortableList({ label, items, busy = false, onReorder }: Sortable
       <div className="cw-visually-hidden" role="status" data-cw-status="" />
     </cw-sortable>
   );
-}
-
-function subscribeToNothing(): () => void {
-  return () => {};
 }

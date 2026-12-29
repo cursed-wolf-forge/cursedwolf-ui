@@ -7,6 +7,7 @@ import { acceptDigitsOnly } from './behaviours/accept-digits-only.ts';
 import { attachStepper } from './components/number-stepper/attach-stepper.ts';
 import { defineElement } from './behaviours/define-element.ts';
 
+export type { Step } from './components/number-stepper/attach-stepper.ts';
 export { openDialog } from './components/dialog/open-dialog.ts';
 export type { Create, Pick } from './components/picker/attach-picker.ts';
 export { applyReorder, type Reorder } from './components/sortable-list/reorder.ts';

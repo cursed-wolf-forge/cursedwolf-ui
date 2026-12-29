@@ -20,24 +20,25 @@ or form state.
 
 ## Approach
 
-HTML and CSS are the shared base, not React.
+HTML, CSS and small scripts are the shared base when an app runs. React is only how the markup is written: the
+build turns it into Rust and plain HTML, so no other app carries React.
 
 | Layer | What it is | Used by |
 |---|---|---|
 | 1. Tokens and palettes | CSS custom properties | Everything |
 | 2. Primitives | CSS classes on native elements | Everything |
 | 3. Behaviours | JavaScript, only where the browser has no native answer | Everything |
-| 4. Wrappers | Thin typed React and Dioxus components over layers 1 to 3 | React and Dioxus apps |
+| 4. Components for a framework | Typed markup over layers 1 to 3, written in React and built into Dioxus | React and Dioxus apps |
 
 These are the layers of the technology. What gets built from them is sorted into three tiers: primitives,
 components and blocks. [AGENTS.md](../AGENTS.md) defines them, and `npm run lint` enforces them.
 
-A React core would make plain pages carry React and would not nest inside Dioxus.
+Running React everywhere would make plain pages carry it, and it would not nest inside Dioxus.
 
 Each behaviour is a function that attaches to existing markup and returns a way to detach it. A custom
 element is a thin shell around that function, and all three kinds of app use the element. Dioxus documents
 rendering custom elements but
-[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so its wrapper
+[not listening for their events](https://dioxuslabs.com/learn/0.7/essentials/ui/escape), so the crate
 listens through its JavaScript bridge.
 
 Dioxus support covers the web only. Using the crate needs no Node.
@@ -56,7 +57,7 @@ Dioxus support covers the web only. Using the crate needs no Node.
 - **Useful before the script loads.** Content is readable and native controls work.
 - **Say when it is ready.** The app sets `data-ready="true"` once it is listening. Until then the controls
   look unavailable and do nothing, so an early press is never silently lost.
-- **Attribute values are words.** React writes `true` on a custom element as an empty attribute, so wrappers
+- **Attribute values are words.** React writes `true` on a custom element as an empty attribute, so components
   send `"true"` and `"false"`.
 
 ## Tokens and palettes
@@ -194,8 +195,8 @@ src/primitives/    one folder per primitive: CSS
 src/components/    one folder per component: CSS and behaviour
 src/blocks/        one folder per block: layout CSS
 src/behaviours/    scripts that several components share
-react/             React wrappers, in the same tiers
-dioxus/            Rust crate of Dioxus wrappers, in the same tiers
+react/             the components, in the same tiers. The only place their markup is written
+dioxus/            Rust crate. Its components are built from react/
 sample/            the page for trying everything
 examples/          a plain page, a React app and a Dioxus app, used by the tests
 tests/             browser tests, run against every example

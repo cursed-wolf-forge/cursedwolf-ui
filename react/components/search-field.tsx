@@ -1,19 +1,23 @@
 import type { ComponentProps } from 'react';
 import { Icon } from '../primitives/icon.tsx';
-import type { Controlled } from './field.tsx';
 
-type SearchFieldProps = Omit<Controlled<ComponentProps<'input'>>, 'hint' | 'error' | 'type'>;
+type SearchFieldProps = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'type' | 'value' | 'onChange'> & {
+  /** Read out, and not shown. */
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+};
 
-/** Its label is read out but not shown. */
-export function SearchField({ label, onChange, ...props }: SearchFieldProps) {
+export function SearchField({ label, value, onChange, ...attributes }: SearchFieldProps) {
   return (
     <div className="cw-search">
       <Icon name="search" />
       <input
-        {...props}
+        {...attributes}
         type="search"
         className="cw-input"
         aria-label={label}
+        value={value}
         onChange={(event) => onChange(event.target.value)}
       />
     </div>

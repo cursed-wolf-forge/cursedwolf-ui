@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Instructions for agents and people. This library gives every Cursed Wolf app the same look and behaviour, in
-plain HTML, React and Dioxus. Read `docs/rules.md` before changing how something behaves.
+plain HTML, React and Dioxus. Each component is written once, in React, and `npm run build` makes the
+Dioxus and plain HTML versions from it. Read `docs/rules.md` before changing how something behaves.
 
 ## Before you start
 
@@ -37,12 +38,25 @@ Each item has the same name everywhere, in kebab-case. For `record-bar` in `bloc
 
 1. `src/blocks/record-bar/record-bar.css`, with every class starting `cw-record-bar`.
 2. `react/blocks/record-bar.tsx`, exported from `react/index.ts`.
-3. `dioxus/src/blocks/record_bar.rs`, exported from `dioxus/src/blocks/mod.rs`.
-4. A row in the README table, which says when to use it.
-5. An example of every state in `sample/template.html`.
-6. Tests in `tests/` for what it does, by mouse, touch and keyboard.
+3. A row in the README table, which says when to use it.
+4. An example of every state in `sample/page.tsx`.
+5. Tests in `tests/` for what it does, by mouse, touch and keyboard.
 
-Something that is only a class needs no wrapper, so skip steps 2 and 3.
+Something that is only a class needs no React component, so skip step 2.
+
+## Write React that can become Rust
+
+`build-dioxus.mjs` turns each file in `react/` into Rust. It stops at anything it does not know, and names the
+line. So a component only describes markup:
+
+- Props are text, whole numbers, booleans, named sets of words, lists, `ReactNode` and handlers.
+- The body is `const`, an early `return` and a `return`. The only hooks are `useId` and `useReady`.
+- Markup may use `&&`, `? :`, `.map()`, `.find()?.field`, comparisons and template text.
+- A handler only calls props, such as `(event) => onChange(event.target.value)`.
+- Everything else, such as what is typed so far, goes in the component's script, which every app runs.
+
+If a component needs something new, first see whether its script can do it. Teach `build-dioxus.mjs` only
+when it cannot. Never edit `dioxus/src/components.rs`: it is built.
 
 ## Conventions
 

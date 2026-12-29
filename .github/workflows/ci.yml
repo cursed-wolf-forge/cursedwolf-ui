@@ -141,7 +141,7 @@ jobs:
           # Cargo reads the crate straight from the tag, so the tag needs the built files that main leaves out.
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --force dioxus/assets dioxus/src/icon_name.rs
+          git add --force dioxus/assets dioxus/src/components.rs dioxus/src/icon_name.rs
           git commit --no-verify --message "build: add the built files to $TAG"
           git tag "$TAG"
           git push origin "refs/tags/$TAG"

@@ -3,9 +3,11 @@ import { Button } from '../primitives/button.tsx';
 import { Spinner } from '../primitives/spinner.tsx';
 import { Alert } from './alert.tsx';
 
+export type Load = 'loading' | 'failed' | 'empty' | 'ready';
+
 type LoadStateProps = {
   /** Leave it "ready" while refreshing, so what is already there stays on screen. */
-  state: 'loading' | 'failed' | 'empty' | 'ready';
+  state: Load;
   /** Such as "Loading recipes". */
   loadingLabel: string;
   /** What went wrong, in plain words. */
@@ -25,7 +27,7 @@ export function LoadState({ state, loadingLabel, error, onRetry, empty, children
     );
   if (state === 'failed')
     return (
-      <Alert tone="error" action={<Button onClick={onRetry}>Try again</Button>}>
+      <Alert tone="error" action={<Button onClick={() => onRetry()}>Try again</Button>}>
         {error}
       </Alert>
     );

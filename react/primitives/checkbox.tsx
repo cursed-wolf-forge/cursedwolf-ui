@@ -1,15 +1,20 @@
-import type { ComponentProps } from 'react';
-
-type CheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'className' | 'checked' | 'onChange'> & {
+type CheckboxProps = {
   label: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 };
 
-export function Checkbox({ label, onChange, ...props }: CheckboxProps) {
+/** For a form that is saved later. For a setting that applies at once, use a Switch. */
+export function Checkbox({ label, checked, disabled = false, onChange }: CheckboxProps) {
   return (
     <label className="cw-check">
-      <input {...props} type="checkbox" onChange={(event) => onChange(event.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
       {label}
     </label>
   );

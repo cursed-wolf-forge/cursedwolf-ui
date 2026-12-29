@@ -10,7 +10,8 @@ const list = (folder) => (existsSync(folder) ? readdirSync(folder) : []);
 const unique = (values) => [...new Set(values)];
 
 const readme = read('README.md');
-const sample = read('sample/template.html');
+// The built page, without the CSS and scripts inside it. `npm run lint` builds it first.
+const sample = read('sample/index.html').replace(/<(style|script)>[\s\S]*?<\/\1>/g, '');
 const tokens = read('src/tokens.css');
 
 const items = TIERS.flatMap((tier) => {
@@ -98,55 +99,31 @@ function checkFolder(item) {
   if (item.use === '') report('README.md', `Say what "${item.name}" is for in the last column.`);
   for (const className of item.classes)
     if (!new RegExp(`(["\\s<])${className}(["\\s>])`).test(sample))
-      report('sample/template.html', `Show "${className}" on the sample page, in every state it has.`);
+      report('sample/page.tsx', `Show "${className}" on the sample page, in every state it has.`);
 }
 
-const languages = [
-  {
-    folder: 'react',
-    toFile: (name) => `${name}.tsx`,
-    exports: /export function (\w+)/g,
-    classes: /className=\{?["'`]([^"'`$]*)/g,
-    isListed: (wrapper) => !wrapper.includes('_'),
-    index: ['react/index.ts'],
-  },
-  {
-    folder: 'dioxus/src',
-    toFile: (name) => `${name.replaceAll('-', '_')}.rs`,
-    exports: /#\[component\]\s*pub fn (\w+)/g,
-    classes: /class: (?:if \w+ \{ )?"([^"]*)"/g,
-    isListed: (wrapper) => wrapper.includes('_') || /^[A-Z]/.test(wrapper),
-    index: TIERS.map((tier) => `dioxus/src/${tier}/mod.rs`),
-  },
-];
-
-function checkWrappers({ folder, toFile, exports, classes, isListed, index }) {
-  const exported = index.filter(existsSync).map(read).join('\n');
+function checkComponents() {
+  const exported = read('react/index.ts');
+  const isExported = (name) => new RegExp(`\\b${name}\\b`).test(exported);
+  // `show_toast` and the like are written by hand in dioxus/src.
   for (const item of items)
-    for (const wrapper of item.wrappers.filter(isListed))
-      if (!new RegExp(`\\b${wrapper}\\b`).test(exported))
-        report(index.at(0), `Export "${wrapper}", which README.md lists for "${item.name}".`);
+    for (const name of item.wrappers.filter((wrapper) => !wrapper.includes('_') && !isExported(wrapper)))
+      report('react/index.ts', `Export "${name}", which README.md lists for "${item.name}".`);
 
   for (const tier of TIERS)
-    for (const file of list(`${folder}/${tier}`).filter((name) => name !== 'mod.rs')) {
-      const path = `${folder}/${tier}/${file}`;
-      const item = items.find((each) => each.tier === tier && toFile(each.name) === file);
+    for (const file of list(`react/${tier}`)) {
+      const path = `react/${tier}/${file}`;
+      const item = items.find((each) => each.tier === tier && `${each.name}.tsx` === file);
       if (item === undefined) {
         report(path, `Name this file after a folder in src/${tier}, and list that folder in README.md.`);
         continue;
       }
       const code = read(path);
-      for (const [, name] of code.matchAll(exports))
-        if (!item.wrappers.includes(name) && new RegExp(`\\b${name}\\b`).test(exported))
+      for (const [, name] of code.matchAll(/export function ([A-Z]\w*)/g))
+        if (!item.wrappers.includes(name) && isExported(name))
           report('README.md', `List "${name}" in the row for "${item.name}".`);
-      checkClasses(item, path, [...code.matchAll(classes)].flatMap(([, text]) => text.split(/\s+/)).filter((name) => name.startsWith('cw-')));
-      // Oxlint checks this for React. Rust reaches every wrapper through `crate`, whatever its tier.
-      if (folder === 'react') continue;
-      const names = [...code.matchAll(/\buse (?:crate|super)::([^;]+);/g)].flatMap(([, imported]) => imported.match(/\w+/g) ?? []);
-      for (const owner of items.filter((each) => each.wrappers.some((wrapper) => names.includes(wrapper)))) {
-        const reason = whyNot(item, owner);
-        if (reason !== null) report(path, reason);
-      }
+      const classes = [...code.matchAll(/className=\{?["'`]([^"'`$]*)/g)].flatMap(([, text]) => text.split(/\s+/));
+      checkClasses(item, path, classes.filter((name) => name.startsWith('cw-')));
     }
 }
 
@@ -155,7 +132,7 @@ for (const tier of TIERS)
     if (!items.some((item) => item.tier === tier && item.name === name))
       report(`src/${tier}/${name}`, `Add a row for \`${name}\` under "${tier}" in README.md.`);
 for (const item of items) checkFolder(item);
-for (const language of languages) checkWrappers(language);
+checkComponents();
 
 const { version } = JSON.parse(read('package.json'));
 for (const file of ['dioxus/Cargo.toml', 'dioxus/Cargo.lock', 'examples/dioxus/Cargo.lock'])

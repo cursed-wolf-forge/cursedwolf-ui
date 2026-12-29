@@ -1,13 +1,16 @@
 //! Dioxus components over the shared Cursed Wolf styles and behaviours. Web only.
 
+#[allow(clippy::all)]
+#[rustfmt::skip]
 mod components;
 mod element_event;
 mod icon_name;
-mod primitives;
+mod reorder;
+mod toast;
 
 pub use components::*;
 pub use icon_name::IconName;
-pub use primitives::*;
+pub use toast::{show_toast, Toast};
 
 use dioxus::prelude::*;
 

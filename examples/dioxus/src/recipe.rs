@@ -1,7 +1,7 @@
 use cursedwolf_ui::{
     show_toast, Alert, Button, ButtonVariant, Checkbox, Choice, ConfirmDialog, Dialog, EmptyState,
-    Menu, MenuItem, MenuSeparator, SearchField, SegmentedControl, Select, TextArea, TextField,
-    Toast, Tone,
+    Menu, MenuItem, MenuItemVariant, MenuSeparator, SearchField, SegmentedControl, Select,
+    TextArea, TextField, Toast, Tone,
 };
 use dioxus::prelude::*;
 
@@ -33,7 +33,7 @@ pub fn Recipe() -> Element {
                         MenuItem { on_select: move |_| open.set(Some(Open::Rename)), "Rename" }
                         MenuItem { disabled: true, on_select: move |_| {}, "Share" }
                         MenuSeparator {}
-                        MenuItem { danger: true, on_select: move |_| open.set(Some(Open::Delete)), "Delete" }
+                        MenuItem { variant: MenuItemVariant::Danger, on_select: move |_| open.set(Some(Open::Delete)), "Delete" }
                     }
                 }
                 match open() {
@@ -122,7 +122,7 @@ fn RenameDialog(
                 hint: "Shown on the shopping list",
                 error: missing().then(|| "Enter a name".to_string()),
                 value: draft(),
-                oninput: move |value| draft.set(value),
+                onchange: move |value| draft.set(value),
                 "data-cw-autofocus": "",
             }
         }
@@ -171,7 +171,7 @@ fn Settings() -> Element {
     let mut notes = use_signal(String::new);
     let mut serves = use_signal(String::new);
     rsx! {
-        SearchField { label: "Search recipes", value: search(), oninput: move |value| search.set(value) }
+        SearchField { label: "Search recipes", value: search(), onchange: move |value| search.set(value) }
         Select {
             label: "Sort by",
             choices: vec![Choice::new("name", "Name"), Choice::new("newest", "Newest")],
@@ -185,13 +185,13 @@ fn Settings() -> Element {
             onchange: move |value| view.set(value),
         }
         Checkbox { label: "Show cooked", checked: cooked(), onchange: move |on| cooked.set(on) }
-        TextArea { label: "Notes", value: notes(), oninput: move |value| notes.set(value) }
+        TextArea { label: "Notes", value: notes(), onchange: move |value| notes.set(value) }
         TextField {
             label: "Serves",
             inputmode: "numeric",
             "data-cw-digits": "",
             value: serves(),
-            oninput: move |value| serves.set(value),
+            onchange: move |value| serves.set(value),
         }
         p {
             "Settings "

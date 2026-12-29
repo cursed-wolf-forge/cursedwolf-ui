@@ -30,16 +30,18 @@ export function Menu({ label, showLabel = false, children }: MenuProps) {
   );
 }
 
+export type MenuItemVariant = 'normal' | 'danger';
+
 type MenuItemProps = {
   children: ReactNode;
-  variant?: 'danger';
+  variant?: MenuItemVariant;
   disabled?: boolean;
   /** Set on every item of a menu that picks one of several. */
   checked?: boolean;
   onSelect: () => void;
 };
 
-export function MenuItem({ children, variant, disabled, checked, onSelect }: MenuItemProps) {
+export function MenuItem({ children, variant = 'normal', disabled = false, checked, onSelect }: MenuItemProps) {
   return (
     <button
       type="button"
@@ -49,7 +51,7 @@ export function MenuItem({ children, variant, disabled, checked, onSelect }: Men
       data-variant={variant}
       disabled={disabled}
       aria-checked={checked}
-      onClick={onSelect}
+      onClick={() => onSelect()}
     >
       {checked !== undefined && <Icon name="check" />}
       {children}
