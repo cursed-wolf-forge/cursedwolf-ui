@@ -5,7 +5,7 @@ pre-commit:
     - name: not on main
       only:
         - ref: main
-      run: echo "Do not commit to main. Make a branch with git switch -c my-change, then open a pull request." && exit 1
+      run: echo "Do not commit to main. Make a branch with git switch -c feat/my-change, then open a pull request." && exit 1
     - name: lint
       run: npm run --silent lint
     - name: rust format
@@ -21,5 +21,7 @@ pre-push:
           echo "Do not push to main. Push a branch and open a pull request."
           exit 1
         fi
+    - name: branch name
+      run: node check-branch.mjs "$(git branch --show-current)"
     - name: typecheck
       run: npm run --silent typecheck

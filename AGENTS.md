@@ -6,7 +6,8 @@ Dioxus and plain HTML versions from it. Read `docs/rules.md` before changing how
 
 ## Before you start
 
-1. Never commit to `main`. Make a branch, and open a pull request.
+1. Never commit to `main`. Make a branch named `type/what-changes`, such as `feat/record-bar`, and open a pull
+   request. The types are the ones that pull request titles use.
 2. Look in `src/`, `react/` and the sample page for something that already does the job. Use or extend it before adding more.
 3. Run `npm install` once. It builds everything and turns on the commit hooks.
 
