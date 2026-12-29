@@ -7,9 +7,9 @@
     max-width: 100%;
     padding: 2px;
     box-sizing: border-box;
-    border: 1px solid var(--cw-control-border);
+    border: 1px solid transparent;
     border-radius: var(--cw-radius);
-    background: var(--cw-surface);
+    background: var(--cw-fill);
   }
 
   .cw-segmented button {
@@ -31,9 +31,8 @@
   }
 
   .cw-segmented button[aria-pressed='true'] {
-    border-color: var(--cw-accent-text);
-    background: var(--cw-selected);
-    color: var(--cw-text);
+    background: var(--cw-accent);
+    color: var(--cw-on-accent);
   }
 
   .cw-segmented button:focus-visible {

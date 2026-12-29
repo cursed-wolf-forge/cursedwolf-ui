@@ -21,7 +21,7 @@
 
   .cw-input:focus-visible {
     outline: 2px solid var(--cw-focus);
-    outline-offset: 1px;
+    outline-offset: -1px;
   }
 
   .cw-input[aria-invalid='true'] {
@@ -37,9 +37,5 @@
     max-height: 60vh;
     resize: vertical;
     field-sizing: content;
-  }
-
-  select.cw-input {
-    padding-inline-end: var(--cw-space-1);
   }
 }

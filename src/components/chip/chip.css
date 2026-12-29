@@ -15,25 +15,23 @@
     min-height: var(--cw-target);
     margin: 0;
     padding: 2px var(--cw-space-3);
-    border: 1px solid var(--cw-border);
+    border: 1px solid transparent;
     border-radius: var(--cw-radius-full);
-    background: var(--cw-surface);
+    background: var(--cw-fill);
     color: var(--cw-text);
     font: var(--cw-font-label);
     overflow-wrap: anywhere;
   }
 
   button.cw-chip {
-    border-color: var(--cw-control-border);
     cursor: pointer;
   }
 
   button.cw-chip:hover {
-    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-surface);
+    background: linear-gradient(var(--cw-hover), var(--cw-hover)), var(--cw-fill);
   }
 
   button.cw-chip[aria-pressed='true'] {
-    border-color: var(--cw-accent-text);
     background: var(--cw-selected);
   }
 

@@ -150,7 +150,8 @@ test('deleting can be undone from the toast, more than once', async ({ page }) =
 test('every form control tells the app', async ({ page }) => {
   const settings = page.locator('#settings');
   await expect(settings).toHaveText('name|list|false|||');
-  await page.getByLabel('Sort by').selectOption('newest');
+  await page.getByRole('combobox', { name: 'Sort by' }).click();
+  await page.getByRole('option', { name: 'Newest' }).click();
   await page.getByRole('button', { name: 'Grid' }).click();
   await expect(page.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'false');

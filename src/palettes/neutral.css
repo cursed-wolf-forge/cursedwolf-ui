@@ -1,3 +1,4 @@
+/* Neutral. */
 @layer cw.palettes {
   /* The default. :where keeps it weaker than any chosen palette, whichever loads first. */
   :where(:root),

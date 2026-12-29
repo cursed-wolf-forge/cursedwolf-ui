@@ -24,7 +24,7 @@
     min-width: min(280px, 100%);
     max-width: min(480px, 100%);
     padding: var(--cw-space-1) var(--cw-space-1) var(--cw-space-1) var(--cw-space-3);
-    border: 1px solid var(--cw-control-border);
+    border: 1px solid var(--cw-border);
     border-radius: var(--cw-radius-large);
     background: var(--cw-raised);
     box-shadow: var(--cw-shadow-floating);

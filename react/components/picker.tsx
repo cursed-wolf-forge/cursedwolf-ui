@@ -21,7 +21,7 @@ type PickerProps = {
 };
 
 /**
- * A long list to choose from by typing. For up to about seven choices, use a Select.
+ * A choice from a list, by pressing or by typing part of a name.
  *
  * Enter picks the first name that starts with what was typed, then any that contains it. Accents do not matter.
  */

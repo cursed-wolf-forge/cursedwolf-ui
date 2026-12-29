@@ -1,4 +1,4 @@
-import type { Choice } from './field.tsx';
+export type Choice<Value extends string = string> = { value: Value; label: string };
 
 type SegmentedControlProps<Value extends string> = {
   label: string;
@@ -7,7 +7,7 @@ type SegmentedControlProps<Value extends string> = {
   onChange: (value: Value) => void;
 };
 
-/** Switches between two to four views. */
+/** Switches between two to four views. For any other choice, use a Picker. */
 export function SegmentedControl<Value extends string>({
   label,
   value,

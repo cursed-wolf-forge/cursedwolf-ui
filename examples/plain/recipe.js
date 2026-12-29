@@ -1,7 +1,7 @@
 var toRecipe = (() => {
   const {
     Alert, Button, Checkbox, ConfirmDialog, Dialog, EmptyState, h, Menu, MenuItem, MenuSeparator,
-    SearchField, SegmentedControl, Select, showToast, TextArea, TextField,
+    Picker, SearchField, SegmentedControl, showToast, TextArea, TextField,
   } = CursedWolf;
   const SORTS = [{ value: 'name', label: 'Name' }, { value: 'newest', label: 'Newest' }];
   const VIEWS = [{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }];
@@ -107,7 +107,7 @@ var toRecipe = (() => {
           ),
       toDialog(recipe),
       h(SearchField, { label: 'Search recipes', value: settings.search, onChange: keep('search') }),
-      h(Select, { label: 'Sort by', choices: SORTS, value: settings.sort, onChange: keep('sort') }),
+      h(Picker, { label: 'Sort by', options: SORTS, value: settings.sort, onChange: keep('sort') }),
       h(SegmentedControl, { label: 'View', choices: VIEWS, value: settings.view, onChange: keep('view') }),
       h(Checkbox, { label: 'Show cooked', checked: settings.cooked, onChange: keep('cooked') }),
       h(TextArea, { label: 'Notes', value: settings.notes, onChange: keep('notes') }),

@@ -11,6 +11,7 @@ const unique = (values) => [...new Set(values)];
 
 // The built page, without the CSS and scripts inside it. `npm run lint` builds it first.
 const sample = read('sample/index.html').replace(/<(style|script)>[\s\S]*?<\/\1>/g, '');
+const samplePage = read('sample/page.tsx');
 const tokens = read('src/tokens.css');
 
 const items = TIERS.flatMap((tier) => list(`src/${tier}`).map((name) => ({ tier, name, classes: toOwnClasses(tier, name) })));
@@ -123,14 +124,21 @@ function checkComponents() {
       const code = read(path);
       const components = [...code.matchAll(/(\*\/\n)?export function ([A-Z]\w*)/g)].filter(([, , name]) => new RegExp(`\\b${name}\\b`).test(exported));
       if (components.length === 0) report('react/index.ts', `Export the component in ${path}.`);
-      for (const [, comment, name] of components)
+      for (const [, comment, name] of components) {
         if (comment === undefined) report(path, `Say what ${name} is for in a comment just above it.`);
+        if (!new RegExp(`<${name}\\b`).test(samplePage)) report('sample/page.tsx', `Show ${name} on the sample page, in every state it has.`);
+      }
       const classes = [...code.matchAll(/className=\{?["'`]([^"'`$]*)/g)].flatMap(([, text]) => text.split(/\s+/));
       checkClasses(item, path, classes.filter((name) => name.startsWith('cw-')));
     }
 }
 
 for (const item of items) checkFolder(item);
+for (const file of list('src/palettes')) {
+  const css = read(`src/palettes/${file}`);
+  if (!/^\/\* [^.]+\./.test(css)) report(`src/palettes/${file}`, 'Start with its name, such as "/* Sunny kitchen. */". The sample page shows it.');
+  if (!css.includes(`[data-palette='${file.replace('.css', '')}']`)) report(`src/palettes/${file}`, 'Name the file after its data-palette.');
+}
 checkComponents();
 
 const { version } = JSON.parse(read('package.json'));

@@ -68,7 +68,8 @@ A component uses only role tokens, never a raw colour.
 | Group | Roles |
 |---|---|
 | Surfaces | `background`, `surface`, `surface-muted`, `raised` |
-| Lines | `border` for decoration, `control-border` for the edge that identifies a control |
+| Lines | `border` for decoration, `control-border` for the edge that identifies a field |
+| Fill | `fill` for a control that its label identifies, such as a button. It has no outline |
 | Text | `text`, and `muted`, which placeholders use too |
 | Accent | `accent`, `accent-hover`, `on-accent`, `accent-text` |
 | Destructive action | `danger`, `danger-hover`, `on-danger`, `danger-text` |
@@ -90,7 +91,7 @@ saved palette names keep working.
 
 **The seven failed [rule 5.4](rules.md#54-readable-in-every-palette) as they were.** Field borders had 1.6 to
 2.1:1 and light placeholders 3.7 to 4.0:1. Shared formulas now give stronger borders and use `muted` for
-placeholders. All eight pass in light and dark, measured in the browser.
+placeholders. Every palette passes in light and dark, measured in the browser.
 
 ## Components
 
@@ -103,7 +104,7 @@ What each app has today. **Shared** is a reusable component, **local** is a patt
 | Button, icon button, link button | Shared | Shared | `button`, `a` |
 | Field, text input, textarea, search | Shared | Shared | Native controls |
 | Checkbox | Shared | Shared | Native checkbox |
-| Select | Shared, custom and searchable | Local, native | `select` |
+| Picker, for every choice from a list | Shared, custom and searchable | Local, native | Combobox |
 | Segmented control | Local | Shared | Pressed buttons |
 | Alert | Shared | Shared | `div` |
 | Card, list row | Shared | None | `div`, `li`; the hub needs both |

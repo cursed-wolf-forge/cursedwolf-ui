@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import {
   Alert,
@@ -9,6 +9,7 @@ import {
   Dialog,
   EmptyState,
   Icon,
+  IconButton,
   type IconName,
   type Load,
   LoadState,
@@ -19,7 +20,6 @@ import {
   Picker,
   SearchField,
   SegmentedControl,
-  Select,
   SortableList,
   Spinner,
   Switch,
@@ -32,16 +32,11 @@ import {
 // The page is plain HTML once it is built, and the script in template.html makes it work.
 const ignore = () => {};
 
-const PALETTES = [
-  { value: 'neutral', label: 'Neutral' },
-  { value: 'sunny', label: 'Sunny kitchen' },
-  { value: 'warm', label: 'Warm' },
-  { value: 'herb', label: 'Fresh herb' },
-  { value: 'paprika', label: 'Paprika' },
-  { value: 'paper', label: 'Paper and ink' },
-  { value: 'oven', label: 'Oven glow' },
-  { value: 'dusk', label: 'Dusk rose' },
-];
+/** Each palette's file starts with its name. */
+const PALETTES = readdirSync('src/palettes').map((file) => ({
+  value: file.replace('.css', ''),
+  label: readFileSync(`src/palettes/${file}`, 'utf8').match(/^\/\* ([^.]+)\./)?.[1] ?? file,
+}));
 const ICONS = Object.keys(JSON.parse(readFileSync('icons.json', 'utf8'))) as IconName[];
 const SWATCHES = ['background', 'surface', 'raised', 'accent', 'danger', 'muted', 'text'];
 const LOADS: Load[] = ['empty', 'loading', 'failed', 'ready'];
@@ -86,7 +81,7 @@ export const markup = (
           styles and behaviour.
         </p>
         <div className="settings">
-          <Select label="Palette" value="neutral" choices={PALETTES} onChange={ignore} />
+          <Picker label="Palette" value="neutral" options={PALETTES} onChange={ignore} />
           <div className="cw-field" id="theme">
             <span>Theme</span>
             <SegmentedControl label="Theme" value="system" choices={toChoices('System', 'Light', 'Dark')} onChange={ignore} />
@@ -100,6 +95,12 @@ export const markup = (
           <Button>Swap dinner</Button>
           <Button variant="quiet">Not now</Button>
           <Button variant="danger">Delete recipe</Button>
+          <IconButton label="Edit recipe">
+            <Icon name="edit" />
+          </IconButton>
+          <IconButton label="Edit locked recipe" disabled>
+            <Icon name="edit" />
+          </IconButton>
         </div>
         <div className="row">
           <Button variant="primary" disabled>
@@ -149,7 +150,7 @@ export const markup = (
           <div className="side">
             <TextField label="Recipe name" value="" placeholder="Pasta bake" hint="Shown on the shopping list" onChange={ignore} />
             <TextField label="Serves" value="0" inputMode="numeric" data-cw-digits="" error="Enter 1 or more" onChange={ignore} />
-            <Select label="Sort by" value="name" choices={toChoices('Name', 'Newest', 'Quickest')} onChange={ignore} />
+            <Picker label="Sort by" value="name" options={toChoices('Name', 'Newest', 'Quickest')} onChange={ignore} />
           </div>
           <div className="side">
             <SearchField label="Search recipes" placeholder="Search recipes" value="" onChange={ignore} />
@@ -368,7 +369,7 @@ export const markup = (
                 </p>
                 <div className="row">
                   <Button variant="primary">Primary</Button>
-                  <Button>Outline</Button>
+                  <Button>Secondary</Button>
                   <Button variant="danger">Delete</Button>
                 </div>
               </article>
