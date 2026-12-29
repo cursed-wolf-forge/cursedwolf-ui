@@ -1,16 +1,14 @@
-//! Dioxus components over the shared Cursed Wolf styles and behaviours. Web only.
+//! Dioxus components over the shared Cursed Wolf styles and behaviours. Everything but this file and
+//! `bridge.rs` is built from the TypeScript in the same repository.
 
+mod bridge;
 #[allow(clippy::all)]
 #[rustfmt::skip]
 mod components;
-mod element_event;
 mod icon_name;
-mod reorder;
-mod toast;
 
 pub use components::*;
 pub use icon_name::IconName;
-pub use toast::{show_toast, Toast};
 
 use dioxus::prelude::*;
 
@@ -22,9 +20,4 @@ pub fn CursedWolfAssets() -> Element {
         document::Stylesheet { href: asset!("/assets/palettes.css") }
         document::Script { src: asset!("/assets/cw.js"), defer: true }
     }
-}
-
-/// An element id that is the same on the server and in the browser.
-fn use_element_id() -> String {
-    use_hook(|| format!("cw-{}", dioxus::core::current_scope_id().0))
 }

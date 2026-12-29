@@ -20,6 +20,7 @@ import {
   SearchField,
   SegmentedControl,
   Select,
+  SortableList,
   Spinner,
   Switch,
   TextArea,
@@ -122,7 +123,9 @@ export const markup = (
           drag.
         </p>
         <div className="try">
-          <cw-sortable id="categories" />
+          <div id="categories">
+            <SortableList label="Shopping categories" items={toChoices('Dairy').map(({ value, label }) => ({ id: value, label }))} onReorder={ignore} />
+          </div>
           <div className="side">
             <h3>Try to break it</h3>
             <div>

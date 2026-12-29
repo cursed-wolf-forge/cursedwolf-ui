@@ -1,4 +1,4 @@
-// Makes the Dioxus components from the React ones, so that each is written once. It knows only the plain
+// Makes the Dioxus components, and the types for plain pages, from the React components, so that each is written once. It knows only the plain
 // React that AGENTS.md allows, and stops with the file and line at anything else.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { parseSync } from 'oxc-parser';
@@ -43,6 +43,8 @@ const indent = (text) => text.replace(/^(?=.)/gm, '    ');
 // Reading the files
 
 let file;
+const signatures = new Map();
+const helpers = new Map();
 const parse = (path) => {
   const source = readFileSync(path, 'utf8');
   const { program, comments, errors } = parseSync(path, source, { preserveParens: false });
@@ -67,6 +69,7 @@ const components = ['primitives', 'components', 'blocks']
   .flatMap((folder) => readdirSync(folder).map((name) => parse(`${folder}/${name}`)));
 const scripts = tsFiles('src').map(parse);
 const elements = parse('react/elements.ts');
+const icons = Object.keys(JSON.parse(readFileSync('icons.json', 'utf8')));
 const index = parse('react/index.ts');
 
 const exported = new Set(
@@ -87,7 +90,9 @@ function toDocs(node, names = []) {
     .map((line) => line.replace(/^\s*\* ?/, '').trim())
     .filter((line, at, all) => line !== '' || (at !== 0 && at !== all.length - 1));
   return lines
-    .map((line) => line.replace(/`(\w+)`/g, (whole, name) => (names.includes(name) ? `\`${toProp(name)}\`` : whole)))
+    .map((line) =>
+      line.replace(/`(\w+)`/g, (whole, name) => (names.includes(name) || helpers.has(name) ? `\`${toProp(name)}\`` : whole)),
+    )
     .map((line) => `/// ${line}`.trimEnd())
     .join('\n')
     .concat('\n');
@@ -121,7 +126,7 @@ function walk(node, visit) {
 /** Every enum and struct that a component needs, in the order they were met. */
 const types = new Map();
 
-function toType(node, generics = []) {
+function toType(node, generics = new Map()) {
   switch (node.type) {
     case 'TSStringKeyword':
       return STRING;
@@ -146,7 +151,7 @@ function toType(node, generics = []) {
     }
     case 'TSTypeReference': {
       const { name } = node.typeName;
-      if (generics.includes(name)) return STRING;
+      if (generics.has(name)) return generics.get(name);
       if (name === 'ReactNode') return ELEMENT;
       if (name === 'MouseEvent') return MOUSE_EVENT;
       if (name === 'IconName') return ICON_NAME;
@@ -157,6 +162,11 @@ function toType(node, generics = []) {
   }
 }
 
+/** Rust has no use for `Value extends string`, so each becomes what it extends. */
+function toGenerics(typeParameters) {
+  return new Map((typeParameters?.params ?? []).map(({ name, constraint }) => [name.name, toType(constraint)]));
+}
+
 function toNamedType(node, name) {
   const known = types.get(name);
   if (known !== undefined) return known;
@@ -165,7 +175,7 @@ function toNamedType(node, name) {
   const before = file;
   file = alias.source;
   const { typeAnnotation: definition, typeParameters } = alias.declaration;
-  const generics = (typeParameters?.params ?? []).map((parameter) => parameter.name.name);
+  const generics = toGenerics(typeParameters);
   let type;
   if (definition.type === 'TSUnionType' && definition.types.every((each) => typeof each.literal?.value === 'string')) {
     type = { kind: 'enum', name, values: definition.types.map((each) => each.literal.value) };
@@ -256,7 +266,9 @@ function toExpression(node, env, wanted) {
     case 'ConditionalExpression':
       return toChoice(node, env, wanted);
     case 'CallExpression':
-      return toHelperCall(node, env);
+      return node.callee.type === 'MemberExpression' ? toListCall(node, env) : toHelperCall(node, env);
+    case 'ArrayExpression':
+      return toList(node, env);
     case 'JSXElement':
     case 'JSXFragment':
       return { code: `rsx! {\n${indent(toMarkup(node, env))}\n}`, type: ELEMENT };
@@ -361,6 +373,34 @@ function toChoice(node, env, wanted) {
   }
   if (!isSame(yes.type, no.type)) fail(node, 'Both answers must be the same type.');
   return { code: `if ${test.code} { ${owned(yes)} } else { ${owned(no)} }`, type: yes.type };
+}
+
+function toListCall(node, env) {
+  const list = toExpression(node.callee.object, env);
+  const method = node.callee.property.name;
+  const [test] = node.arguments;
+  if (list.type.kind !== 'list' || test?.type !== 'ArrowFunctionExpression')
+    return fail(node, 'Here, a value can only be a list, with .filter(), .some() or .flatMap().');
+  const name = toSnake(test.params[0].name);
+  const inner = new Map(env).set(test.params[0].name, { code: name, type: list.type.of });
+  const body = toExpression(test.body, inner);
+  const each = `|${name}| { ${body.code} }`;
+  if (method === 'some') return { code: `${list.code}.iter().any(${each})`, type: BOOL };
+  if (method === 'filter') return { code: `${list.code}.iter().filter(${each}).cloned().collect::<Vec<_>>()`, type: list.type };
+  if (method === 'flatMap') return { code: `${list.code}.iter().flat_map(${each}).collect::<Vec<_>>()`, type: body.type };
+  return fail(node, `.${method}() is not supported. Use .filter(), .some() or .flatMap().`);
+}
+
+function toList(node, env) {
+  const parts = node.elements.map((each) => {
+    const value = toExpression(each.type === 'SpreadElement' ? each.argument : each, env);
+    return each.type === 'SpreadElement'
+      ? { code: owned(value), type: value.type }
+      : { code: `vec![${owned(value)}]`, type: { kind: 'list', of: value.type } };
+  });
+  if (parts.length === 0) fail(node, 'A list needs something in it.');
+  const code = parts.length === 1 ? parts[0].code : `[${parts.map((part) => part.code).join(', ')}].concat()`;
+  return { code, type: parts[0].type };
 }
 
 function toHelperCall(node, env) {
@@ -590,11 +630,9 @@ function toNativeEvent(name, value, env, node) {
 
 // Components, and the functions they share
 
-const signatures = new Map();
-const helpers = new Map();
 
 function toSignature(declaration) {
-  const generics = (declaration.typeParameters?.params ?? []).map((parameter) => parameter.name.name);
+  const generics = toGenerics(declaration.typeParameters);
   const [parameter] = declaration.params;
   if (parameter === undefined) return { props: [] };
   if (parameter.type !== 'ObjectPattern') fail(parameter, 'Name each prop here: ({ label, value }: Props).');
@@ -697,8 +735,39 @@ function toListeners(body, env) {
   return lines;
 }
 
+function toHelperSignature(declaration) {
+  const generics = toGenerics(declaration.typeParameters);
+  const returned = declaration.returnType.typeAnnotation;
+  const isAsync = returned.typeName?.name === 'Promise';
+  return {
+    isAsync,
+    type: toType(isAsync ? returned.typeArguments.params[0] : returned, generics),
+    parameters: declaration.params.map((parameter) => {
+      const type = toMemberType(parameter, generics);
+      return { name: parameter.name ?? type.name.toLowerCase(), type };
+    }),
+  };
+}
+
+/** Rust cannot wait for this without stopping when its component goes, so it is told the answer instead. */
+function toScriptCall({ node, declaration }, { parameters, type }) {
+  if (parameters.length !== 1) fail(declaration, 'A function that returns a promise takes one object.');
+  const [parameter] = parameters;
+  parameter.type.isArgument = true;
+  for (const field of parameter.type.fields) (field.type.of ?? field.type).isArgument = true;
+  const name = declaration.id.name;
+  return `${toDocs(node)}///
+/// Here \`then\` is given the answer. It can outlive the component that asked, so the signals it uses must too.
+pub fn ${toSnake(name)}(${parameter.name}: ${toRust(parameter.type)}, then: impl FnOnce(${toRust(type)}) + 'static) {
+    call_script(${quote(name)}, ${parameter.name}, then);
+}
+`;
+}
+
 function toHelper({ node, declaration }) {
-  const { parameters, type } = helpers.get(declaration.id.name);
+  const signature = helpers.get(declaration.id.name);
+  if (signature.isAsync) return toScriptCall({ node, declaration }, signature);
+  const { parameters, type } = signature;
   const env = new Map(parameters.map((each) => [each.name, { code: toSnake(each.name), type: each.type }]));
   const list = parameters.map((each) => `${toSnake(each.name)}: ${toRust(each.type)}`).join(', ');
   return `${toDocs(node)}${visibility(declaration.id.name)} fn ${toSnake(declaration.id.name)}(${list}) -> ${toRust(type)} {
@@ -710,8 +779,8 @@ ${indent(toBody(declaration.body, env, type))}
 function toTypeDeclaration(type) {
   const { name, docs } = type;
   if (type.kind === 'enum')
-    return `${docs}#[derive(Clone, Copy, PartialEq, Debug)]
-${visibility(name)} enum ${name} {
+    return `${docs}#[derive(Clone, Copy, PartialEq, Debug${type.isArgument ? ', Serialize' : ''})]
+${type.isArgument ? '#[serde(rename_all = "kebab-case")]\n' : ''}${visibility(name)} enum ${name} {
 ${type.values.map((value) => `    ${toPascal(value)},`).join('\n')}
 }
 
@@ -724,9 +793,10 @@ ${type.values.map((value) => `            ${name}::${toPascal(value)} => ${quote
     }
 }
 `;
-  const fields = type.fields.map((field) => `${field.docs}pub ${toSnake(field.name)}: ${toRust(field.type)},`).join('\n');
-  const derives = `Clone, PartialEq, Debug${type.isDetail ? ', Deserialize' : ''}`;
-  const attributes = `#[derive(${derives})]\n${type.isDetail ? '#[serde(rename_all = "camelCase")]\n' : ''}`;
+  const skip = (field) => (type.isArgument && field.optional ? '#[serde(skip_serializing_if = "Option::is_none")]\n' : '');
+  const fields = type.fields.map((field) => `${field.docs}${skip(field)}pub ${toSnake(field.name)}: ${toRust(field.type)},`).join('\n');
+  const derives = `Clone, PartialEq, Debug${type.isDetail ? ', Deserialize' : ''}${type.isArgument ? ', Serialize' : ''}`;
+  const attributes = `#[derive(${derives})]\n${type.isDetail || type.isArgument ? '#[serde(rename_all = "camelCase")]\n' : ''}`;
   const struct = `${docs}${attributes}${visibility(name)} struct ${name} {\n${indent(fields)}\n}\n`;
   return type.isDetail ? struct : `${struct}\n${toBuilder(type)}`;
 }
@@ -758,19 +828,24 @@ ${indent(setters.join(''))}}
 `;
 }
 
-const functions = components.flatMap((source) =>
-  declarations(source)
-    .filter(({ declaration }) => declaration.type === 'FunctionDeclaration')
-    .map((each) => ({ ...each, source, isComponent: /^[A-Z]/.test(each.declaration.id.name) })),
-);
+const isFunction = ({ declaration }) => declaration.type === 'FunctionDeclaration';
+const functions = [
+  // Of the scripts, only the functions that react/index.ts passes on to apps.
+  ...scripts.flatMap((source) =>
+    declarations(source)
+      .filter((each) => isFunction(each) && exported.has(each.declaration.id.name))
+      .map((each) => ({ ...each, source, isComponent: false })),
+  ),
+  ...components.flatMap((source) =>
+    declarations(source)
+      .filter(isFunction)
+      .map((each) => ({ ...each, source, isComponent: /^[A-Z]/.test(each.declaration.id.name) })),
+  ),
+];
 for (const { source, declaration, isComponent } of functions) {
   file = source;
   if (isComponent) signatures.set(declaration.id.name, toSignature(declaration));
-  else
-    helpers.set(declaration.id.name, {
-      parameters: declaration.params.map((parameter) => ({ name: parameter.name, type: toMemberType(parameter) })),
-      type: toType(declaration.returnType.typeAnnotation),
-    });
+  else helpers.set(declaration.id.name, toHelperSignature(declaration));
 }
 const written = functions.map((each) => {
   file = each.source;
@@ -785,9 +860,58 @@ const written = functions.map((each) => {
 
 /** The Rust file. build.mjs writes it. */
 export const rust = `// Generated from react/ by build-dioxus.mjs.
-use crate::element_event::use_element_event;
-use crate::{use_element_id, IconName};
+use crate::bridge::{call_script, use_element_event, use_element_id};
+use crate::IconName;
 use dioxus::prelude::*;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 ${[...[...types.values()].map(toTypeDeclaration), ...written].join('\n')}`;
+
+// The same components, typed for a page that has only cw.js
+
+const toPlainType = (text) =>
+  text
+    .replaceAll('export ', '')
+    .replace(/Omit<\s*ComponentProps<'\w+'>,[^>]*>/g, 'Attributes')
+    .replace(/MouseEvent<\w+>/g, 'MouseEvent')
+    .replace(/\bReactNode\b/g, 'Child');
+
+const slice = (source, node) => source.source.slice(node.start, node.end);
+const plainTypes = [...scripts, ...components].flatMap((source) =>
+  declarations(source)
+    .filter(({ declaration }) => declaration.type === 'TSTypeAliasDeclaration')
+    .map(({ declaration }) => slice(source, declaration)),
+);
+const plainFunctions = functions
+  .filter(({ declaration }) => exported.has(declaration.id.name))
+  .map((each) => {
+    file = each.source;
+    const { id, params, typeParameters, returnType } = each.declaration;
+    const generics = typeParameters ? slice(file, typeParameters) : '';
+    const list = params.map((parameter) => `${parameter.name ?? 'props'}${slice(file, parameter.typeAnnotation)}`).join(', ');
+    const comment = file.comments.findLast(
+      ({ value, start, end }) => value.startsWith('*') && start < each.node.start && file.source.slice(end, each.node.start).trim() === '',
+    );
+    const docs = comment === undefined ? '' : `/*${comment.value}*/\n`;
+    return `${docs}function ${id.name}${generics}(${list})${each.isComponent ? ': Node' : slice(file, returnType)};`;
+  });
+
+/** Types for the `CursedWolf` that cw.js adds to a page. */
+export const plainDeclarations = `// Generated by build-dioxus.mjs.
+declare namespace CursedWolf {
+  /** What a component gives you, for \`render\` or to put inside another. */
+  type Node = { readonly type: unknown; readonly props: unknown };
+  type Child = Node | string | number | boolean | null | undefined | Child[];
+  type Attributes = { [name: string]: unknown };
+  type IconName = ${icons.map((name) => `'${name}'`).join(' | ')};
+
+  /** Makes a component, or an element by its tag name: h(Button, { onClick: save }, 'Save'). */
+  function h<Props>(component: (props: Props) => Node, props: Omit<Props, 'children'>, ...children: Child[]): Node;
+  function h(tag: string, props: Attributes | null, ...children: Child[]): Node;
+  /** Shows \`node\` inside \`container\`. Call it again after a change, or with null to clear it. */
+  function render(node: Node | null, container: Element): void;
+  function openDialog(dialog: HTMLDialogElement): void;
+
+${indent(toPlainType([...plainTypes, ...plainFunctions].join('\n\n'))).replace(/^ {4}/gm, '  ')}
+}
+`;

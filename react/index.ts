@@ -1,4 +1,4 @@
-export { applyReorder, type Reorder, type SortableItem, showToast, type Toast } from 'cursedwolf-ui';
+export { applyReorder, type Reorder, type SortableItem, showToast, type Toast, type ToastTone } from 'cursedwolf-ui';
 export type * from './elements.ts';
 export type { IconName } from './icon-name.ts';
 

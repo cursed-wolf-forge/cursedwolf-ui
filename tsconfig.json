@@ -15,5 +15,5 @@
     "paths": { "cursedwolf-ui": ["./src/index.ts"] },
     "noEmit": true
   },
-  "include": ["src", "react", "sample", "tests", "playwright.config.ts"]
+  "include": ["src", "react", "plain", "sample", "tests", "playwright.config.ts"]
 }

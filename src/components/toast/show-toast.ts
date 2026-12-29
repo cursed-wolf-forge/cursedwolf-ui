@@ -1,8 +1,10 @@
+export type ToastTone = 'success' | 'error';
+
 export type Toast = {
   text: string;
   /** The label of a button that takes the change back, such as "Undo". */
   action?: string;
-  tone?: 'success' | 'error';
+  tone?: ToastTone;
 };
 
 const MOST_AT_ONCE = 3;

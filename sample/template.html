@@ -49,7 +49,7 @@
 /* cw.js */
     </script>
     <script>
-      const { applyReorder, renderSortable, showToast } = CursedWolf;
+      const { applyReorder, h, render, showToast, SortableList } = CursedWolf;
       const byId = (id) => document.getElementById(id);
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
       /** The field, checkbox or select with this label. */
@@ -137,33 +137,36 @@
       const list = byId('categories');
       let items = start;
       let added = 0;
-      const render = () => renderSortable(list, { label: 'Shopping categories', items });
+      let busy = false;
+      const showList = () => render(h(SortableList, { label: 'Shopping categories', items, busy, onReorder }), list);
 
-      list.addEventListener('cw-reorder', async ({ detail }) => {
-        byId('log').textContent = `cw-reorder ${JSON.stringify(detail)}`;
+      const onReorder = async (move) => {
+        byId('log').textContent = `onReorder ${JSON.stringify(move)}`;
         if (toControl('Refuse every move').checked) {
           byId('log').textContent += '\nRefused, so nothing moved.';
           return;
         }
-        items = applyReorder(items, detail);
-        render();
+        items = applyReorder(items, move);
+        showList();
         if (!toControl('Take 1 second to save').checked) return;
-        list.dataset.busy = 'true';
+        busy = true;
+        showList();
         await wait(1000);
-        list.dataset.busy = 'false';
-      });
+        busy = false;
+        showList();
+      };
       onPress('Add an item', () => {
         added += 1;
         items = [...items, { id: `new-${added}`, label: `New item ${added}` }];
-        render();
+        showList();
       });
       onPress('Start again', () => {
         items = start;
-        render();
+        showList();
         byId('log').textContent = 'Nothing yet. Move something.';
       });
-      render();
-      list.dataset.ready = 'true';
+      list.replaceChildren();
+      showList();
 
       const picker = document.querySelector('cw-picker');
       const select = (value) => {

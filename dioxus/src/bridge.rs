@@ -1,5 +1,6 @@
-use dioxus::prelude::*;
-use serde::{de::DeserializeOwned, Deserialize};
+//! The one place that talks to Dioxus's JavaScript bridge. It knows nothing about any component.
+use dioxus::{core::spawn_forever, prelude::*};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 /// Dioxus cannot listen for custom events itself, so this does it in JavaScript.
 const LISTEN: &str = r#"
@@ -42,4 +43,31 @@ pub fn use_element_event<Detail: DeserializeOwned + 'static>(
         });
     });
     ready
+}
+
+const CALL: &str = r#"
+const [name, value] = await dioxus.recv();
+return CursedWolf[name](value);
+"#;
+
+/// Calls a function of the shared script. `then` gets its answer, even if the component has gone by then.
+pub fn call_script<Answer: DeserializeOwned + 'static>(
+    name: &'static str,
+    value: impl Serialize + 'static,
+    then: impl FnOnce(Answer) + 'static,
+) {
+    spawn_forever(async move {
+        let call = document::eval(CALL);
+        if call.send((name, value)).is_err() {
+            return;
+        }
+        if let Ok(answer) = call.join::<Answer>().await {
+            then(answer);
+        }
+    });
+}
+
+/// An element id that is the same on the server and in the browser.
+pub fn use_element_id() -> String {
+    use_hook(|| format!("cw-{}", dioxus::core::current_scope_id().0))
 }

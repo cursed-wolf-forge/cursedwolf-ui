@@ -1,65 +1,80 @@
-{
-  let food = 'milk';
-  let shop = null;
-  let hasTag = true;
+var toShopping = (() => {
+  const {
+    Button, Chip, Dialog, EmptyState, h, LoadState, NumberStepper, Picker, Switch, TickRow, ToggleChip,
+  } = CursedWolf;
+  const SHOPS = [{ value: 'market', label: 'Market' }, { value: 'bakery', label: 'Bakery' }];
 
-  const show = () => {
-    byId('shopping').textContent = [
-      food,
-      shop,
-      byId('servings').value,
-      byId('notify').checked,
-      byId('quick').ariaPressed,
-      hasTag,
-      byId('bought').checked,
-    ].join('|');
+  let foods = [
+    { value: 'spring-onion', label: 'Spring onion', detail: 'bunch' },
+    { value: 'onion', label: 'Onion' },
+    { value: 'milk', label: 'Milk', detail: 'litre' },
+    { value: 'creme', label: 'Crème fraîche', detail: 'tub' },
+  ];
+  const list = { food: 'milk', shop: null, servings: 4, notify: false, quick: false, tag: true, bought: false };
+  let load = 'empty';
+  let choosing = false;
+
+  const keep = (name) => (value) => {
+    list[name] = value;
+    update();
   };
-  const select = (picker, value) => {
-    for (const option of picker.querySelectorAll('[data-value]'))
-      option.setAttribute('aria-selected', option.dataset.value === value);
+  const create = (name) => {
+    foods = [...foods, { value: name.toLowerCase(), label: name }];
+    keep('food')(name.toLowerCase());
+  };
+  const start = async (next) => {
+    load = 'loading';
+    update();
+    await wait(600);
+    load = next;
+    update();
+  };
+  const choose = (shown) => () => {
+    choosing = shown;
+    update();
   };
 
-  byId('food-picker').addEventListener('cw-pick', ({ detail }) => {
-    food = detail.value;
-    select(byId('food-picker'), food);
-    show();
-  });
-  byId('food-picker').addEventListener('cw-create', ({ detail }) => {
-    food = detail.name.toLowerCase();
-    const option = byId('food-milk').cloneNode();
-    option.id = `food-${food}`;
-    option.dataset.value = food;
-    option.dataset.label = detail.name;
-    option.textContent = detail.name;
-    byId('food-create').before(option);
-    select(byId('food-picker'), food);
-    show();
-  });
-  byId('open-shop').addEventListener('click', () => CursedWolf.openDialog(byId('shop-dialog')));
-  byId('shop-picker').addEventListener('cw-pick', ({ detail }) => {
-    shop = detail.value;
-    select(byId('shop-picker'), shop);
-    show();
-  });
-  for (const id of ['servings', 'notify', 'bought']) byId(id).addEventListener('input', show);
-  byId('quick').addEventListener('click', ({ currentTarget: chip }) => {
-    chip.setAttribute('aria-pressed', chip.ariaPressed !== 'true');
-    show();
-  });
-  byId('tag').addEventListener('click', ({ target }) => {
-    if (target.closest('button') === null) return;
-    byId('tag').remove();
-    hasTag = false;
-    show();
-  });
-
-  const showOffers = (state, next) => {
-    byId('offers').replaceChildren(byId(`offers-${state}`).content.cloneNode(true));
-    byId('offers').querySelector('button')?.addEventListener('click', () => {
-      showOffers('loading');
-      setTimeout(() => showOffers(next, 'ready'), 600);
-    });
-  };
-  showOffers('empty', 'failed');
-  show();
-}
+  return () =>
+    h(
+      'section',
+      null,
+      h('h2', null, 'Shopping'),
+      h(Picker, { label: 'Food', options: foods, value: list.food, onChange: keep('food'), onCreate: create }),
+      h(NumberStepper, { label: 'Servings', value: list.servings, min: 1, max: 12, onChange: keep('servings') }),
+      h(Switch, { label: 'Remind me', checked: list.notify, onChange: keep('notify') }),
+      h(
+        'div',
+        { class: 'cw-chips' },
+        h(ToggleChip, { label: 'Quick', checked: list.quick, onChange: keep('quick') }),
+        list.tag && h(Chip, { label: 'Vegetarian', onRemove: () => keep('tag')(false) }),
+        h('span', { class: 'cw-badge', 'data-tone': 'success' }, 'New'),
+      ),
+      h(
+        'ul',
+        { class: 'cw-list' },
+        h('li', null, h(TickRow, { label: 'Bread', detail: '2 loaves', checked: list.bought, onChange: keep('bought') })),
+      ),
+      h('p', null, 'Shopping ', h('output', { id: 'shopping' }, Object.values(list).join('|'))),
+      h(Button, { onClick: choose(true) }, 'Choose shop'),
+      choosing &&
+        h(
+          Dialog,
+          { title: 'Shop', onClose: choose(false) },
+          h(Picker, { label: 'Shop', optional: true, options: SHOPS, value: list.shop, onChange: keep('shop') }),
+        ),
+      h(
+        LoadState,
+        {
+          state: load,
+          loadingLabel: 'Loading offers',
+          error: 'Could not load offers.',
+          onRetry: () => start('ready'),
+          empty: h(EmptyState, {
+            title: 'No offers yet',
+            action: h(Button, { onClick: () => start('failed') }, 'Find offers'),
+          }),
+        },
+        h('p', null, 'Half price basil'),
+      ),
+    );
+})();

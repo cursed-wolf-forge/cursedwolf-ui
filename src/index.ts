@@ -10,9 +10,8 @@ import { defineElement } from './behaviours/define-element.ts';
 export type { Step } from './components/number-stepper/attach-stepper.ts';
 export { openDialog } from './components/dialog/open-dialog.ts';
 export type { Create, Pick } from './components/picker/attach-picker.ts';
-export { applyReorder, type Reorder } from './components/sortable-list/reorder.ts';
-export { renderSortable, type SortableItem } from './components/sortable-list/render-sortable.ts';
-export { showToast, type Toast } from './components/toast/show-toast.ts';
+export { applyReorder, type Reorder, type SortableItem } from './components/sortable-list/reorder.ts';
+export { showToast, type Toast, type ToastTone } from './components/toast/show-toast.ts';
 
 if (typeof document !== 'undefined') {
   ignoreBusyPresses();

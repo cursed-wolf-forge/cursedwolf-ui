@@ -11,5 +11,4 @@ dioxus/assets/
 dioxus/src/components.rs
 dioxus/src/icon_name.rs
 react/icon-name.ts
-src/components/sortable-list/markup.ts
 sample/index.html

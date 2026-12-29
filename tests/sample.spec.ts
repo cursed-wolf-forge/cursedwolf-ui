@@ -89,10 +89,10 @@ test('shows a slow save and ignores moves until it is done', async ({ page }) =>
   const up = page.getByRole('button', { name: 'Move Cupboard up' });
   const order = () => page.locator('#categories .cw-sortable-label').allTextContents();
   await up.click();
-  await expect(page.locator('#categories')).toHaveAttribute('data-busy', 'true');
+  await expect(page.locator('#categories cw-sortable')).toHaveAttribute('data-busy', 'true');
   await up.click();
   expect((await order()).indexOf('Cupboard')).toBe(3);
-  await expect(page.locator('#categories')).toHaveAttribute('data-busy', 'false');
+  await expect(page.locator('#categories cw-sortable')).toHaveAttribute('data-busy', 'false');
   await up.click();
   expect((await order()).indexOf('Cupboard')).toBe(2);
 });

@@ -1,7 +1,7 @@
 use cursedwolf_ui::{
     show_toast, Alert, Button, ButtonVariant, Checkbox, Choice, ConfirmDialog, Dialog, EmptyState,
     Menu, MenuItem, MenuItemVariant, MenuSeparator, SearchField, SegmentedControl, Select,
-    TextArea, TextField, Toast, Tone,
+    TextArea, TextField, Toast, ToastTone, Tone,
 };
 use dioxus::prelude::*;
 
@@ -22,57 +22,57 @@ pub fn Recipe() -> Element {
     let mut failing = use_signal(|| false);
 
     rsx! {
-        section {
-            h2 { "Recipe" }
-            Checkbox { label: "Fail saves", checked: failing(), onchange: move |on| failing.set(on) }
-            if let Some(shown) = name() {
-                p {
-                    output { id: "recipe", "{shown}" }
-                    " "
-                    Menu { label: "Recipe actions",
-                        MenuItem { on_select: move |_| open.set(Some(Open::Rename)), "Rename" }
-                        MenuItem { disabled: true, on_select: move |_| {}, "Share" }
-                        MenuSeparator {}
-                        MenuItem { variant: MenuItemVariant::Danger, on_select: move |_| open.set(Some(Open::Delete)), "Delete" }
+            section {
+                h2 { "Recipe" }
+                Checkbox { label: "Fail saves", checked: failing(), onchange: move |on| failing.set(on) }
+                if let Some(shown) = name() {
+                    p {
+                        output { id: "recipe", "{shown}" }
+                        " "
+                        Menu { label: "Recipe actions",
+                            MenuItem { on_select: move |_| open.set(Some(Open::Rename)), "Rename" }
+                            MenuItem { disabled: true, on_select: move |_| {}, "Share" }
+                            MenuSeparator {}
+                            MenuItem { variant: MenuItemVariant::Danger, on_select: move |_| open.set(Some(Open::Delete)), "Delete" }
+                        }
+                    }
+                    match open() {
+                        Some(Open::Rename) => rsx! {
+                            RenameDialog {
+                                name: shown,
+                                failing: failing(),
+                                on_rename: move |next| name.set(Some(next)),
+                                on_close: move |_| open.set(None),
+                            }
+                        },
+                        Some(Open::Delete) => rsx! {
+                            DeleteDialog {
+                                name: shown.clone(),
+                                failing: failing(),
+                                on_delete: move |_| {
+                                    let deleted = shown.clone();
+                                    show_toast(
+                                        Toast::new(format!("{deleted} deleted")).action("Undo"),
+    move |undo| { if undo { name.set(Some(deleted)) } },
+                                    );
+                                    name.set(None);
+                                },
+                                on_close: move |_| open.set(None),
+                            }
+                        },
+                        None => rsx! {},
+                    }
+                } else {
+                    EmptyState {
+                        title: "No recipe",
+                        action: rsx! {
+                            Button { onclick: move |_| name.set(Some("Pasta bake".to_string())), "Add recipe" }
+                        },
                     }
                 }
-                match open() {
-                    Some(Open::Rename) => rsx! {
-                        RenameDialog {
-                            name: shown,
-                            failing: failing(),
-                            on_rename: move |next| name.set(Some(next)),
-                            on_close: move |_| open.set(None),
-                        }
-                    },
-                    Some(Open::Delete) => rsx! {
-                        DeleteDialog {
-                            name: shown.clone(),
-                            failing: failing(),
-                            on_delete: move |_| {
-                                let deleted = shown.clone();
-                                show_toast(
-                                    Toast::new(format!("{deleted} deleted"))
-                                        .action("Undo", move || name.set(Some(deleted))),
-                                );
-                                name.set(None);
-                            },
-                            on_close: move |_| open.set(None),
-                        }
-                    },
-                    None => rsx! {},
-                }
-            } else {
-                EmptyState {
-                    title: "No recipe",
-                    action: rsx! {
-                        Button { onclick: move |_| name.set(Some("Pasta bake".to_string())), "Add recipe" }
-                    },
-                }
+                Settings {}
             }
-            Settings {}
         }
-    }
 }
 
 #[component]
@@ -100,7 +100,10 @@ fn RenameDialog(
             failed.set(true);
             return;
         }
-        show_toast(Toast::new(format!("Renamed to {draft}")).success());
+        show_toast(
+            Toast::new(format!("Renamed to {draft}")).tone(ToastTone::Success),
+            |_| {},
+        );
         on_rename.call(draft());
         on_close.call(());
     };
