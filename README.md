@@ -7,7 +7,6 @@ HTML, React and Dioxus.
 palette, light or dark.
 
 - [UX rules](docs/rules.md): how our apps should behave, and how to check it
-- [Package plan](docs/plan.md): what gets built, how, and in what order
 - [AGENTS.md](AGENTS.md): how to change this library, for people and agents
 
 How to use a component is written on the component, in [`react/`](react) or

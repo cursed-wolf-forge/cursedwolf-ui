@@ -65,13 +65,26 @@ when it cannot. Never edit `dioxus/src/components.rs`: it is built.
   `src/tokens.css`.
 - A variant is a data attribute, such as `data-variant="primary"`. State uses the native attribute, such as
   `disabled` or `aria-expanded`.
-- A component's script is a function that attaches to existing markup and returns a way to detach it.
-  `docs/plan.md` has the behaviour rules.
-- Scripts that several components share are in `src/behaviours/`.
 - Named exports only.
 - To add an icon, add a line to `icons.json`: our name, then its name in [Lucide](https://lucide.dev/icons).
 - Do not list components, their props or how to use them in the README. That goes on the component.
 - Comment only on what the code cannot say.
+
+## Write a component's script
+
+A script is a function that attaches to existing markup and returns a way to detach it, leaving no listeners
+behind. Scripts that several components share are in `src/behaviours/`.
+
+- **Light DOM only**, so palettes, forms, labels and server rendering work normally.
+- **The app owns its data and its elements.** Never add, remove or reorder what the app rendered. Report what the
+  person asked for with a `cw-` event, and the app renders again or does nothing.
+- **One writer per attribute.** Say in the script's comment which attributes the app sets and which the script sets.
+  If both write one, a re-render undoes it.
+- **Useful before the script loads.** Content is readable and native controls work. A control that needs the script
+  looks unavailable until it is ready.
+- **Attribute values are words**, such as `"true"`. React writes `true` on a custom element as an empty attribute.
+- **Paragraph-safe markup.** Build anything that may sit in a line of text from spans and buttons. The HTML parser
+  moves a `div` out of a `p`, which breaks server rendering.
 
 ## Check your work
 
