@@ -91,7 +91,7 @@ jobs:
           workspaces: examples/dioxus
       - name: Install dx
         run: |
-          curl -fsSL "$DX" -o "$RUNNER_TEMP/dx.tar.gz"
+          curl -fsSL --retry 5 --retry-all-errors "$DX" -o "$RUNNER_TEMP/dx.tar.gz"
           echo "$DX_SHA256  $RUNNER_TEMP/dx.tar.gz" | sha256sum --check
           mkdir "$RUNNER_TEMP/dx"
           tar -xzf "$RUNNER_TEMP/dx.tar.gz" -C "$RUNNER_TEMP/dx"
