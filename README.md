@@ -10,53 +10,10 @@ Eight palettes and the components for a first release. No app uses it yet.
 
 ## Try it
 
-Download `sample.html` from the latest [release](https://github.com/cursed-wolf-forge/cursedwolf-ui/releases)
-and open it in a browser. It is one self-contained file. To see your own changes, run `npm install`, then open
-`sample/index.html`.
+**[Open the live demo](https://cursed-wolf-forge.github.io/cursedwolf-ui/)** to use every component, in any palette, light or dark.
 
-### Buttons
-
-![Buttons: primary, outline, quiet, danger, disabled and saving](docs/images/button.png)
-
-### Form fields
-
-![Text fields, select, search, segmented control, checkbox and textarea](docs/images/fields.png)
-
-### Menu and toast
-
-![An open menu, and a toast offering Undo](docs/images/menu-and-toast.png)
-
-### Dialog
-
-![A rename dialog over the page](docs/images/dialog.png)
-
-### Searchable picker, stepper, switch and chips
-
-![Typing "to" in a picker, a number stepper, two switches and three chips](docs/images/choosing.png)
-
-### Tick-off list, load state and badges
-
-![A shopping list with one item ticked, an empty state and five badges](docs/images/shopping-list.png)
-
-### Alerts
-
-![Info, success, warning and error alerts](docs/images/alerts.png)
-
-### Cards, lists and waiting
-
-![A card, a collapsible, a list, an empty state, a spinner and a skeleton](docs/images/layout.png)
-
-### Reorderable list
-
-![A list with one item being dragged between two others](docs/images/reorderable-list.png)
-
-### Icons
-
-![Every icon with its name](docs/images/icons.png)
-
-### Palettes
-
-![All eight palettes, each in light and dark](docs/images/palettes.png)
+It is built from the components themselves, and every merge to `main` updates it. To see your own changes, run
+`npm install`, then open `sample/index.html`. Each release also has a copy, `sample.html`.
 
 ## What there is
 
@@ -273,7 +230,6 @@ npm run check        # types, lint rules and structure. Fix everything it report
 npm run examples     # packs a release and installs it into the React example
 (cd examples/dioxus && dx build --web --fullstack --release)
 npm test             # every example, in Microsoft Edge. Set CW_BROWSER=chrome for Chrome
-npm run screenshots  # the pictures above
 ```
 
 Each component is written once, in `react/`, with its CSS and script in `src/`. The build makes the rest, and
