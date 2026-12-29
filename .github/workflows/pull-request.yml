@@ -25,7 +25,12 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Check the branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: node check-branch.mjs "$BRANCH"
       - name: Check the title and description
+        if: always()
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}

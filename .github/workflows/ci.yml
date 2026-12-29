@@ -137,16 +137,6 @@ jobs:
     needs: [lint, crate, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # One at a time, so that an older demo cannot replace a newer one halfway.
-    concurrency:
-      group: demo
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,5 +150,21 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: demo
+
+  # Apart from the upload, because GitHub can take a moment to list it. In one job, the deploy could miss it.
+  deploy-demo:
+    needs: demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One at a time, so that an older demo cannot replace a newer one halfway.
+    concurrency:
+      group: demo
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
