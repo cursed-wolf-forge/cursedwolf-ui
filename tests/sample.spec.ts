@@ -72,17 +72,16 @@ for (const palette of PALETTES)
     });
   }
 
-for (const theme of ['Light', 'Dark'])
-  test(`has no accessibility problems in any palette, ${theme}`, async ({ page }) => {
-    await page.goto('./');
-    await page.getByRole('button', { name: theme, exact: true }).click();
-    for (const palette of PALETTES) {
+for (const palette of PALETTES)
+  for (const theme of ['Light', 'Dark'])
+    test(`has no accessibility problems in ${palette}, ${theme}`, async ({ page }) => {
+      await page.goto('./');
+      await page.getByRole('button', { name: theme, exact: true }).click();
       await page.getByLabel('Palette', { exact: true }).selectOption(palette);
       await page.waitForTimeout(200);
       const { violations } = await new AxeBuilder({ page }).exclude('#cards').analyze();
       expect(violations).toEqual([]);
-    }
-  });
+    });
 
 test('shows a slow save and ignores moves until it is done', async ({ page }) => {
   await page.goto('./');
