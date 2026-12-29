@@ -198,7 +198,7 @@ src/blocks/        one folder per block: layout CSS
 src/behaviours/    scripts that several components share
 react/             the components, in the same tiers. The only place their markup is written
 dioxus/            Rust crate. Its components are built from react/
-sample/            the page for trying everything
+sample/            the page for trying everything, which is also the live demo
 examples/          a plain page, a React app and a Dioxus app, used by the tests
 tests/             browser tests, run against every example
 docs/              rules, this plan

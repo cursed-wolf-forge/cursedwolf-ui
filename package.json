@@ -30,8 +30,7 @@
     "check": "npm run lint && npm run typecheck && node --test tests/next-version.test.mjs",
     "version": "node set-crate-version.mjs",
     "examples": "node examples/build.mjs",
-    "test": "playwright test",
-    "screenshots": "node sample/screenshots.mjs"
+    "test": "playwright test"
   },
   "peerDependencies": {
     "react": ">=19"
